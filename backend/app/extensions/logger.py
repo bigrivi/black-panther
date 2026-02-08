@@ -4,6 +4,7 @@ from loguru import logger
 import sys
 from asgi_correlation_id.context import correlation_id
 from app.config.settings import settings
+import stackprinter
 
 root_dir_path = os.path.abspath('.')
 
@@ -16,7 +17,12 @@ def correlation_id_filter(record):
 def formatter(record):
     path = os.path.abspath(record["file"].path)
     record["extra"]["abspath"] = path.replace(root_dir_path, "").lstrip("/")
-    return "[threadId = {thread}] <green>{time:YYYY-MM-DD HH:mm:ss.SSS}</green> [<level>{level}</level>] [<cyan>{extra[abspath]}:{line}</cyan>] [{correlation_id}] - <level>{message}</level>\n"
+    if record["exception"]:
+        record["extra"]["formatted_tb"] = "\n" + \
+            "".join(stackprinter.format(record["exception"]))
+    else:
+        record["extra"]["formatted_tb"] = ""
+    return "[threadId = {thread}] <green>{time:YYYY-MM-DD HH:mm:ss.SSS}</green> [<level>{level}</level>] [<cyan>{extra[abspath]}:{line}</cyan>] [{correlation_id}] - <level>{message}{extra[formatted_tb]}</level>\n"
 
 
 logger.remove(0)  # remove the configuration for the default handler

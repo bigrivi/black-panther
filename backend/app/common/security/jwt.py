@@ -80,7 +80,7 @@ async def create_new_token(sub: str, token: str, refresh_token: str):
     """
     redis_refresh_token = await redis_client.get(f'{settings.TOKEN_REFRESH_REDIS_PREFIX}:{sub}:{refresh_token}')
     if not redis_refresh_token or redis_refresh_token != refresh_token:
-        raise TokenError(msg='Refresh Token 已过期')
+        raise TokenError(msg='Refresh Token has expired')
 
     access_token, access_token_expire_time = await create_access_token(sub)
     refresh_token, refresh_token_expire_time = await create_refresh_token(sub)

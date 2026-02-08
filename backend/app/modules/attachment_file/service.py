@@ -24,7 +24,7 @@ class AttachmentFileService(ServiceBase[AttachmentFile]):
         limit_size = settings.ATTACHMENT_UPLOAD_FILE_SIZE_LIMIT
         if file_size > limit_size:
             limit_size = hum_convert(limit_size)
-            raise errors.BadRequestError(msg=f"上传文件大小超过了系统限制{limit_size}")
+            raise errors.BadRequestError(msg=f"Uploaded file size exceeds system limit {limit_size}")
         mime_type = file.content_type
         filename = file.filename
         path = await add_attachment_file(file_contents, extension=extension)

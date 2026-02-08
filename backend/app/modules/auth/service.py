@@ -26,25 +26,25 @@ class AuthService():
         user = None
         try:
             if not captcha_code:
-                raise BadRequestError(msg='验证码失效，请重新获取')
+                raise BadRequestError(msg='Captcha expired, please get a new one')
             if captcha_code.lower() != captcha.lower():
-                raise BadRequestError(msg='验证码错误')
+                raise BadRequestError(msg='Captcha error')
             user = await user_service.get_one(User.login_name == login_name)
             if not user:
-                raise NotFoundError(msg="用户名或密码有误")
+                raise NotFoundError(msg="Invalid username or password")
             if not user.is_active:
-                raise BadRequestError(msg='用户未激活, 请联系统管理员')
+                raise BadRequestError(msg='User not activated, please contact system administrator')
             num_error_login = int(
                 user.num_error_login) if user.num_error_login is not None else 0
             lock_time_value = settings.LOGIN_LOCK_TIME_VALUE
             lock_time_unit = settings.LOGIN_LOCK_TIME_UNIT
             tmp_lock_str = str(lock_time_value)
             if lock_time_unit == "min":
-                tmp_lock_str = tmp_lock_str+"分钟"
+                tmp_lock_str = tmp_lock_str+" minutes"
             elif lock_time_unit == "hour":
-                tmp_lock_str = tmp_lock_str+"小时"
+                tmp_lock_str = tmp_lock_str+" hours"
 
-            if num_error_login > 0 and num_error_login % settings.MAX_ERROR_LOGIN_NUM == 0:  # 刚好到了锁定次数
+            if num_error_login > 0 and num_error_login % settings.MAX_ERROR_LOGIN_NUM == 0:  # Exactly reached lock count
                 last_error_login_time = datetime.strptime(
                     str(user.last_error_login), "%Y-%m-%d %H:%M:%S")
                 if lock_time_unit == "min":
@@ -60,8 +60,8 @@ class AuthService():
                     next_valid_login_date = user.last_error_login + \
                         timedelta(minutes=settings.LOGIN_LOCK_TIME_VALUE)
                     raise AccountLockError(
-                        strftime(next_valid_login_date), msg=f"账户已经被锁定，请稍后再试")
-            if not verify_password(password, user.password):  # 密码错误
+                        strftime(next_valid_login_date), msg=f"Account has been locked, please try again later")
+            if not verify_password(password, user.password):  # Password error
                 user.num_error_login = num_error_login + 1
                 if user.num_error_login % settings.MAX_ERROR_LOGIN_NUM == 0:
                     user.last_error_login = datetime.now()
@@ -70,17 +70,17 @@ class AuthService():
                     next_valid_login_date = user.last_error_login + \
                         timedelta(minutes=settings.LOGIN_LOCK_TIME_VALUE)
                     raise AccountLockError(strftime(
-                        next_valid_login_date), msg=f"连续错误输入{settings.MAX_ERROR_LOGIN_NUM}次,该账户将被锁定{tmp_lock_str}")
+                        next_valid_login_date), msg=f"Continuous wrong input {settings.MAX_ERROR_LOGIN_NUM} times, the account will be locked {tmp_lock_str}")
                 else:
                     db.session.add(user)
                     await db.session.commit()
                     if user.num_error_login >= 2:
                         raise BadRequestError(
-                            msg=f"已经连续{user.num_error_login}次输入错误，如果连续错误5次将被锁定30分钟")
+                            msg=f"Already {user.num_error_login} consecutive wrong inputs, will be locked for 30 minutes if 5 consecutive errors")
                     else:
-                        raise BadRequestError(msg="用户密码错误")
+                        raise BadRequestError(msg="User password error")
             if user.valid_state == 0:
-                raise BadRequestError(msg="账户未激活")
+                raise BadRequestError(msg="Account not activated")
             is_first_login = user.last_login_date is None
         except NotFoundError as e:
             raise NotFoundError(msg=e.msg)
@@ -117,7 +117,7 @@ class AuthService():
                 user_id=user.id,
                 user_name=user.user_name,
                 status=1,
-                msg='登录成功',
+                msg='Login successful',
             ),
         )
         return AuthLoginSuccessModel(
@@ -139,14 +139,14 @@ class AuthService():
         try:
             user_id = jwt_decode(refresh_token)
         except Exception:
-            raise TokenError(msg='Refresh Token 无效')
+            raise TokenError(msg='Refresh Token is invalid')
         if request.user.id != user_id:
-            raise TokenError(msg='Refresh Token 无效')
+            raise TokenError(msg='Refresh Token is invalid')
         current_user = await user_service.get_by_id(user_id)
         if not current_user:
-            raise NotFoundError(msg='用户名或密码有误')
+            raise NotFoundError(msg='Invalid username or password')
         elif not current_user.valid_state:
-            raise AuthorizationError(msg='用户已被锁定, 请联系统管理员')
+            raise AuthorizationError(msg='User has been locked, please contact system administrator')
         current_token = get_token(request)
         access_token, access_token_expire_time, refresh_token, refresh_token_expire_time = await create_new_token(
             sub=str(current_user.id),

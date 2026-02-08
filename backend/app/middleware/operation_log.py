@@ -82,7 +82,7 @@ class OperationLogMiddleware(BaseHTTPMiddleware):
             response = await call_next(request)
             code, msg = self.request_exception_handler(request, code, msg)
         except Exception as e:
-            logger.error(f'请求异常: {e}')
+            logger.error(f'Request exception: {e}')
             code = getattr(e, 'code', None) or code
             msg = getattr(e, 'msg', None) or msg
             status = 0
@@ -106,7 +106,7 @@ class OperationLogMiddleware(BaseHTTPMiddleware):
             if exception:
                 code = exception.get('code')
                 msg = exception.get('msg')
-                logger.error(f'请求异常: {msg}')
+                logger.error(f'Request exception: {msg}')
                 break
         return code, msg
 

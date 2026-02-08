@@ -80,7 +80,7 @@ class RoleService(ServiceBase[Role]):
 
     async def add_user_to_role(self, role_id: int, user_ids: List[str]):
         if not user_ids:
-            raise errors.BadRequestError(msg="至少选择一个用户")
+            raise errors.BadRequestError(msg="Please select at least one user")
         role = await self.get_by_id(role_id)
         if role is None:
             raise errors.NotFoundError(msg=f"Role {role_id} not found")
@@ -100,7 +100,7 @@ class RoleService(ServiceBase[Role]):
 
     async def remove_user_for_role(self, role_id: int, user_ids: List[str]):
         if not user_ids:
-            raise errors.BadRequestError(msg="至少选择一个用户")
+            raise errors.BadRequestError(msg="Please select at least one user")
         role = await self.get_by_id(role_id)
         if role is None:
             raise errors.NotFoundError(msg=f"Role {role_id} not found")
@@ -110,7 +110,7 @@ class RoleService(ServiceBase[Role]):
             role_ids = [role_link.role_id for role_link in user.role_links]
             if role_id not in role_ids:
                 raise errors.BadRequestError(
-                    msg=f"用户{user.emp_name}角色{role_id}不存在")
+                    msg=f"User {user.emp_name} role {role_id} does not exist")
             for role_link in user.role_links:
                 if role_link.role_id == role_id:
                     await db.session.delete(role_link)

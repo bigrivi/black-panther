@@ -26,7 +26,7 @@ def gen_uuid():
 
 def get_timestamp():
     '''
-    获取13位unix timestamp，到毫秒
+    Get 13-digit unix timestamp, to milliseconds
     '''
     return int(round(time.time() * 1000))
 
@@ -42,7 +42,7 @@ def gen_id_by_rnd(rnd):
 
 def gen_rnd_list(count):
     '''
-    生成6位数的随机数列表
+    Generate a list of 6-digit random numbers
     '''
     return random.sample(range(100000, 999999), count)
 
@@ -87,14 +87,6 @@ def drop_duplicates(data_list: List, check_fn) -> List:
             continue
         unique_list.append(item)
     return unique_list
-
-# def gen_oa_id(count:int = 1)->List[str]:
-#     timestamp = str_now("%Y%m%d%H%M%S")
-#     rnd_list = random.sample(range(10000, 99999), count)
-#     gen_id_list = []
-#     for i in range(count):
-#         gen_id_list.append(timestamp+str(rnd_list[i]))
-#     return gen_id_list
 
 
 class CommonJSONEncoder(json.JSONEncoder):
