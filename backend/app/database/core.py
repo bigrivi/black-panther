@@ -1,17 +1,16 @@
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.orm import declarative_base
 from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.orm import declarative_base, sessionmaker
 from sqlmodel.ext.asyncio.session import AsyncSession
-from app.config.settings import settings
 
+from app.config.settings import settings
 
 engine = create_async_engine(
     str(settings.DATABASE_URL),
     echo=False,
     pool_size=50,
-    pool_pre_ping=True,
     pool_recycle=600,
-    max_overflow=10
+    max_overflow=10,
+    pool_timeout=60
 )
 
 SessionLocal = sessionmaker(

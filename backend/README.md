@@ -12,7 +12,7 @@
 - 👜 Module pluggable
 
 ## Requirements
-- **Python:** Version 3.9 or newer.
+- **Python:** Version 3.12 (matches the `backend/.venv` created with `uv`).
 - **Redis server**
 - **Database**:Mysql,Of course, you can also use any of your own databases that are supported by SQLAlchemy
 
@@ -20,7 +20,8 @@
 
 1. Install dependencies
 ```bash
-pip install -r requirements.txt.
+uv venv --python 3.12 .venv
+VIRTUAL_ENV="$PWD/.venv" uv pip install -r requirements.txt
 ```
 
 2. 📁 **data.sql** provides some basic use case data, please restore it to your database first
@@ -29,7 +30,7 @@ pip install -r requirements.txt.
 
 4. Start the development server
 ```bash
-fastapi dev --port 8081
+.venv/bin/fastapi dev main.py --port 8081
 ```
 
 ## Deployment

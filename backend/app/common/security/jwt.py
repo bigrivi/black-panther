@@ -1,22 +1,20 @@
-from datetime import datetime, timedelta
-from typing import Optional
-from app.config.settings import settings
 import json
-from jose import ExpiredSignatureError, JWTError, jwt
 import time
-from sqlalchemy.orm import joinedload
-from fastapi.security.utils import get_authorization_scheme_param
+from datetime import datetime
+
+import bcrypt
 from fastapi import Depends, Request
 from fastapi.security import HTTPBearer
-from passlib.context import CryptContext
-from app.exception.errors import TokenError, AuthorizationError
+from fastapi.security.utils import get_authorization_scheme_param
+from jose import ExpiredSignatureError, JWTError, jwt
+
+from app.config.settings import settings
+from app.exception.errors import AuthorizationError, TokenError
 from app.extensions.redis import redis_client
 from app.modules.user.models import CurrentUser
 
-pwd_context = CryptContext(schemes=['bcrypt'])
 
-
-def get_credentials(credentials: Optional[str] = Depends(HTTPBearer(auto_error=False))):
+def get_credentials(credentials: str | None = Depends(HTTPBearer(auto_error=False))):
     if not credentials:
         raise AuthorizationError(msg="Not authenticated")
 
@@ -37,12 +35,18 @@ def get_token(request: Request) -> str:
     return token
 
 
-def verify_password(plain_password, hashed_password):
-    return pwd_context.verify(plain_password, hashed_password)
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    return bcrypt.checkpw(
+        plain_password.encode("utf-8"),
+        hashed_password.encode("utf-8"),
+    )
 
 
-def get_hashed_password(password):
-    return pwd_context.hash(password)
+def get_hashed_password(password: str) -> str:
+    return bcrypt.hashpw(
+        password.encode("utf-8"),
+        bcrypt.gensalt(),
+    ).decode("utf-8")
 
 
 async def create_access_token(sub: str):

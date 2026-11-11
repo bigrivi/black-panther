@@ -1,17 +1,16 @@
 from enum import Enum
-from typing import AbstractSet, Any, Callable, Dict, List, Literal, Mapping, Optional, Sequence, Type, Union
+from typing import Any, Literal
 
-from sqlalchemy import Column
-from sqlmodel._compat import Undefined, UndefinedType, post_init_field_info
-from sqlmodel.main import FieldInfo as SQLFieldInfo, NoArgAnyCallable
+from sqlmodel import Field as SQLModelField
+from sqlmodel._compat import Undefined
+from sqlmodel.main import FieldInfo as SQLFieldInfo
+
 from app.enums import IntEnumType
 
-OnDeleteType = Literal["CASCADE", "SET NULL", "RESTRICT"]
-
 ValueType = Literal[
-    'text',
-    'textarea',
-    'switch',
+    "text",
+    "textarea",
+    "switch",
     "select",
     "multiSelect",
     "password",
@@ -21,228 +20,88 @@ ValueType = Literal[
     "reference",
     "referenceNode",
     "referenceArray",
-
 ]
 
 
-class FieldInfo(SQLFieldInfo):
-    def __init__(
-        self,
-        default: Any = Undefined,
-        *,
-        default_factory: Optional[NoArgAnyCallable] = None,
-        alias: Optional[str] = None,
-        title: Optional[str] = None,
-        description: Optional[str] = None,
-        exclude: Union[
-            AbstractSet[Union[int, str]], Mapping[Union[int, str], Any], Any
-        ] = None,
-        include: Union[
-            AbstractSet[Union[int, str]], Mapping[Union[int, str], Any], Any
-        ] = None,
-        const: Optional[bool] = None,
-        gt: Optional[float] = None,
-        ge: Optional[float] = None,
-        lt: Optional[float] = None,
-        le: Optional[float] = None,
-        multiple_of: Optional[float] = None,
-        max_digits: Optional[int] = None,
-        decimal_places: Optional[int] = None,
-        min_items: Optional[int] = None,
-        max_items: Optional[int] = None,
-        unique_items: Optional[bool] = None,
-        min_length: Optional[int] = None,
-        max_length: Optional[int] = None,
-        allow_mutation: bool = True,
-        regex: Optional[str] = None,
-        discriminator: Optional[str] = None,
-        repr: bool = True,
-        primary_key: Union[bool, UndefinedType] = Undefined,
-        foreign_key: Any = Undefined,
-        ondelete: Union[OnDeleteType, UndefinedType] = Undefined,
-        unique: Union[bool, UndefinedType] = Undefined,
-        nullable: Union[bool, UndefinedType] = Undefined,
-        index: Union[bool, UndefinedType] = Undefined,
-        sa_type: Union[Type[Any], UndefinedType] = Undefined,
-        sa_column: Union[Column, UndefinedType] = Undefined,  # type: ignore
-        sa_column_args: Union[Sequence[Any], UndefinedType] = Undefined,
-        sa_column_kwargs: Union[Mapping[str, Any], UndefinedType] = Undefined,
-        schema_extra: Optional[Dict[str, Any]] = None,
-        priority: Optional[int] = None,
-        enum: Optional[Enum] = None,
-        value_type: Optional[ValueType] = None,
-        reference: Optional[str] = None,
-        hide_in_list: Optional[bool] = False,
-        search_key: Optional[str] = None
-    ) -> Any:
-        current_schema_extra = schema_extra or {}
-        json_schema_extra = current_schema_extra.get("json_schema_extra") or {}
-        if value_type:
-            json_schema_extra.update({
-                "valueType": value_type
+class ExportFieldInfo(SQLFieldInfo):
+    """Field info carrying export metadata.
 
-            })
-        if enum:
-            json_schema_extra.update({
-                "options": [dict(label=enum_item.name_ if hasattr(enum_item, "name_") else enum_item.name, value=enum_item.value) for enum_item in enum]
-            })
-        if reference:
-            json_schema_extra.update({
-                "reference": reference
-            })
+    ``Exporter`` relies on label/order/value_enum to render headers and enum
+    values.
+    """
 
-        if hide_in_list is not None:
-            json_schema_extra.update({
-                "hideInList": hide_in_list
-            })
+    label: str | None = None
+    order: int | None = None
+    value_enum: dict | None = None
+    is_seq: bool = False
+    priority: int | None = None
+    enum: Enum | None = None
+    value_type: ValueType | None = None
 
-        if search_key is not None:
-            json_schema_extra.update({
-                "search_key": search_key
-            })
 
-        if priority is not None:
-            json_schema_extra.update({
-                "priority": priority
-            })
-
-        self.priority = priority
-        self.enum = enum
-        self.value_type = value_type
-
-        super().__init__(
-            default,
-            default_factory=default_factory,
-            alias=alias,
-            title=title,
-            description=description,
-            exclude=exclude,
-            include=include,
-            const=const,
-            gt=gt,
-            ge=ge,
-            lt=lt,
-            le=le,
-            multiple_of=multiple_of,
-            max_digits=max_digits,
-            decimal_places=decimal_places,
-            min_items=min_items,
-            max_items=max_items,
-            unique_items=unique_items,
-            min_length=min_length,
-            max_length=max_length,
-            allow_mutation=allow_mutation,
-            regex=regex,
-            discriminator=discriminator,
-            repr=repr,
-            primary_key=primary_key,
-            foreign_key=foreign_key,
-            ondelete=ondelete,
-            unique=unique,
-            nullable=nullable,
-            index=index,
-            sa_type=sa_type,
-            sa_column=sa_column,
-            sa_column_args=sa_column_args,
-            sa_column_kwargs=sa_column_kwargs,
-            **current_schema_extra,
-            json_schema_extra=json_schema_extra,
-        )
+FieldInfo = ExportFieldInfo
 
 
 def Field(
     *,
     default: Any = Undefined,
-    default_factory: Optional[NoArgAnyCallable] = None,
-    alias: Optional[str] = None,
-    title: Optional[str] = None,
-    description: Optional[str] = None,
-    exclude: Union[
-        AbstractSet[Union[int, str]], Mapping[Union[int, str], Any], Any
-    ] = None,
-    include: Union[
-        AbstractSet[Union[int, str]], Mapping[Union[int, str], Any], Any
-    ] = None,
-    const: Optional[bool] = None,
-    gt: Optional[float] = None,
-    ge: Optional[float] = None,
-    lt: Optional[float] = None,
-    le: Optional[float] = None,
-    multiple_of: Optional[float] = None,
-    max_digits: Optional[int] = None,
-    decimal_places: Optional[int] = None,
-    min_items: Optional[int] = None,
-    max_items: Optional[int] = None,
-    unique_items: Optional[bool] = None,
-    min_length: Optional[int] = None,
-    max_length: Optional[int] = None,
-    allow_mutation: bool = True,
-    regex: Optional[str] = None,
-    discriminator: Optional[str] = None,
-    repr: bool = True,
-    primary_key: Union[bool, UndefinedType] = Undefined,
-    foreign_key: Any = Undefined,
-    ondelete: Union[OnDeleteType, UndefinedType] = Undefined,
-    unique: Union[bool, UndefinedType] = Undefined,
-    nullable: Union[bool, UndefinedType] = Undefined,
-    index: Union[bool, UndefinedType] = Undefined,
-    sa_type: Union[Type[Any], UndefinedType] = Undefined,
-    sa_column: Union[Column, UndefinedType] = Undefined,  # type: ignore
-    sa_column_args: Union[Sequence[Any], UndefinedType] = Undefined,
-    sa_column_kwargs: Union[Mapping[str, Any], UndefinedType] = Undefined,
-    schema_extra: Optional[Dict[str, Any]] = None,
-    priority: Optional[int] = None,
-    enum: Optional[Enum] = None,
-    value_type: Optional[ValueType] = None,
-    reference: Optional[str] = None,
-    hide_in_list: Optional[bool] = False,
-    search_key: Optional[str] = None,
+    priority: int | None = None,
+    enum: Enum | None = None,
+    value_type: ValueType | None = None,
+    reference: str | None = None,
+    hide_in_list: bool | None = None,
+    search_key: str | None = None,
+    schema_extra: dict[str, Any] | None = None,
+    **kwargs: Any,
 ) -> Any:
-    current_schema_extra = schema_extra or {}
-    if enum and sa_type is Undefined:
-        sa_type = IntEnumType(enum_class=enum)  # type: ignore
-    field_info = FieldInfo(
-        default,
-        default_factory=default_factory,
-        alias=alias,
-        title=title,
-        description=description,
-        exclude=exclude,
-        include=include,
-        const=const,
-        gt=gt,
-        ge=ge,
-        lt=lt,
-        le=le,
-        multiple_of=multiple_of,
-        max_digits=max_digits,
-        decimal_places=decimal_places,
-        min_items=min_items,
-        max_items=max_items,
-        unique_items=unique_items,
-        min_length=min_length,
-        max_length=max_length,
-        allow_mutation=allow_mutation,
-        regex=regex,
-        discriminator=discriminator,
-        repr=repr,
-        primary_key=primary_key,
-        foreign_key=foreign_key,
-        ondelete=ondelete,
-        unique=unique,
-        nullable=nullable,
-        index=index,
-        sa_type=sa_type,
-        sa_column=sa_column,
-        sa_column_args=sa_column_args,
-        sa_column_kwargs=sa_column_kwargs,
-        priority=priority,
-        enum=enum,
-        value_type=value_type,
-        reference=reference,
-        hide_in_list=hide_in_list,
-        search_key=search_key,
-        **current_schema_extra,
-    )
-    post_init_field_info(field_info)
+    """Build a field and attach frontend rendering metadata on top of sqlmodel.Field.
+
+    The extra information is written into json_schema_extra and consumed by the
+    frontend through /api/schema/{module}.
+
+    Args:
+        default: Field default value
+        priority: Ordering priority in forms; higher values come first
+        enum: Optional enum, mapped to a TINYINT column and exposed as options
+        value_type: Frontend control type
+        reference: Related module name
+        hide_in_list: Whether to hide the field in list views
+        search_key: Field name used for searching
+        schema_extra: Extra JSON Schema configuration
+        **kwargs: Forwarded to sqlmodel.Field
+
+    Returns:
+        Configured field info
+    """
+    if enum is not None and kwargs.get("sa_type", Undefined) is Undefined:
+        kwargs["sa_type"] = IntEnumType(enum_class=enum)
+
+    extra = dict(schema_extra or {})
+    json_extra = dict(extra.get("json_schema_extra") or {})
+    if value_type:
+        json_extra["valueType"] = value_type
+    if enum:
+        json_extra["options"] = [
+            {
+                "label": item.name_ if hasattr(item, "name_") else item.name,
+                "value": item.value,
+            }
+            for item in enum
+        ]
+    if reference:
+        json_extra["reference"] = reference
+    if hide_in_list is not None:
+        json_extra["hideInList"] = hide_in_list
+    if search_key is not None:
+        json_extra["search_key"] = search_key
+    if priority is not None:
+        json_extra["priority"] = priority
+    if json_extra:
+        extra["json_schema_extra"] = json_extra
+        kwargs["schema_extra"] = extra
+
+    field_info = SQLModelField(default, **kwargs)
+    field_info.priority = priority
+    field_info.enum = enum
+    field_info.value_type = value_type
     return field_info
