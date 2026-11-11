@@ -12,6 +12,8 @@ from app.common.response import response_base, ResponseModel
 from app.extensions.file_storage import get_local_attachment_file_path
 from .models import AttachmentFilePublic
 from app.exception.errors import NotFoundError
+from app.modules.operation_log.decorator import operation_log
+from app.modules.operation_log.enums import OperationType
 from .scheduled import clear_un_used_attachment
 
 router = APIRouter()
@@ -29,6 +31,7 @@ class AttachmentFileController():
     service: AttachmentFileService = Depends(AttachmentFileService)
 
     @router.post("/upload", dependencies=[DependsJwtAuth], response_model=ResponseModel[AttachmentFilePublic])
+    @operation_log("上传附件", OperationType.CREATE)
     async def upload_file(self, request: Request, file: UploadFile = File(...)):
         attachment_file = await self.service.upload(file)
         return response_base.success(data=attachment_file)

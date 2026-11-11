@@ -1,15 +1,21 @@
 from typing import Annotated
-from fastapi import APIRouter, Depends, Request, Body, BackgroundTasks
-from .models import UserLoginRequestModel, AuthLoginSuccessModel, TokenModel
-from .service import AuthService
-from app.common.security.jwt import DependsJwtAuth
+
 from app.common.response.response_schema import ResponseModel, response_base
+from app.common.security.jwt import DependsJwtAuth
+from app.modules.operation_log.decorator import operation_log
+from app.modules.operation_log.enums import OperationType
+from fastapi import APIRouter, BackgroundTasks, Body, Depends, Request
+
+from .models import AuthLoginSuccessModel, TokenModel, UserLoginRequestModel
+from .service import AuthService
+
 router = APIRouter()
 
 
 @router.post(
     '/login',
 )
+@operation_log("用户登录", OperationType.LOGIN)
 async def user_login(
     request: Request,
     login_model: UserLoginRequestModel,
@@ -21,6 +27,7 @@ async def user_login(
 
 
 @router.post('/logout', dependencies=[DependsJwtAuth])
+@operation_log("用户登出", OperationType.LOGOUT)
 async def user_logout(request: Request, auth_service: AuthService = Depends(AuthService)):
     await auth_service.logout(request=request)
 

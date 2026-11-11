@@ -9,9 +9,20 @@ from app.common.security import DependsJwtAuth, RequestPermission, DependsRBAC
 from app.common.response import response_base, ResponseModel
 from app.common.security.jwt import verify_password
 from .service import UserService, User
+from app.modules.operation_log.decorator import crud_operation_log
+from app.modules.operation_log.enums import OperationType
 router = APIRouter()
 
 
+@crud_operation_log(
+    router,
+    {
+        "create_one": ("新建用户", OperationType.CREATE),
+        "update_one": ("修改用户", OperationType.UPDATE),
+        "delete_many": ("删除用户", OperationType.DELETE),
+    },
+    "/api/user",
+)
 @crud(
     router,
     feature="user",

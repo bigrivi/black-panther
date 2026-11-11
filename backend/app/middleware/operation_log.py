@@ -1,18 +1,52 @@
-from asyncio import create_task
 import dataclasses
-from fastapi import Response
+from asyncio import create_task
 from datetime import datetime
+
+from fastapi import Response
+from starlette.authentication import UnauthenticatedUser
 from starlette.datastructures import UploadFile
 from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.authentication import UnauthenticatedUser
 from starlette.requests import Request
-from app.extensions import logger
+
 from app.config.settings import settings
-from app.utils.trace_id import get_request_trace_id
+from app.extensions import logger
+from app.modules.operation_log.decorator import (
+    get_endpoint_log,
+    get_route_log,
+)
+from app.modules.operation_log.enums import OperationType
 from app.modules.operation_log.models import OperationLogCreate
 from app.modules.operation_log.service import OperationLogService
 from app.modules.user import get_current_user
+from app.modules.user.models import User
+from app.modules.user.service import UserService
 from app.utils.request import get_request_ip, get_user_agent_info
+from app.utils.trace_id import get_request_trace_id
+
+LOGIN_PATH = f'{settings.FASTAPI_API_PATH}/auth/login'
+
+
+def resolve_operation_log(
+    request: Request, summary: str
+) -> tuple[str, OperationType | None]:
+    """Resolve the business description and operation type of this request.
+
+    Explicit declarations (see operation_log/decorator.py) take precedence; when
+    absent, fall back to the endpoint summary so new endpoints still produce a
+    non-empty log entry.
+    """
+    route = request.scope.get('route')
+    if route is None:
+        return summary, None
+    declared = get_route_log(request.method, route.path) or get_endpoint_log(
+        getattr(route, 'endpoint', None)
+    )
+    if declared is None:
+        return summary, None
+    desc, operation_type = declared
+    if callable(desc):
+        desc = desc(request)
+    return desc, operation_type
 
 
 @dataclasses.dataclass
@@ -28,11 +62,13 @@ class OperationLogMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next) -> Response:
         path = request.url.path
+        is_login = path == LOGIN_PATH
 
         if path in settings.OPERA_LOG_EXCLUDES or not path.startswith(f'{settings.FASTAPI_API_PATH}'):
             return await call_next(request)
-        if isinstance(request.user, UnauthenticatedUser):
+        if isinstance(request.user, UnauthenticatedUser) and not is_login:
             return await call_next(request)
+
         method = request.method
         args = await self.get_request_args(request)
         current_user = get_current_user()
@@ -45,10 +81,23 @@ class OperationLogMiddleware(BaseHTTPMiddleware):
         summary = getattr(_route, 'summary', None) or ''
         ua_info = get_user_agent_info(request)
 
+        if is_login:
+            current_user = await UserService().get_one(
+                User.login_name == args.get("login_name")
+            )
+            # Never persist credentials
+            args.pop("password", None)
+            args.pop("captcha", None)
+
+        operation_desc, operation_type = resolve_operation_log(request, summary)
+        if is_login:
+            operation_desc, operation_type = "用户登录", OperationType.LOGIN
+        target = getattr(request.state, "operation_target", None)
+
         log_model = OperationLogCreate(
             trace_id=get_request_trace_id(request),
-            user_id=current_user.id,
-            user_name=current_user.user_name,
+            user_id=current_user.id if current_user else None,
+            user_name=current_user.user_name if current_user else None,
             method=method,
             title=summary,
             path=path,
@@ -57,6 +106,9 @@ class OperationLogMiddleware(BaseHTTPMiddleware):
             os=ua_info.os,
             browser=ua_info.browser,
             device=ua_info.device,
+            operation_desc=operation_desc,
+            operation_type=operation_type,
+            target=target,
             args=args,
             status=request_res.status,
             code=request_res.code,
