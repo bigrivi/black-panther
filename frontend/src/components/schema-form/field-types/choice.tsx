@@ -5,8 +5,14 @@ import {
 } from "@/components/form/elements";
 import { BooleanField } from "@refinedev/mui";
 import { Box, Chip } from "@mui/material";
+import { useTranslate } from "@refinedev/core";
 import { CheckboxButtonGroup, SelectElement } from "react-hook-form-mui";
-import { FieldTypeDef, FormFieldProps, helperTextOf } from "../registry";
+import {
+    FieldTypeDef,
+    FormFieldProps,
+    helperTextOf,
+    labelOf,
+} from "../registry";
 
 const switchField: FieldTypeDef = {
     Form: ({ field, name, required, renderHelp }: FormFieldProps) => (
@@ -107,16 +113,19 @@ const chipListColumn: NonNullable<FieldTypeDef["Column"]> = (
 });
 
 const multiSelect: FieldTypeDef = {
-    Form: ({ field, name, required, renderHelp }: FormFieldProps) => (
-        <MultiSelectElement
-            name={name}
-            label={field.label}
-            helperText={helperTextOf(field, renderHelp)}
-            required={required}
-            showChips
-            options={field.options ?? []}
-        />
-    ),
+    Form: ({ field, name, required, renderHelp }: FormFieldProps) => {
+        const t = useTranslate();
+        return (
+            <MultiSelectElement
+                name={name}
+                label={labelOf(field, t)}
+                helperText={helperTextOf(field, renderHelp)}
+                required={required}
+                showChips
+                options={field.options ?? []}
+            />
+        );
+    },
     defaultValue: () => [],
     Column: chipListColumn,
 };

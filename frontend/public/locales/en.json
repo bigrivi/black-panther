@@ -304,6 +304,18 @@
         "actions": {
             "add": "Create Toy",
             "edit": "Edit Toy"
+        },
+        "fields": {
+            "tetx1": "Text 1",
+            "tetx2": "Text 2",
+            "textarea1": "Textarea",
+            "switch1": "Switch",
+            "checkbox1": "Checkbox",
+            "select1": "Select",
+            "position": "Position",
+            "department": "Department",
+            "details": "Details",
+            "created_at": "Created At"
         }
     }
 }

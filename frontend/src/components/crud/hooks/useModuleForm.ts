@@ -118,9 +118,18 @@ export const useModuleForm = (
         }
         back();
     };
+    const resourceName = resource?.name ?? "";
+    const moduleTitle = t(`${resourceName}.title`, {
+        defaultValue: resourceName,
+    });
+    // Fall back to "<generic action> <module>" when the module has no title key.
     const title = id
-        ? t(`${resource?.name}.actions.edit`)
-        : t(`${resource?.name}.actions.add`);
+        ? t(`${resourceName}.actions.edit`, {
+              defaultValue: `${t("actions.edit")} ${moduleTitle}`,
+          })
+        : t(`${resourceName}.actions.add`, {
+              defaultValue: `${t("actions.create")} ${moduleTitle}`,
+          });
     return {
         schema,
         onClose,

@@ -32,8 +32,9 @@ export const List = ({ children }: PropsWithChildren) => {
 
     const columns = useMemo<MRT_ColumnDef<any>[]>(() => {
         return [
-            ...listSchema.map((field: UiField): MRT_ColumnDef<any> =>
-                columnDefFactory(field)
+            ...listSchema.map(
+                (field: UiField): MRT_ColumnDef<any> =>
+                    columnDefFactory(field, t)
             ),
             {
                 accessorKey: "actions",

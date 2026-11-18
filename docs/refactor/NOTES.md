@@ -232,3 +232,17 @@ refactor started. Confirmed differences (all verified by reading current code):
   which the backend enum already declared but the shared list was missing (15 types
   on both sides now); no module uses them yet, so their renderers are exercised only
   by the type checker.
+
+- **P2-4**: field labels and page titles now go through i18next with a fallback.
+  `labelOf(field, t)` in `schema-form/registry.ts` calls
+  `t(field.labelKey, { defaultValue: field.label })`, so an untranslated module
+  still shows the backend `title` instead of the raw key. It is used by the form
+  label, the list column header, the nested list-table header and the
+  `multiSelect` control label. `useModuleForm` builds the dialog title from
+  `${module}.actions.add|edit` with a fallback of `<generic action> <module title>`
+  (`t("actions.create")` / `t("actions.edit")` plus `t(`${module}.title`)`), so a
+  module with no locale entries gets "Create Toy" rather than "toy.actions.add".
+  `public/locales/{en,zh}.json` gained `toy.fields.*` entries as the worked example;
+  enum option labels still come from the backend untouched (translating them is a
+  separate task). Note the pre-existing `buttons.show` key holds a German string
+  ("Zeigen") in `zh.json`; it is out of scope here and left as-is.

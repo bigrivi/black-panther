@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { UiField } from "@/interfaces";
-import { defaultValueOf, getFieldType, registerFieldType } from "./registry";
+import {
+    defaultValueOf,
+    getFieldType,
+    labelOf,
+    registerFieldType,
+} from "./registry";
 
 const field = (overrides: Partial<UiField>): UiField => ({
     name: "sample",
@@ -50,5 +55,15 @@ describe("field type registry", () => {
 
     it("falls back to null when the type has no default", () => {
         expect(defaultValueOf(field({ type: "doesNotExist" }))).toBeNull();
+    });
+
+    it("translates the label key and falls back to the backend title", () => {
+        const translate = (key: string, options?: { defaultValue?: string }) =>
+            key === "toy.fields.sample" ? "示例" : options?.defaultValue ?? key;
+
+        expect(labelOf(field({}), translate)).toBe("示例");
+        expect(labelOf(field({ labelKey: "missing.key" }), translate)).toBe(
+            "Sample"
+        );
     });
 });

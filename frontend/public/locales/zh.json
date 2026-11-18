@@ -326,6 +326,18 @@
         "actions": {
             "add": "创建玩具",
             "edit": "编辑玩具"
+        },
+        "fields": {
+            "tetx1": "文本 1",
+            "tetx2": "文本 2",
+            "textarea1": "多行文本",
+            "switch1": "开关",
+            "checkbox1": "勾选框",
+            "select1": "下拉选择",
+            "position": "职位",
+            "department": "部门",
+            "details": "明细",
+            "created_at": "创建时间"
         }
     }
 }

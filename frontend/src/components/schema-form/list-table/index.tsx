@@ -13,6 +13,7 @@ import { MRT_Localization_ZH_HANS } from "material-react-table/locales/zh-Hans";
 import { FC, useMemo } from "react";
 import { useFieldArray, useFormContext } from "react-hook-form";
 import { fieldFactory } from "../field-factory";
+import { labelOf } from "../registry";
 interface ListTableProps {
     required?: boolean;
     name: string;
@@ -31,7 +32,12 @@ export const ListTable: FC<ListTableProps> = ({
     const {
         formState: { errors },
     } = useFormContext();
-    const { fields: formFields, append, remove, move } = useFieldArray({
+    const {
+        fields: formFields,
+        append,
+        remove,
+        move,
+    } = useFieldArray({
         name,
         keyName: "key",
         rules: {
@@ -52,10 +58,10 @@ export const ListTable: FC<ListTableProps> = ({
                     size: ["checkbox", "switch"].includes(field.type!)
                         ? 100
                         : 200,
-                    header: field.label,
+                    header: labelOf(field, t),
                     Header: () => (
                         <>
-                            {field.label}
+                            {labelOf(field, t)}
                             {field.required && (
                                 <span
                                     style={{ color: "red" }}
@@ -138,7 +144,7 @@ export const ListTable: FC<ListTableProps> = ({
                 },
             },
         ],
-        [fields]
+        [fields, t]
     );
 
     const table = useMaterialReactTable({

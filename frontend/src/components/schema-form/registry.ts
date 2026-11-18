@@ -32,6 +32,16 @@ export function getFieldType(type: string): FieldTypeDef | undefined {
     return registry.get(type);
 }
 
+/** Subset of Refine's translate function this module needs. */
+export type Translate = (
+    key: string,
+    options?: { defaultValue?: string }
+) => string;
+
+/** Field label: the module's translation, falling back to the backend title. */
+export const labelOf = (field: UiField, t: Translate) =>
+    t(field.labelKey, { defaultValue: field.label });
+
 /** Helper text shared by every form control. */
 export const helperTextOf = (field: UiField, renderHelp?: boolean) =>
     renderHelp ? field.description ?? undefined : undefined;
