@@ -16,3 +16,15 @@ def test_openapi_schema_available_in_dev() -> None:
     client = TestClient(app)
     response = client.get("/openapi")
     assert response.status_code == 200
+
+
+def test_router_discovery_is_independent_of_cwd(tmp_path, monkeypatch) -> None:
+    """The container starts uvicorn from another directory; discovery must still work."""
+    from app import MODULES_DIR, install_router_module
+
+    monkeypatch.chdir(tmp_path)
+
+    install_router_module()
+
+    assert MODULES_DIR.is_absolute()
+    assert MODULES_DIR.is_dir()

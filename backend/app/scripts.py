@@ -20,6 +20,6 @@ def dev() -> None:
     """Start the FastAPI development server."""
     raise SystemExit(
         subprocess.call(
-            [sys.executable, "-m", "fastapi", "dev", "main.py", "--port", "8081"]
+            [sys.executable, "-m", "fastapi", "dev", "main.py", "--port", "8000"]
         )
     )

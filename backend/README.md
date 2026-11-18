@@ -38,7 +38,7 @@ nothing and never overwrites an existing user or password. The account has no
 
 4. Start the development server
 ```bash
-.venv/bin/fastapi dev main.py --port 8081
+.venv/bin/fastapi dev main.py --port 8000
 ```
 
 ## CLI

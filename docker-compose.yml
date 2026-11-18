@@ -1,0 +1,95 @@
+# One-command stack: MariaDB + Redis + API + web (nginx serving the SPA and
+# proxying /api). Copy .env.example to .env, fill in the secrets, then:
+#   docker compose up --build
+name: black-panther
+
+x-database-url: &database-url "mysql+aiomysql://${MARIADB_USER:?set MARIADB_USER in .env}:${MARIADB_PASSWORD:?set MARIADB_PASSWORD in .env}@mariadb:3306/${MARIADB_DATABASE:-blackpanther}?charset=utf8"
+
+services:
+  mariadb:
+    image: mariadb:10.11
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?set MARIADB_ROOT_PASSWORD in .env}
+      MARIADB_DATABASE: ${MARIADB_DATABASE:-blackpanther}
+      MARIADB_USER: ${MARIADB_USER:?set MARIADB_USER in .env}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?set MARIADB_PASSWORD in .env}
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "60", "1"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-prod}
+      DATABASE_URL: *database-url
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_DATABASE: "0"
+      TOKEN_SECRET_KEY: ${TOKEN_SECRET_KEY:?set TOKEN_SECRET_KEY in .env}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:?set INITIAL_ADMIN_PASSWORD in .env}
+      PREVIEW_FOLDER: /app/previews
+      ATTACHMENT_FILE_FOLDER: /app/attachment_files
+    # The schema is owned by Alembic and the seed is idempotent, so a restart
+    # against an existing volume is a no-op.
+    command:
+      - sh
+      - -c
+      - |
+        alembic upgrade head &&
+        python -m app.cli seed &&
+        exec uvicorn main:app --host 0.0.0.0 --port 8000
+    volumes:
+      - previews:/app/previews
+      - attachments:/app/attachment_files
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/health", timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mariadb-data:
+  redis-data:
+  previews:
+  attachments:

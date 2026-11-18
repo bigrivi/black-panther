@@ -379,14 +379,40 @@ The front end will automatically generate a multi-select autocomplate control
 
 You can **just fork or clone** this repository and use it as is.
 
-### 1. Backend
+### One command (Docker)
+
+Requires Docker with the Compose plugin. Nothing else needs to be installed.
+
+```bash
+cp .env.example .env   # fill in TOKEN_SECRET_KEY and INITIAL_ADMIN_PASSWORD
+docker compose up --build
+```
+
+Then open <http://localhost:8080> and log in as `admin` with the
+`INITIAL_ADMIN_PASSWORD` you set. The `api` container runs `alembic upgrade head`
+and the idempotent seed on every start, so the first run creates the schema and
+the administrator, and later runs change nothing.
+
+`docker compose down -v` deletes the database volume; `docker compose up` after
+that reproduces the same state from scratch.
+
+The web container is nginx: it serves the built SPA and proxies `/api` and
+`/static` to the API, so the browser only talks to one origin and no CORS or API
+URL configuration is needed.
+
+### Manual setup
+
+Requires Python 3.12+, Node 18+, MariaDB/MySQL and Redis.
+
+#### 1. Backend
 
 ```bash
 cd backend
 cp .env.example .env   # then fill in TOKEN_SECRET_KEY, DATABASE_URL, Redis, ...
-uv sync && uv run dev  # or: uv venv && uv pip install -r requirements.txt && fastapi dev main.py --port 8081
+uv sync && uv run dev  # or: uv venv && uv pip install -r requirements.txt && fastapi dev main.py --port 8000
 ```
-### 2. Frontend
+
+#### 2. Frontend
 
 ```bash
 cd frontend
@@ -394,7 +420,7 @@ cp .env.example .env   # adjust VITE_API_URL if the backend runs elsewhere
 npm install && npm run dev
 ```
 
-### 3. Database schema and seed data
+#### 3. Database schema and seed data
 
 ```bash
 cd backend

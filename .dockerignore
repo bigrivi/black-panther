@@ -1,0 +1,22 @@
+# Build context is the repository root: the images need both `backend/` (or
+# `frontend/`) and `shared/`.
+.git
+.github
+.venv
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+frontend/node_modules
+frontend/dist
+frontend/.env
+frontend/.env.*
+backend/.env
+backend/.env.*
+backend/logs
+backend/previews
+backend/attachment_files
+docs
+resources
+**/.DS_Store

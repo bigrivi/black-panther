@@ -319,3 +319,29 @@ refactor started. Confirmed differences (all verified by reading current code):
   over on purpose. Verified end to end on a fresh `photinia_db_test`:
   `alembic upgrade head` + `seed` + login as `admin` (200, `is_first_login=true`) and
   `GET /api/{user,role,enum}` all return 200.
+
+- **P3-2**: Deployment. `frontend/Dockerfile` now builds the SPA and serves it from
+  nginx instead of `serve` on Node, and `frontend/nginx.conf` proxies `/api` and
+  `/static` to `http://api:8000`, so the browser talks to one origin and no CORS or
+  `VITE_API_URL` needs configuring (`VITE_API_URL=/api` is baked in at build time).
+  `backend/Dockerfile` is `python:3.12-slim` (not 3.11 — `requires-python` is 3.12 and
+  the dev venv is 3.12), installs `requirements.txt` in its own layer, runs as uid 10001,
+  and starts `uvicorn --host 0.0.0.0 --port 8000`. Both images copy `shared/` to
+  `/shared`, which is where `app/common/value_types.py` and
+  `frontend/src/constants/value-types.ts` look for the value-type list. The build
+  context is the repository root for both, so `.dockerignore` lives at the root.
+  `docker-compose.yml` runs mariadb/redis/api/web with healthchecks and
+  `depends_on: condition: service_healthy`; `api` runs `alembic upgrade head &&
+  python -m app.cli seed && uvicorn ...`, which is safe on every restart because both
+  steps are idempotent. Secrets come from the new root `.env.example`. Ports are now
+  consistent at 8000 (was 8081 in `app/scripts.py`, `backend/README.md` and
+  `frontend/.env.example` while `main.py` already used 8000). Two latent cwd bugs were
+  fixed on the way: `app/__init__.py:install_router_module` read `"app/modules"` and
+  `main.py` mounted `StaticFiles(directory="static")` — both only worked when the
+  process started in `backend/`, which a container does not guarantee.
+  **Not verified end to end**: this machine has no Docker daemon
+  (`/var/run/docker.sock` missing), so `docker compose up` was never run. What was
+  checked instead: the compose file parses and every service/healthcheck/depends_on is
+  as intended, `frontend/nginx.conf` passes `nginx -t`, `npm ci` resolves against
+  `package-lock.json`, `npm run build` succeeds with `VITE_API_URL=/api` (the bundle
+  contains `/api` and no `localhost:8000`), and the app imports with a foreign cwd.

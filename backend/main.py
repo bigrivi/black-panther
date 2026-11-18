@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 from textwrap import dedent
 
 import uvicorn
@@ -47,7 +48,9 @@ app = FastAPI(
     default_response_class=BaseResponse,
     openapi_url=settings.FASTAPI_OPENAPI_URL,
 )
-app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount(
+    "/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static"
+)
 
 
 @app.get("/health", status_code=200, include_in_schema=False)
