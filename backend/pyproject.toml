@@ -45,7 +45,9 @@ dependencies = [
 dev = [
     "aiosqlite>=0.20",
     "pytest>=8",
+    "pytest-asyncio>=0.25",
     "httpx>=0.27",
+    "asgi-lifespan>=2.1",
     "ruff>=0.8",
     "fakeredis>=2.26",
 ]
@@ -54,6 +56,17 @@ dev = [
 check = "app.scripts:check"
 test = "app.scripts:test"
 dev = "app.scripts:dev"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+# Single shared loop keeps session-scoped engine/pool resources usable everywhere.
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+markers = [
+    "unit: pure unit tests, no external services required",
+    "integration: requires MariaDB and Redis (see docker-compose.test.yml)",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["app"]
@@ -69,6 +82,3 @@ select = ["E4", "E7", "E9", "F"]
 [tool.ruff.lint.per-file-ignores]
 # Barrel modules re-export their submodules' public API on purpose.
 "__init__.py" = ["F401"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
