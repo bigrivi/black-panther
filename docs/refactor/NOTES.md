@@ -133,6 +133,15 @@ refactor started. Confirmed differences (all verified by reading current code):
   index must be fetched once per user id, because `/user/me` runs on every route change
   and would otherwise re-fetch and rebuild `resources`, resetting menu state. `toy`'s
   hardcoded entry is gone; it now arrives through the index with `t("toy.title")`.
+- **P1-4**: design only, no code. `docs/design/data-scope.md`. The document's
+  assumption that one query hook covers list/detail/update/delete does not hold for
+  better_crud 0.2.5: `_get()` uses `db_session.get` and bypasses `_build_query`, and
+  detail, update, delete and recover all go through `_get`. So a row-level scope needs
+  `_get` overridden as well, and neither `query.filters` nor `auth.filter_` can express
+  a department subtree. `auth.persist` does work for stamping ownership on create
+  (merged in `_create_one_entity`). Also recorded: `is_superuser` is declared but never
+  read anywhere, so a superuser bypass would be new behavior; `ServiceBase.get` is the
+  internal-only path (login, operation-log backfill) and must stay unscoped.
 
 - **P0-5 / frontend build**: the pre-start dependency refresh left the frontend with
   an unbuildable combination (`@refinedev/mui@6` peers on MUI 6, root had MUI 7;
