@@ -66,7 +66,6 @@ async def test_refresh_works_when_access_is_gone(client, make_user, login):
 async def test_logout_revokes_access_and_refresh(client, make_user, login):
     await make_user("outgoing", "out-pass-123", ["toy:list"])
     login_response, headers = await login("outgoing", "out-pass-123")
-    access = headers["Authorization"].removeprefix("Bearer ")
     refresh = login_response.json()["data"]["refresh_token"]
 
     logout = await client.post(

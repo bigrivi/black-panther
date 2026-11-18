@@ -2,7 +2,6 @@
 
 import pytest
 
-from app.extensions import redis_client
 
 pytestmark = pytest.mark.integration
 
@@ -18,7 +17,6 @@ async def test_disabled_user_token_immediately_rejected(client, make_user, login
     assert login_response.status_code == 200
 
     # Disable the user behind the token (as the admin CRUD route would).
-    from sqlmodel import col
 
     from app.database.core import SessionLocal
 
@@ -53,7 +51,7 @@ async def test_soft_deleted_user_token_immediately_rejected(client, make_user, l
 
 
 async def test_disabled_role_permission_immediately_gone(client, make_user, login):
-    user = await make_user("role-test", "role-pass-123", ["toy:list"])
+    await make_user("role-test", "role-pass-123", ["toy:list"])
     login_response, headers = await login("role-test", "role-pass-123")
     assert login_response.status_code == 200
 
@@ -64,7 +62,7 @@ async def test_disabled_role_permission_immediately_gone(client, make_user, logi
 
     async with SessionLocal() as session:
         role = (
-            await session.exec(select(Role).where(Role.code == f"role-for-role-test"))
+            await session.exec(select(Role).where(Role.code == "role-for-role-test"))
         ).first()
         role.valid_state = False
         session.add(role)
