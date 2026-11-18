@@ -201,3 +201,34 @@ refactor started. Confirmed differences (all verified by reading current code):
   already broken before this refactor — nothing calls it and `Field` never returned
   that class, so the exporter matched no fields. It is left untouched here because
   export is out of scope (§11); deleting it is the recommended follow-up.
+
+- **P2-3**: field rendering is now a registry lookup. `schema-form/registry.ts` holds
+  the `FieldTypeDef` map (`Form`, optional `Column`, optional `defaultValue`) and
+  nothing else — it imports no components, so it stays unit-testable under vitest
+  (`registry.spec.ts`; run with `--globals`, the repo has no vitest globals config).
+  `field-types/` registers all 15 shared types in five files (`basic`, `choice`,
+  `date`, `list-table`, `reference`), and `field-types/index.ts` spreads them into
+  `registerFieldType` at import time. `fieldFactory` and `columnDefFactory` now only
+  look the type up; an unregistered type renders a bordered
+  `Unregistered field type: <name>` placeholder plus a `console.error` in dev, and a
+  plain text input in a production build so a missing registration cannot block a
+  save. `useModuleForm` imports `field-types` for its side effect before calling
+  `defaultValueOf`, because the dialog can mount before any `SchemaForm`.
+  Two behaviours changed on purpose: `password` now uses `PasswordElement` (it used to
+  fall through to a plain text box) and its list column is a masked, unsortable,
+  unfilterable `********`; `number` uses `type="number"` (react-hook-form-mui already
+  converts the empty string to `null` and the rest to `Number`) with a numeric range
+  filter forced to `between`, because MRT's default for a range variant is
+  `betweenInclusive`, which has no CRUD operator mapping.
+  `date`/`datetime` need a value the backend accepts, so `components/form/elements/date-picker`
+  wraps `@mui/x-date-pickers` directly: the form value stays the string in `format`
+  (dayjs is display only) and clearing writes `null`. It exists because
+  `react-hook-form-mui` 7.6.0 only exports its date elements from the
+  `react-hook-form-mui/date-pickers` subpath, which `moduleResolution: "Node"` cannot
+  resolve; switching to `"Bundler"` was tried and works, but that is a tsconfig-wide
+  change with no relation to this task. The list columns format with dayjs and filter
+  with `date-range`/`datetime-range`.
+  `shared/value-types.json` and `ValueType` gained `checkboxGroup`/`multiSelect`,
+  which the backend enum already declared but the shared list was missing (15 types
+  on both sides now); no module uses them yet, so their renderers are exercised only
+  by the type checker.

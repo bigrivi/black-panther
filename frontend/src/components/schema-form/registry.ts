@@ -1,0 +1,45 @@
+import type { UiField } from "@/interfaces";
+import type { MRT_ColumnDef } from "material-react-table";
+import type { ComponentType } from "react";
+
+/** Props handed to every field type's form component. */
+export interface FormFieldProps {
+    field: UiField;
+    name: string;
+    required?: boolean;
+    renderHelp?: boolean;
+}
+
+/** Shared column skeleton, so a column factory only overrides what it needs. */
+export interface ColumnCtx {
+    base: MRT_ColumnDef<any>;
+}
+
+export interface FieldTypeDef {
+    Form: ComponentType<FormFieldProps>;
+    Column?: (field: UiField, ctx: ColumnCtx) => MRT_ColumnDef<any>;
+    defaultValue?: (field: UiField) => unknown;
+}
+
+const registry = new Map<string, FieldTypeDef>();
+
+/** Register (or replace) the renderer for a UI value type. */
+export function registerFieldType(type: string, def: FieldTypeDef): void {
+    registry.set(type, def);
+}
+
+export function getFieldType(type: string): FieldTypeDef | undefined {
+    return registry.get(type);
+}
+
+/** Helper text shared by every form control. */
+export const helperTextOf = (field: UiField, renderHelp?: boolean) =>
+    renderHelp ? field.description ?? undefined : undefined;
+
+/** Default value for a field: the declared default first, then the type's. */
+export const defaultValueOf = (field: UiField) => {
+    if (field.default !== undefined && field.default !== null) {
+        return field.default;
+    }
+    return getFieldType(field.type ?? "")?.defaultValue?.(field) ?? null;
+};

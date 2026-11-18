@@ -1,4 +1,4 @@
-import { Nullable, UiField, UiSchema } from "@/interfaces";
+import { Nullable, UiSchema } from "@/interfaces";
 import { confirm } from "@/utils/confirm";
 import {
     HttpError,
@@ -13,24 +13,10 @@ import { useForm } from "@refinedev/react-hook-form";
 import { useEffect, useMemo } from "react";
 import { UseFormReturn } from "react-hook-form";
 import { useSearchParams } from "react-router";
-
-/** Fallback defaults for a field whose schema declares no explicit default. */
-const typeDefaultMap: Record<string, unknown> = {
-    text: "",
-    textarea: "",
-    password: "",
-    switch: false,
-    checkbox: false,
-    listTable: [],
-    referenceArray: [],
-};
-
-const defaultValueOf = (field: UiField) => {
-    if (field.default !== undefined && field.default !== null) {
-        return field.default;
-    }
-    return typeDefaultMap[field.type ?? ""] ?? null;
-};
+// Side effect: registers the built-in field types, so defaultValueOf works
+// even when this hook is used without rendering a SchemaForm first.
+import "@/components/schema-form/field-types";
+import { defaultValueOf } from "@/components/schema-form/registry";
 
 interface UseModuleFormHookResult {
     schema?: UiSchema;

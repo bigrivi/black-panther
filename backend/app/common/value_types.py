@@ -22,7 +22,9 @@ _FALLBACK = (
     "password",
     "switch",
     "checkbox",
+    "checkboxGroup",
     "select",
+    "multiSelect",
     "listTable",
     "reference",
     "referenceNode",
@@ -49,7 +51,9 @@ class ValueType(enum.StrEnum):
     password = "password"
     switch = "switch"
     checkbox = "checkbox"
+    checkboxGroup = "checkboxGroup"
     select = "select"
+    multiSelect = "multiSelect"
     listTable = "listTable"
     reference = "reference"
     referenceNode = "referenceNode"

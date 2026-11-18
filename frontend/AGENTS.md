@@ -19,6 +19,6 @@ src/theme.ts              # dark/light theme
 
 - Follow existing Refine patterns: data fetching goes through `useList`/`useOne`/`useForm` with the data-provider — never raw `fetch`/`axios` in pages.
 - Tables use Material React Table; forms use `react-hook-form-mui`.
-- The dynamic-module pages are rendered from backend field metadata (`value_type`, `reference`, `priority`, `hide_in_list`); to add a new value_type follow `.agents/skills/add-value-type/SKILL.md` — the registry lives in `shared/value-types.json` (imported by both backend and frontend via `src/constants/value-types.ts`), renderers are the switches in `schema-form/field-factory.tsx` and `crud/pages/list/column-factory.tsx`.
+- The dynamic-module pages are rendered from backend field metadata (`value_type`, `reference`, `priority`, `hide_in_list`); to add a new value_type follow `.agents/skills/add-value-type/SKILL.md` — the registry lives in `shared/value-types.json` (imported by both backend and frontend via `src/constants/value-types.ts`), renderers are registered per type under `src/components/schema-form/field-types/` and looked up by `schema-form/field-factory.tsx` and `crud/pages/list/column-factory.tsx`.
 - User-visible text goes through i18next keys; add translations to both `public/locales/zh.json` and `public/locales/en.json`.
 - Formatting: Prettier (`.prettierrc`); run `npm run build` (or lint if configured) before finishing a task.

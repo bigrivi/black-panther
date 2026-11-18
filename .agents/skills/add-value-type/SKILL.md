@@ -14,28 +14,33 @@ The set of allowed names lives in one shared file consumed by both sides.
 
 - Append the new name to `shared/value-types.json` (repo root).
 - Mirror it in `backend/app/common/value_types.py`:
-  - add to the `ValueType` `Literal`,
-  - add to `_FALLBACK`.
-- Import-time drift check: `get_args(ValueType) != VALUE_TYPES` raises `RuntimeError`.
+  - add a member to the `ValueType` `StrEnum`,
+  - add it to `_FALLBACK`.
+- Import-time drift check: the enum members are compared with
+  `shared/value-types.json` and raise `RuntimeError` on mismatch.
   If the backend fails to import after your change, the three lists diverged.
 
-## 2. Frontend form renderer
+## 2. Frontend renderer
 
-Add cases in `frontend/src/components/schema-form/field-factory.tsx`:
+Field types are registered, not switched on. Add a module under
+`frontend/src/components/schema-form/field-types/` exporting a
+`Record<string, FieldTypeDef>` and spread it in `field-types/index.ts`:
 
-- `renderBasic` switch — the normal (non-relation) rendering path;
-  the `default` branch falls back to `TextFieldElement`.
-- `renderReferenceChild` switch — the relation path (fields with `reference=`);
-  unknown reference types render an error message, so a relation type needs an explicit case.
+```ts
+export const myFieldTypes: Record<string, FieldTypeDef> = {
+    "<name>": {
+        Form: ({ field, name, required, renderHelp }) => /* form control */,
+        Column: (field, { base }) => ({ ...base, /* Cell, filterVariant */ }),
+        defaultValue: () => null,
+    },
+};
+```
 
-New controls come from `react-hook-form-mui` or `src/components/form/elements`.
+`Form` is the only required part; an omitted `Column` renders a plain text column.
+`fieldFactory` and `columnDefFactory` only look the type up, so no core file changes.
+Controls come from `react-hook-form-mui` or `src/components/form/elements`.
 
-## 3. Frontend list renderer
-
-Add a case in `frontend/src/components/crud/pages/list/column-factory.tsx`
-(`Cell` renderer + `filterVariant`). Fields without a matching case render as plain text columns.
-
-## 4. Verify
+## 3. Verify
 
 1. Backend: `uv run test` in `backend/` — the smoke test imports the app,
    which triggers the registry drift check.
