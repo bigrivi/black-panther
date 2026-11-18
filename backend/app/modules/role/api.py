@@ -87,7 +87,7 @@ class RoleController:
         "/{role_id}/add_user",
         dependencies=[
             DependsJwtAuth,
-            Depends(RequestPermission("role.add_user")),
+            Depends(RequestPermission("role:add_user")),
             DependsRBAC,
         ],
     )
@@ -101,7 +101,7 @@ class RoleController:
         "/{role_id}/remove_user",
         dependencies=[
             DependsJwtAuth,
-            Depends(RequestPermission("role.add_user")),
+            Depends(RequestPermission("role:remove_user")),
             DependsRBAC,
         ],
     )

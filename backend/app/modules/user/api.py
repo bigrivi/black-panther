@@ -9,6 +9,7 @@ from app.common.security import (
     RequestPermission,
 )
 from app.common.security.jwt import verify_password
+from app.config.settings import settings
 from app.exception import errors
 from app.modules.operation_log.decorator import crud_operation_log
 from app.modules.operation_log.enums import OperationType
@@ -60,12 +61,12 @@ class UserController:
     async def reset_password(
         self,
         request: Request,
-        new_pwd: str = Body(..., min_length=4),
-        old_pwd: str = Body(..., min_length=4),
+        new_pwd: str = Body(..., min_length=settings.PASSWORD_MIN_LENGTH),
+        old_pwd: str = Body(..., min_length=settings.PASSWORD_MIN_LENGTH),
     ):
-        current_user: User = await self.service.get_by_id(request.user.identity)
+        current_user: User = await self.service.get_by_id(request.user.id)
         if verify_password(old_pwd, current_user.password):
-            await self.service.update_password(current_user.user_id, new_pwd)
+            await self.service.update_password(request.user.id, new_pwd)
             return response_base.success()
         raise errors.BadRequestError(msg="The original password is incorrect")
 
@@ -81,7 +82,7 @@ class UserController:
         self,
         request: Request,
         id: int = Path(..., title="The ID of the item to get"),
-        new_pwd: str = Body(..., min_length=4),
+        new_pwd: str = Body(..., min_length=settings.PASSWORD_MIN_LENGTH, embed=True),
     ):
         """
         update user password

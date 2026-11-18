@@ -104,6 +104,9 @@ class Settings(BaseSettings):
     RATE_LIMIT_TIMES: int = 5
     RATE_LIMIT_SECONDS: int = 60
 
+    # Minimum password length, applied to every password write path
+    PASSWORD_MIN_LENGTH: int = 8
+
     # Operation log masking: keys (case-insensitive) whose values are replaced
     OPERA_LOG_MASK_KEYS: list[str] = [
         "password",

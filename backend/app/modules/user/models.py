@@ -3,6 +3,7 @@ from datetime import datetime
 from sqlmodel import BIGINT, Column, DateTime, Field, Relationship, SQLModel
 
 from app.common.model import BaseMixin
+from app.config.settings import settings
 from app.modules.department.models import Department, DepartmentPublic
 from app.modules.enum.item.models import EnumItem, EnumItemPublic
 from app.modules.position.models import Position, PositionPublic
@@ -105,7 +106,7 @@ class CurrentUser(UserBase):
 
 
 class UserCreate(UserBase):
-    password: str
+    password: str = Field(min_length=settings.PASSWORD_MIN_LENGTH)
     roles: list[int] | None = None
     positions: list[int] | None = None
     department_id: int | None = None

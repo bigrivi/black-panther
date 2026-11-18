@@ -123,11 +123,12 @@ class UserService(ServiceBase[User]):
 
     async def update_password(self, id, new_password: str):
         entity = await self.get_by_id(id)
-        hash_password = get_hashed_password(new_password)
-        entity.password = hash_password
+        entity.password = get_hashed_password(new_password)
+        entity.last_pwd_modify_date = datetime.now()
         db.session.add(entity)
         await db.session.flush()
         await db.session.commit()
+        await self.revoke_all_tokens(id)
 
 
 user_service = UserService()
