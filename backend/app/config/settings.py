@@ -56,7 +56,7 @@ class Settings(BaseSettings):
         if self.ENVIRONMENT == "prod" and len(self.TOKEN_SECRET_KEY) < 32:
             raise ValueError(
                 "TOKEN_SECRET_KEY must be at least 32 characters in prod; "
-                "generate one with: python -c \"import secrets; print(secrets.token_urlsafe(48))\""
+                'generate one with: python -c "import secrets; print(secrets.token_urlsafe(48))"'
             )
         return self
 
@@ -100,9 +100,21 @@ class Settings(BaseSettings):
     CAPTCHA_LOGIN_REDIS_PREFIX: str = "login_captcha"
     CAPTCHA_LOGIN_EXPIRE_SECONDS: int = 60 * 5
 
-    # Per-IP fixed-window rate limit (see app/common/security/rate_limit.py)
+    # Login / captcha endpoints are rate limited per client IP
     RATE_LIMIT_TIMES: int = 5
     RATE_LIMIT_SECONDS: int = 60
+
+    # Operation log masking: keys (case-insensitive) whose values are replaced
+    OPERA_LOG_MASK_KEYS: list[str] = [
+        "password",
+        "new_pwd",
+        "old_pwd",
+        "token",
+        "access_token",
+        "refresh_token",
+        "captcha",
+        "secret",
+    ]
 
     # SMTP (see app/extensions/email.py); SMTP_TLS=true means implicit SSL, port 465
     SMTP_HOST: str = ""

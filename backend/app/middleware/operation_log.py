@@ -25,6 +25,42 @@ from app.utils.trace_id import get_request_trace_id
 
 LOGIN_PATH = f"{settings.FASTAPI_API_PATH}/auth/login"
 
+MASK_VALUE = "***"
+MAX_LOGGED_STRING_LENGTH = 2000
+MAX_MASK_DEPTH = 10
+
+# Keep task references so they are not garbage collected mid-flight.
+_running_log_tasks: set = set()
+
+
+def mask_operation_args(value, depth: int = 0):
+    """Recursively mask sensitive keys and truncate oversized strings.
+
+    Args:
+        value: the parsed request payload (dict / list / scalar)
+        depth: current recursion depth
+
+    Returns:
+        The masked copy; the input structure is not mutated.
+    """
+    if depth > MAX_MASK_DEPTH:
+        return MASK_VALUE
+    mask_keys = {key.lower() for key in settings.OPERA_LOG_MASK_KEYS}
+    if isinstance(value, dict):
+        return {
+            key: (
+                MASK_VALUE
+                if str(key).lower() in mask_keys
+                else mask_operation_args(item, depth + 1)
+            )
+            for key, item in value.items()
+        }
+    if isinstance(value, (list, tuple)):
+        return [mask_operation_args(item, depth + 1) for item in value]
+    if isinstance(value, str) and len(value) > MAX_LOGGED_STRING_LENGTH:
+        return value[:MAX_LOGGED_STRING_LENGTH] + "...<truncated>"
+    return value
+
 
 def resolve_operation_log(
     request: Request, summary: str
@@ -71,7 +107,7 @@ class OperationLogMiddleware(BaseHTTPMiddleware):
             return await call_next(request)
 
         method = request.method
-        args = await self.get_request_args(request)
+        args = mask_operation_args(await self.get_request_args(request))
         current_user = get_current_user()
         start_time = datetime.now()
         request_res = await self.execute_request(request, call_next)
@@ -117,7 +153,9 @@ class OperationLogMiddleware(BaseHTTPMiddleware):
             cost_time=cost_time_ms,
             operation_time=start_time,
         )
-        create_task(OperationLogService.create(log_create=log_model))
+        task = create_task(OperationLogService.create(log_create=log_model))
+        _running_log_tasks.add(task)
+        task.add_done_callback(_running_log_tasks.discard)
 
         err = request_res.err
         if err:
@@ -182,7 +220,10 @@ class OperationLogMiddleware(BaseHTTPMiddleware):
             )
         else:
             if body_data:
-                json_data = await request.json()
+                try:
+                    json_data = await request.json()
+                except ValueError:
+                    json_data = "<invalid json>"
                 if not isinstance(json_data, dict):
                     json_data = {
                         f"{type(json_data)}_to_dict_data": json_data.decode("utf-8")

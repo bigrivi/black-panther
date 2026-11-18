@@ -30,6 +30,8 @@ load_dotenv(BACKEND_DIR / ".env", override=False)
 os.environ.setdefault("ENVIRONMENT", "test")
 os.environ.setdefault("TOKEN_SECRET_KEY", "unit-test-secret-key-not-for-production")
 os.environ.setdefault("REDIS_DATABASE", "15")
+# Persist operation logs so tests can assert on their contents.
+os.environ.setdefault("SYNC_LOG_TO_DB", "true")
 
 _database_url = (
     os.environ.get("TEST_DATABASE_URL") or os.environ.get("DATABASE_URL") or ""
@@ -115,6 +117,8 @@ async def _database() -> None:
         pytest.skip(f"MariaDB not reachable; integration tests skipped ({exc})")
 
     try:
+        import main  # noqa: F401  # registers every model in SQLModel.metadata
+
         async with engine.begin() as conn:
             await conn.run_sync(SQLModel.metadata.create_all)
     except Exception as exc:
