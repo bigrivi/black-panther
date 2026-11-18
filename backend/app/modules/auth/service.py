@@ -40,7 +40,8 @@ class AuthService:
         captcha = login_model.captcha
         uuid = login_model.uuid
         verify_key = f"{settings.CAPTCHA_LOGIN_REDIS_PREFIX}:{uuid}"
-        captcha_code = await redis_client.get(verify_key)
+        # Single use: consume the code now, whether it turns out right or wrong.
+        captcha_code = await redis_client.getdel(verify_key)
         user = None
         try:
             if not captcha_code:

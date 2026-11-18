@@ -253,15 +253,23 @@ async def login(client):
     token on success.
     """
 
-    async def _login(login_name: str, password: str, *, captcha: str = TEST_CAPTCHA_CODE):
+    async def _login(
+        login_name: str,
+        password: str,
+        *,
+        captcha: str = TEST_CAPTCHA_CODE,
+        seed: bool = True,
+    ):
         from app.config.settings import settings
         from app.extensions import redis_client
 
-        await redis_client.set(
-            f"{settings.CAPTCHA_LOGIN_REDIS_PREFIX}:{TEST_CAPTCHA_UUID}",
-            captcha,
-            ex=settings.CAPTCHA_LOGIN_EXPIRE_SECONDS,
-        )
+        verify_key = f"{settings.CAPTCHA_LOGIN_REDIS_PREFIX}:{TEST_CAPTCHA_UUID}"
+        if seed and not await redis_client.exists(verify_key):
+            await redis_client.set(
+                verify_key,
+                TEST_CAPTCHA_CODE,
+                ex=settings.CAPTCHA_LOGIN_EXPIRE_SECONDS,
+            )
         response = await client.post(
             "/api/auth/login",
             json={

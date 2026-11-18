@@ -36,7 +36,7 @@ async def test_login_rejects_used_captcha(client, make_user, login):
 
     # The captcha has been consumed by the first attempt: a second login with
     # the same uuid + captcha must fail even with correct credentials.
-    second, _ = await login("carol", "carol-pass-123")
+    second, _ = await login("carol", "carol-pass-123", seed=False)
     assert second.status_code == 400
     assert "expired" in second.json()["msg"].lower()
 
@@ -48,6 +48,6 @@ async def test_wrong_captcha_consumes_code(client, make_user, login):
     assert bad.status_code == 400
 
     # The correct code is gone: it was consumed by the failed attempt.
-    retry, _ = await login("dave", "dave-pass-123")
+    retry, _ = await login("dave", "dave-pass-123", seed=False)
     assert retry.status_code == 400
     assert "expired" in retry.json()["msg"].lower()
