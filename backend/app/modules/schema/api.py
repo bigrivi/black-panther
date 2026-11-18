@@ -4,10 +4,15 @@ from typing import Literal
 from better_crud import get_crud_routes
 from fastapi import APIRouter, Depends, Path, Query, Request
 from pydantic import BaseModel
+from sqlalchemy import select
 
 from app.common.response.response_schema import ResponseModel, response_base
 from app.common.security import DependsJwtAuth, DependsRBAC
+from app.common.security.sync import collect_declared_permissions
+from app.config.settings import settings
 from app.exception.errors import NotFoundError
+from app.middleware.fastapi_sqlalchemy import db
+from app.modules.resource.models import Resource
 
 router = APIRouter()
 
@@ -52,6 +57,38 @@ class ModulePermission:
     ) -> None:
         action = SCHEMA_PERMISSION_ACTIONS[type_ or "list"]
         request.state.permission = f"{module}:{action}"
+
+
+@lru_cache(maxsize=1)
+def get_module_features() -> frozenset[str]:
+    """CRUD features declared by the registered routes; built once per process."""
+    return frozenset(collect_declared_permissions())
+
+
+async def get_module_index(request: Request) -> ResponseModel:
+    """List the CRUD modules the current user may list.
+
+    Modules with a handwritten frontend page (``SYSTEM_MODULES``) are excluded:
+    the frontend already declares those as static resources.
+    """
+    permissions = set(request.user.permissions)
+    candidates = {
+        feature
+        for feature in get_module_features()
+        if f"{feature}:list" in permissions and feature not in settings.SYSTEM_MODULES
+    }
+    names = {}
+    if candidates:
+        rows = await db.session.execute(
+            select(Resource.key, Resource.name).where(Resource.key.in_(candidates))
+        )
+        names = {key: name for key, name in rows}
+    return response_base.success(
+        data=[
+            {"module": feature, "name": names.get(feature) or feature}
+            for feature in sorted(candidates)
+        ]
+    )
 
 
 @router.get(

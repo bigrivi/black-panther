@@ -1,5 +1,6 @@
 import { useAccessControlProvider } from "@/hooks/useAccessControlProvider";
 import { useAuthProvider } from "@/hooks/useAuthProvider";
+import { useModuleIndex } from "@/hooks/useModuleIndex";
 import dataProvider from "@/providers/data-provider";
 import { resources } from "@/resources";
 import { CssBaseline, GlobalStyles } from "@mui/material";
@@ -15,6 +16,7 @@ import routerBindings, {
     DocumentTitleHandler,
     UnsavedChangesNotifier,
 } from "@refinedev/react-router";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { BrowserRouter } from "react-router";
 import "./App.css";
@@ -27,6 +29,10 @@ const App: React.FC = () => {
     const { t, i18n } = useTranslation();
     const { authProvider, user } = useAuthProvider(axiosInstance);
     const { accessControlProvider } = useAccessControlProvider(user);
+    const modules = useModuleIndex(axiosInstance, user?.id);
+    // Stable reference: Refine resets routing state when `resources` changes.
+    // Labels are baked in, but `t` is re-created on language change.
+    const appResources = useMemo(() => resources(t, modules), [t, modules]);
     const i18nProvider = {
         translate: (
             key: string,
@@ -61,7 +67,7 @@ const App: React.FC = () => {
                                 notificationProvider={useNotificationProvider}
                                 routerProvider={routerBindings}
                                 authProvider={authProvider}
-                                resources={resources(t)}
+                                resources={appResources}
                                 options={{
                                     syncWithLocation: true,
                                     warnWhenUnsavedChanges: true,

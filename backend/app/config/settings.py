@@ -144,6 +144,25 @@ class Settings(BaseSettings):
     # Insert missing resource/action rows on startup (add-only, never deletes)
     SYNC_PERMISSIONS_ON_STARTUP: bool = True
 
+    # Features excluded from the dynamic module menu: either they have a
+    # handwritten frontend page, or they are infrastructure (logs, attachments)
+    # that must not show up as business modules.
+    SYSTEM_MODULES: list[str] = [
+        "dashboard",
+        "system_manager",
+        "user",
+        "role",
+        "position",
+        "department",
+        "resource",
+        "policy",
+        "enum",
+        "parameter",
+        "login_log",
+        "operation_log",
+        "attachment_file",
+    ]
+
     # Minimum password length, applied to every password write path
     PASSWORD_MIN_LENGTH: int = 8
 

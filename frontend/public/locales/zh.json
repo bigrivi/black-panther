@@ -9,7 +9,8 @@
         "system.resource": "资源",
         "system.policy": "政策",
         "system.enum": "枚举值",
-        "system.parameterSetting": "参数设置"
+        "system.parameterSetting": "参数设置",
+        "business": "业务模块"
     },
     "pages": {
         "login": {
@@ -321,6 +322,7 @@
         "resource": "资源"
     },
     "toy": {
+        "title": "玩具",
         "actions": {
             "add": "创建玩具",
             "edit": "编辑玩具"

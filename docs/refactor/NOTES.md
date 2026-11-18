@@ -115,6 +115,24 @@ refactor started. Confirmed differences (all verified by reading current code):
   through `role_action_link`, which is what the permission strings are built from.
   `UserService.clear_jwt_cache_user` was replaced by `clear_user_cache([ids])`;
   all call sites (auth login, token refresh, role service) were updated.
+- **P1-3**: the module index is `GET /api/schema` (empty path on a router that is
+  included with the `/schema` prefix; FastAPI rejects an *included* router whose path
+  is empty, so the route is added on the wrapper router directly). It intersects the
+  features from `collect_declared_permissions()` with the caller's `{feature}:list`
+  permissions and drops `settings.SYSTEM_MODULES` — modules with a handwritten page
+  plus infrastructure (`login_log`, `operation_log`, `attachment_file`) that should
+  never appear as business modules. The list is built from *declared routes*, not from
+  `resource` rows, so a module shows up before the sync has inserted its row; the
+  `Resource.name` lookup only supplies the display label and falls back to the feature.
+  On the frontend `resources(t, modules)` returns the static pages plus a
+  `business_modules` group; the group is added only when the index is non-empty and
+  the access-control provider lets that group through unconditionally (it has no page
+  and no permission of its own). Two Refine details mattered: `can()` receives
+  `params.resource` *sanitised* (children stripped), so a menu group cannot decide its
+  own visibility from its children — the backend filtering is the only gate; and the
+  index must be fetched once per user id, because `/user/me` runs on every route change
+  and would otherwise re-fetch and rebuild `resources`, resetting menu state. `toy`'s
+  hardcoded entry is gone; it now arrives through the index with `t("toy.title")`.
 
 - **P0-5 / frontend build**: the pre-start dependency refresh left the frontend with
   an unbuildable combination (`@refinedev/mui@6` peers on MUI 6, root had MUI 7;

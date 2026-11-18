@@ -61,3 +61,31 @@ async def test_schema_is_cached(client, make_user, login):
     assert second.status_code == 200
     assert schema_api.get_module_json_schema.cache_info().hits >= 1
     assert second.json()["data"] == first.json()["data"]
+
+
+async def test_module_index_lists_permitted_business_modules(client, make_user, login):
+    await make_user("index-user", "index-pass-1", ["toy:list", "user:list"])
+    _, headers = await login("index-user", "index-pass-1")
+
+    response = await client.get("/api/schema", headers=headers)
+    assert response.status_code == 200
+    modules = {item["module"]: item["name"] for item in response.json()["data"]}
+    # toy has no handwritten page, so it is dynamic; user has one.
+    assert "toy" in modules
+    assert "user" not in modules
+
+
+async def test_module_index_hides_modules_without_list_permission(
+    client, make_user, login
+):
+    await make_user("no-index", "no-index-pass-1", ["toy:create"])
+    _, headers = await login("no-index", "no-index-pass-1")
+
+    response = await client.get("/api/schema", headers=headers)
+    assert response.status_code == 200
+    assert response.json()["data"] == []
+
+
+async def test_module_index_requires_authentication(client):
+    response = await client.get("/api/schema")
+    assert response.status_code in (401, 403)

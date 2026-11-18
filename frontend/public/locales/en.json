@@ -9,7 +9,8 @@
         "system.resource": "Resource",
         "system.policy": "Policy",
         "system.enum": "Enum",
-        "system.parameterSetting": "Parameter Setting"
+        "system.parameterSetting": "Parameter Setting",
+        "business": "Business Modules"
     },
     "pages": {
         "login": {
@@ -299,6 +300,7 @@
         "unSaveChangesCounts": "{{changedCount}} unsaved changes"
     },
     "toy": {
+        "title": "Toy",
         "actions": {
             "add": "Create Toy",
             "edit": "Edit Toy"
