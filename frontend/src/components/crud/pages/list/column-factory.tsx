@@ -1,23 +1,23 @@
 import { ReferenceFilter, ReferenceNodeFilter } from "@/components/filter";
-import { IFieldSchema } from "@/interfaces";
+import { UiField } from "@/interfaces";
 import { Box, Chip } from "@mui/material";
 import { BooleanField } from "@refinedev/mui";
 import { MRT_ColumnDef } from "material-react-table";
 
 export const columnDefFactory = ({
     name,
-    title,
+    label,
     options,
-    valueType,
+    type,
     reference,
-    search_key,
-}: IFieldSchema): MRT_ColumnDef<any> => {
+    searchKey,
+}: UiField): MRT_ColumnDef<any> => {
     const base = {
-        accessorKey: search_key ?? name,
-        header: title,
+        accessorKey: searchKey ?? name,
+        header: label,
         size: 200,
     };
-    switch (valueType) {
+    switch (type) {
         case "checkbox":
         case "switch":
             return {

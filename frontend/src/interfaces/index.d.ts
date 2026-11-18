@@ -142,6 +142,46 @@ export type SchemeDataType =
     | "integer"
     | "null";
 
+export interface UiFieldOption {
+    label: string;
+    value: string | number;
+}
+
+export interface UiValidation {
+    minLength: number | null;
+    maxLength: number | null;
+    pattern: string | null;
+    min: number | null;
+    max: number | null;
+}
+
+/** One field of the UI schema contract (version 1). */
+export interface UiField {
+    name: string;
+    type: SchemaValueType | null;
+    label: string;
+    labelKey: string;
+    description?: string | null;
+    required: boolean;
+    default?: unknown;
+    readOnly: boolean;
+    hideInList: boolean;
+    priority: number;
+    options?: UiFieldOption[] | null;
+    reference?: string | null;
+    searchKey?: string | null;
+    validation: UiValidation;
+    item?: { fields: UiField[] } | null;
+}
+
+export interface UiSchema {
+    version: number;
+    module: string;
+    kind: "list" | "create" | "edit";
+    fields: UiField[];
+}
+
+/** Legacy pydantic JSON Schema, still served with `format=jsonschema`. */
 interface IFieldSchema {
     name: string;
     title: string;

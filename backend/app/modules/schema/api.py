@@ -14,6 +14,8 @@ from app.exception.errors import NotFoundError
 from app.middleware.fastapi_sqlalchemy import db
 from app.modules.resource.models import Resource
 
+from .ui_schema import build_ui_schema
+
 router = APIRouter()
 
 SCHEMA_PERMISSION_ACTIONS = {
@@ -31,7 +33,7 @@ def get_crud_options_index() -> dict[str, object]:
 
 @lru_cache(maxsize=None)
 def get_module_json_schema(module: str, type_: str | None) -> dict:
-    """Build (and cache) the JSON schema of one module form/list payload."""
+    """Legacy pydantic JSON Schema, kept for ``format=jsonschema`` clients."""
     crud_options = get_crud_options_index()[module]
     if type_ == "create":
         schema_model: BaseModel = crud_options.dto.create
@@ -40,6 +42,20 @@ def get_module_json_schema(module: str, type_: str | None) -> dict:
     else:
         schema_model = crud_options.serialize.get_many or crud_options.serialize.base
     return schema_model.model_json_schema()
+
+
+@lru_cache(maxsize=None)
+def get_module_ui_schema(module: str, type_: str | None) -> dict:
+    """Build (and cache) the UI schema contract of one module."""
+    kind = type_ or "list"
+    crud_options = get_crud_options_index()[module]
+    if kind == "create":
+        schema_model: BaseModel = crud_options.dto.create
+    elif kind == "edit":
+        schema_model: BaseModel = crud_options.dto.update
+    else:
+        schema_model = crud_options.serialize.get_many or crud_options.serialize.base
+    return build_ui_schema(schema_model, kind, module)
 
 
 class ModulePermission:
@@ -98,8 +114,11 @@ async def get_module_index(request: Request) -> ResponseModel:
 async def get_module_schema(
     request: Request,
     type_: Literal["list", "create", "edit"] = Query(None, alias="type"),
+    format_: Literal["ui", "jsonschema"] = Query("ui", alias="format"),
     module: str = Path(..., title="The ID of the item to get"),
 ) -> ResponseModel:
     if module not in get_crud_options_index():
         raise NotFoundError(msg=f"Unknown module: {module}")
-    return response_base.success(data=get_module_json_schema(module, type_))
+    if format_ == "jsonschema":
+        return response_base.success(data=get_module_json_schema(module, type_))
+    return response_base.success(data=get_module_ui_schema(module, type_))

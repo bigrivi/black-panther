@@ -153,3 +153,22 @@ refactor started. Confirmed differences (all verified by reading current code):
   Remaining pre-existing type incompatibilities in `theme.ts`, filters and form
   elements were bridged with targeted casts; runtime behavior unchanged.
 
+
+- **P2-1**: `GET /api/schema/{module}` now returns the UI schema contract v1
+  (`app/modules/schema/ui_schema.py::build_ui_schema`), a flat `fields` array in
+  camelCase with every key always present (`options`/`reference`/`searchKey`/`item`
+  are `null` when unused, `validation` always carries all five keys) so the frontend
+  never needs optional chaining. The raw pydantic schema is still reachable through
+  `format=jsonschema` for the transition and `get_module_json_schema` is marked
+  legacy; the frontend no longer calls it. Details that the contract had to resolve:
+  nested models are **not** flattened — a `list[Model]` field gets
+  `item.fields` built from the nested model (and `type` falls back to `listTable`
+  when no `valueType` is declared, which is how `ToyPublic.details` renders), while
+  `reference` fields stay leaves; a `seen` set stops self-referencing models at the
+  second level. `readOnly` is `name == "id"` or a `primary_key` metadata entry,
+  because public DTOs re-declare `id` and lose the metadata. `default` collapses
+  callable factories to `null` so the payload (and its snapshot) is stable across
+  requests. A `description` key was added beyond the document's sample: the form
+  helper text and the list tooltip both read it. `tests/test_ui_schema.py` snapshots
+  `toy` for list/create/edit (`UPDATE_SNAPSHOTS=1` rewrites them), so any shape
+  change has to be an explicit snapshot edit.

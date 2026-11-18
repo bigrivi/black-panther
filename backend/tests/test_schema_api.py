@@ -34,6 +34,17 @@ async def test_authorized_user_gets_schema(client, make_user, login):
 
     response = await client.get("/api/schema/toy", headers=headers)
     assert response.status_code == 200
+    assert response.json()["data"]["fields"]
+
+
+async def test_legacy_jsonschema_format_still_served(client, make_user, login):
+    await make_user("legacy-user", "legacy-pass-1", ["toy:list"])
+    _, headers = await login("legacy-user", "legacy-pass-1")
+
+    response = await client.get(
+        "/api/schema/toy?format=jsonschema", headers=headers
+    )
+    assert response.status_code == 200
     assert "properties" in response.json()["data"]
 
 
@@ -51,15 +62,15 @@ async def test_schema_is_cached(client, make_user, login):
     await make_user("cache-user", "cache-pass-1", ["toy:list"])
     _, headers = await login("cache-user", "cache-pass-1")
 
-    schema_api.get_module_json_schema.cache_clear()
+    schema_api.get_module_ui_schema.cache_clear()
     first = await client.get("/api/schema/toy", headers=headers)
     assert first.status_code == 200
-    info = schema_api.get_module_json_schema.cache_info()
+    info = schema_api.get_module_ui_schema.cache_info()
     assert info.misses == 1
 
     second = await client.get("/api/schema/toy", headers=headers)
     assert second.status_code == 200
-    assert schema_api.get_module_json_schema.cache_info().hits >= 1
+    assert schema_api.get_module_ui_schema.cache_info().hits >= 1
     assert second.json()["data"] == first.json()["data"]
 
 

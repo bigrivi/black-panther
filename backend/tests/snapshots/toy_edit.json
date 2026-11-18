@@ -1,0 +1,381 @@
+{
+  "fields": [
+    {
+      "default": null,
+      "description": null,
+      "hideInList": true,
+      "item": null,
+      "label": "position",
+      "labelKey": "toy.fields.position_id",
+      "name": "position_id",
+      "options": null,
+      "priority": 10,
+      "readOnly": false,
+      "reference": "position",
+      "required": false,
+      "searchKey": null,
+      "type": "reference",
+      "validation": {
+        "max": null,
+        "maxLength": null,
+        "min": null,
+        "minLength": null,
+        "pattern": null
+      }
+    },
+    {
+      "default": null,
+      "description": null,
+      "hideInList": false,
+      "item": null,
+      "label": "roles",
+      "labelKey": "toy.fields.roles",
+      "name": "roles",
+      "options": null,
+      "priority": 9,
+      "readOnly": false,
+      "reference": "role",
+      "required": false,
+      "searchKey": null,
+      "type": "referenceArray",
+      "validation": {
+        "max": null,
+        "maxLength": null,
+        "min": null,
+        "minLength": null,
+        "pattern": null
+      }
+    },
+    {
+      "default": null,
+      "description": "description",
+      "hideInList": false,
+      "item": null,
+      "label": "text1",
+      "labelKey": "toy.fields.tetx1",
+      "name": "tetx1",
+      "options": null,
+      "priority": 0,
+      "readOnly": false,
+      "reference": null,
+      "required": false,
+      "searchKey": null,
+      "type": "text",
+      "validation": {
+        "max": null,
+        "maxLength": null,
+        "min": null,
+        "minLength": null,
+        "pattern": null
+      }
+    },
+    {
+      "default": null,
+      "description": null,
+      "hideInList": false,
+      "item": null,
+      "label": "text2",
+      "labelKey": "toy.fields.tetx2",
+      "name": "tetx2",
+      "options": null,
+      "priority": 0,
+      "readOnly": false,
+      "reference": null,
+      "required": false,
+      "searchKey": null,
+      "type": "text",
+      "validation": {
+        "max": null,
+        "maxLength": null,
+        "min": null,
+        "minLength": null,
+        "pattern": null
+      }
+    },
+    {
+      "default": null,
+      "description": null,
+      "hideInList": false,
+      "item": null,
+      "label": "textarea1",
+      "labelKey": "toy.fields.textarea1",
+      "name": "textarea1",
+      "options": null,
+      "priority": 0,
+      "readOnly": false,
+      "reference": null,
+      "required": false,
+      "searchKey": null,
+      "type": "textarea",
+      "validation": {
+        "max": null,
+        "maxLength": null,
+        "min": null,
+        "minLength": null,
+        "pattern": null
+      }
+    },
+    {
+      "default": null,
+      "description": "description",
+      "hideInList": false,
+      "item": null,
+      "label": "switch1",
+      "labelKey": "toy.fields.switch1",
+      "name": "switch1",
+      "options": null,
+      "priority": 0,
+      "readOnly": false,
+      "reference": null,
+      "required": false,
+      "searchKey": null,
+      "type": "switch",
+      "validation": {
+        "max": null,
+        "maxLength": null,
+        "min": null,
+        "minLength": null,
+        "pattern": null
+      }
+    },
+    {
+      "default": null,
+      "description": "description",
+      "hideInList": false,
+      "item": null,
+      "label": "checkbox1",
+      "labelKey": "toy.fields.checkbox1",
+      "name": "checkbox1",
+      "options": null,
+      "priority": 0,
+      "readOnly": false,
+      "reference": null,
+      "required": false,
+      "searchKey": null,
+      "type": "checkbox",
+      "validation": {
+        "max": null,
+        "maxLength": null,
+        "min": null,
+        "minLength": null,
+        "pattern": null
+      }
+    },
+    {
+      "default": null,
+      "description": "select1_description",
+      "hideInList": false,
+      "item": null,
+      "label": "select1",
+      "labelKey": "toy.fields.select1",
+      "name": "select1",
+      "options": [
+        {
+          "label": "option1",
+          "value": 1
+        },
+        {
+          "label": "option2",
+          "value": 2
+        },
+        {
+          "label": "option3",
+          "value": 3
+        }
+      ],
+      "priority": 0,
+      "readOnly": false,
+      "reference": null,
+      "required": false,
+      "searchKey": null,
+      "type": "select",
+      "validation": {
+        "max": null,
+        "maxLength": null,
+        "min": null,
+        "minLength": null,
+        "pattern": null
+      }
+    },
+    {
+      "default": null,
+      "description": "department_description",
+      "hideInList": true,
+      "item": null,
+      "label": "department",
+      "labelKey": "toy.fields.department_id",
+      "name": "department_id",
+      "options": null,
+      "priority": 0,
+      "readOnly": false,
+      "reference": "department",
+      "required": false,
+      "searchKey": null,
+      "type": "referenceNode",
+      "validation": {
+        "max": null,
+        "maxLength": null,
+        "min": null,
+        "minLength": null,
+        "pattern": null
+      }
+    },
+    {
+      "default": null,
+      "description": null,
+      "hideInList": false,
+      "item": {
+        "fields": [
+          {
+            "default": null,
+            "description": "description1",
+            "hideInList": false,
+            "item": null,
+            "label": "text1",
+            "labelKey": "toy.fields.tetx1",
+            "name": "tetx1",
+            "options": null,
+            "priority": 0,
+            "readOnly": false,
+            "reference": null,
+            "required": true,
+            "searchKey": null,
+            "type": "text",
+            "validation": {
+              "max": null,
+              "maxLength": null,
+              "min": null,
+              "minLength": null,
+              "pattern": null
+            }
+          },
+          {
+            "default": null,
+            "description": null,
+            "hideInList": false,
+            "item": null,
+            "label": "text2",
+            "labelKey": "toy.fields.tetx2",
+            "name": "tetx2",
+            "options": null,
+            "priority": 0,
+            "readOnly": false,
+            "reference": null,
+            "required": false,
+            "searchKey": null,
+            "type": "text",
+            "validation": {
+              "max": null,
+              "maxLength": null,
+              "min": null,
+              "minLength": null,
+              "pattern": null
+            }
+          },
+          {
+            "default": true,
+            "description": null,
+            "hideInList": false,
+            "item": null,
+            "label": "switch1",
+            "labelKey": "toy.fields.switch1",
+            "name": "switch1",
+            "options": null,
+            "priority": 0,
+            "readOnly": false,
+            "reference": null,
+            "required": false,
+            "searchKey": null,
+            "type": "switch",
+            "validation": {
+              "max": null,
+              "maxLength": null,
+              "min": null,
+              "minLength": null,
+              "pattern": null
+            }
+          },
+          {
+            "default": true,
+            "description": null,
+            "hideInList": false,
+            "item": null,
+            "label": "checkbox1",
+            "labelKey": "toy.fields.checkbox1",
+            "name": "checkbox1",
+            "options": null,
+            "priority": 0,
+            "readOnly": false,
+            "reference": null,
+            "required": false,
+            "searchKey": null,
+            "type": "checkbox",
+            "validation": {
+              "max": null,
+              "maxLength": null,
+              "min": null,
+              "minLength": null,
+              "pattern": null
+            }
+          },
+          {
+            "default": null,
+            "description": null,
+            "hideInList": false,
+            "item": null,
+            "label": "select1",
+            "labelKey": "toy.fields.select1",
+            "name": "select1",
+            "options": [
+              {
+                "label": "option10",
+                "value": 1
+              },
+              {
+                "label": "option20",
+                "value": 2
+              },
+              {
+                "label": "option30",
+                "value": 3
+              }
+            ],
+            "priority": 0,
+            "readOnly": false,
+            "reference": null,
+            "required": false,
+            "searchKey": null,
+            "type": "select",
+            "validation": {
+              "max": null,
+              "maxLength": null,
+              "min": null,
+              "minLength": null,
+              "pattern": null
+            }
+          }
+        ]
+      },
+      "label": "details",
+      "labelKey": "toy.fields.details",
+      "name": "details",
+      "options": null,
+      "priority": 0,
+      "readOnly": false,
+      "reference": null,
+      "required": false,
+      "searchKey": null,
+      "type": "listTable",
+      "validation": {
+        "max": null,
+        "maxLength": null,
+        "min": null,
+        "minLength": null,
+        "pattern": null
+      }
+    }
+  ],
+  "kind": "edit",
+  "module": "toy",
+  "version": 1
+}

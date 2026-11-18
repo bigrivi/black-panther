@@ -1,6 +1,7 @@
 import { DeleteButton, Paper } from "@/components";
 import { RefineListView } from "@/components/refine-list-view";
 import { useTable } from "@/hooks";
+import { UiField, UiSchema } from "@/interfaces";
 import { useCustom, useResource, useTranslate } from "@refinedev/core";
 import { CreateButton, EditButton, RefreshButton } from "@refinedev/mui";
 import { MaterialReactTable, MRT_ColumnDef } from "material-react-table";
@@ -10,7 +11,7 @@ import { columnDefFactory } from "./column-factory";
 export const List = ({ children }: PropsWithChildren) => {
     const t = useTranslate();
     const { resource } = useResource();
-    const { data: listSchemaData } = useCustom<any>({
+    const { data: listSchemaData } = useCustom<UiSchema>({
         url: `schema/${resource?.name}`,
         method: "get",
         config: {
@@ -20,29 +21,18 @@ export const List = ({ children }: PropsWithChildren) => {
 
     const listSchema = useMemo(() => {
         if (listSchemaData?.data) {
-            const { properties } = listSchemaData.data;
-            return Object.keys(properties)
-                .filter((key) => !!properties[key].valueType)
-                .filter((key) => !properties[key].hideInList)
-                .sort((a, b) => {
-                    const p1 = properties[a].priority ?? 0;
-                    const p2 = properties[b].priority ?? 0;
-                    return p2 - p1;
-                })
-                .map((key) => {
-                    return {
-                        name: key,
-                        ...properties[key],
-                    };
-                });
+            return [...listSchemaData.data.fields]
+                .filter((field) => !!field.type)
+                .filter((field) => !field.hideInList)
+                .sort((a, b) => b.priority - a.priority);
         }
         return [];
     }, [listSchemaData]);
 
     const columns = useMemo<MRT_ColumnDef<any>[]>(() => {
         return [
-            ...listSchema.map(
-                (schema): MRT_ColumnDef<any> => columnDefFactory(schema)
+            ...listSchema.map((field: UiField): MRT_ColumnDef<any> =>
+                columnDefFactory(field)
             ),
             {
                 accessorKey: "actions",

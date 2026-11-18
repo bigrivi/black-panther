@@ -1,4 +1,4 @@
-import { IFieldSchema } from "@/interfaces";
+import { UiField } from "@/interfaces";
 import { Typography } from "@mui/material";
 import {
     CheckboxElement,
@@ -19,17 +19,22 @@ import {
 import { ListTable } from "./list-table";
 
 export const fieldFactory = ({
+    field,
     name,
-    valueType,
-    options,
-    schema,
-    reference,
     required,
-    description,
     renderHelp = true,
-}: IFieldSchema & { required?: boolean; renderHelp?: boolean }) => {
+}: {
+    field: UiField;
+    name: string;
+    required?: boolean;
+    renderHelp?: boolean;
+}) => {
+    const { type, reference, item } = field;
+    const options = field.options ?? undefined;
+    const description = field.description ?? undefined;
+
     const renderBasic = () => {
-        switch (valueType) {
+        switch (type) {
             case "switch":
                 return (
                     <SwitchElement
@@ -87,7 +92,7 @@ export const fieldFactory = ({
                         required={required}
                         description={description}
                         name={name}
-                        schema={schema}
+                        fields={item?.fields ?? []}
                     />
                 );
             default:
@@ -103,7 +108,7 @@ export const fieldFactory = ({
     };
 
     const renderReferenceChild = () => {
-        switch (valueType) {
+        switch (type) {
             case "select":
                 return (
                     <SelectElement
@@ -130,7 +135,7 @@ export const fieldFactory = ({
             default:
                 return (
                     <Typography color="error">
-                        unknow reference type {valueType}
+                        unknow reference type {type}
                     </Typography>
                 );
         }
@@ -138,9 +143,9 @@ export const fieldFactory = ({
 
     if (reference) {
         let ReferenceComponent = ReferenceElement;
-        if (valueType == "referenceNode") {
+        if (type == "referenceNode") {
             ReferenceComponent = ReferenceNodeElement;
-        } else if (valueType == "referenceArray") {
+        } else if (type == "referenceArray") {
             ReferenceComponent = ReferenceArrayElement;
         }
         return (

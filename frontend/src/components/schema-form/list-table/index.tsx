@@ -1,5 +1,5 @@
 import { ConfirmButton, Paper } from "@/components";
-import { IEnumOption, Schema } from "@/interfaces";
+import { IEnumOption, UiField } from "@/interfaces";
 import { Add, Delete, Help } from "@mui/icons-material";
 import { FormHelperText, IconButton, Tooltip } from "@mui/material";
 import { useGetLocale, useTranslate } from "@refinedev/core";
@@ -16,11 +16,11 @@ import { fieldFactory } from "../field-factory";
 interface ListTableProps {
     required?: boolean;
     name: string;
-    description?: string;
-    schema?: Schema;
+    description?: string | null;
+    fields: UiField[];
 }
 export const ListTable: FC<ListTableProps> = ({
-    schema,
+    fields,
     name,
     required,
     description,
@@ -31,7 +31,7 @@ export const ListTable: FC<ListTableProps> = ({
     const {
         formState: { errors },
     } = useFormContext();
-    const { fields, append, remove, move } = useFieldArray({
+    const { fields: formFields, append, remove, move } = useFieldArray({
         name,
         keyName: "key",
         rules: {
@@ -40,19 +40,8 @@ export const ListTable: FC<ListTableProps> = ({
     });
 
     const listFields = useMemo(() => {
-        if (schema) {
-            const { properties } = schema;
-            return Object.keys(properties)
-                .filter((key) => !!properties[key].valueType)
-                .map((key) => {
-                    return {
-                        ...properties[key],
-                        name: key,
-                    };
-                });
-        }
-        return [];
-    }, [schema]);
+        return fields.filter((field) => !!field.type);
+    }, [fields]);
 
     const columns = useMemo<MRT_ColumnDef<IEnumOption>[]>(
         () => [
@@ -60,14 +49,14 @@ export const ListTable: FC<ListTableProps> = ({
                 return {
                     accessorKey: field.name,
                     enableHiding: false,
-                    size: ["checkbox", "switch"].includes(field.valueType)
+                    size: ["checkbox", "switch"].includes(field.type!)
                         ? 100
                         : 200,
-                    header: field.title,
+                    header: field.label,
                     Header: () => (
                         <>
-                            {field.title}
-                            {schema?.required?.includes(field.name) && (
+                            {field.label}
+                            {field.required && (
                                 <span
                                     style={{ color: "red" }}
                                     className="MuiFormLabel-asterisk MuiInputLabel-asterisk"
@@ -104,8 +93,8 @@ export const ListTable: FC<ListTableProps> = ({
                     muiTableBodyCellProps: { sx: { verticalAlign: "top" } },
                     Cell: function render({ row, staticRowIndex }) {
                         return fieldFactory({
-                            ...field,
-                            required: schema?.required?.includes(field.name),
+                            field,
+                            required: field.required,
                             name: `${name}.${staticRowIndex}.${field.name}`,
                             renderHelp: false,
                         });
@@ -119,7 +108,7 @@ export const ListTable: FC<ListTableProps> = ({
                 enableHiding: false,
                 enableColumnActions: false,
                 size: 60,
-                Header: ({ column }) => (
+                Header: () => (
                     <IconButton
                         size="small"
                         onClick={() =>
@@ -149,12 +138,12 @@ export const ListTable: FC<ListTableProps> = ({
                 },
             },
         ],
-        [schema]
+        [fields]
     );
 
     const table = useMaterialReactTable({
         columns,
-        data: fields as unknown as IEnumOption[],
+        data: formFields as unknown as IEnumOption[],
         enablePagination: false,
         enableRowOrdering: false,
         localization:
@@ -188,7 +177,7 @@ export const ListTable: FC<ListTableProps> = ({
     });
     const error = !!errors[name];
     const renderHelperText: string | undefined =
-        (errors[name]?.root?.message as string) ?? description;
+        (errors[name]?.root?.message as string) ?? description ?? undefined;
 
     return (
         <>
