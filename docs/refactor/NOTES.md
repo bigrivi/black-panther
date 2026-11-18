@@ -71,6 +71,26 @@ refactor started. Confirmed differences (all verified by reading current code):
   now records `last_error_login` (previously only the locking attempt did).
   Test note: login tests must clear the `rate_limit` Redis prefix, otherwise the
   per-IP limiter returns 429 before the lockout logic is reached.
+- **P1-1**: `app/common/security/sync.py` derives permissions from the *registered*
+  routes rather than from `routes.only`/`routes.exclude`: better_crud 0.2.5 attaches a
+  `CrudAction` dependency carrying `(feature, action, router_name)` to every route it
+  creates, so walking `route.dependant` yields exactly the routes that survived
+  `only`/`exclude` plus any per-route `action` override. No conservative fallback was
+  needed. The upsert is add-only (existing rows are never renamed, revived or deleted).
+  `data.sql` audit (2026-11-18, dev DB, after sync):
+
+  | Finding | Detail |
+  |---|---|
+  | Feature without a `resource` row | `login_log`, `operation_log` (routes exist with `only: get_many`); created by the sync |
+  | `resource` row without a CRUD feature | `dashboard`, `ddd`, `policy`, `system_manager` — menu-only or stale rows, left untouched |
+  | Action gaps on existing resources | `attachment_file` lacked `list`/`show`; `enum` lacked `create-item`/`edit-item`/`delete-item`/`show-item` |
+  | Key/name mismatches | none: every `resource.key` equals its `feature` |
+
+  Startup sync is controlled by `SYNC_PERMISSIONS_ON_STARTUP` (default `True`) and
+  swallows failures after logging. The CLI is `python -m app.cli sync-permissions`
+  (argparse, no new dependency); it imports `main` so the routers are registered first.
+  Note the CLI writes to whatever `DATABASE_URL` points at — run it with the target
+  environment's `.env`.
 - **P0-5 / frontend build**: the pre-start dependency refresh left the frontend with
   an unbuildable combination (`@refinedev/mui@6` peers on MUI 6, root had MUI 7;
   `react-hook-form-mui` needs `@mui/x-date-pickers` <8). Aligned to the versions

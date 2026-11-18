@@ -139,6 +139,9 @@ class Settings(BaseSettings):
     RATE_LIMIT_TIMES: int = 5
     RATE_LIMIT_SECONDS: int = 60
 
+    # Insert missing resource/action rows on startup (add-only, never deletes)
+    SYNC_PERMISSIONS_ON_STARTUP: bool = True
+
     # Minimum password length, applied to every password write path
     PASSWORD_MIN_LENGTH: int = 8
 

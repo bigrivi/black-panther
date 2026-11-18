@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.common.response import BaseResponse
+from app.common.security.sync import sync_permissions_on_startup
 from app.config.settings import settings
 from app.database.init_db import init_db
 from app.extensions import logger, redis_client, scheduler_service
@@ -30,6 +31,8 @@ async def lifespan(_: FastAPI):
     await redis_client.open()
     if settings.ENVIRONMENT == "dev":
         await init_db()
+    # Routes are registered at import time, so the declared permissions are known.
+    await sync_permissions_on_startup()
     logger.info("Application Started")
     # Shutdown
     yield
