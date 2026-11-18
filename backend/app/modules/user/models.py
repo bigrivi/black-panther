@@ -97,6 +97,8 @@ class UserPublic(UserBase):
 
 class CurrentUser(UserBase):
     id: int
+    valid_state: bool | None = None
+    expiry_at: datetime | None = None
     roles: list[RolePublicWithoutActions] = None
     positions: list[PositionPublic] = None
     permissions: list[str] = None

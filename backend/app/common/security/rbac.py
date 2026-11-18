@@ -8,7 +8,6 @@ from app.modules.user.models import CurrentUser
 
 
 async def rbac(request: Request) -> None:
-    path = request.url.path
     if not request.auth.scopes:
         raise TokenError
     current_user: CurrentUser = request.user
