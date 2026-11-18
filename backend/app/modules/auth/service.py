@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from fastapi import BackgroundTasks, Request
 from starlette.background import BackgroundTask
@@ -7,6 +7,7 @@ from app.common.security.jwt import (
     create_access_token,
     create_new_token,
     create_refresh_token,
+    get_hashed_password,
     get_token,
     jwt_decode,
     verify_password,
@@ -16,7 +17,6 @@ from app.exception.errors import (
     AccountLockError,
     AuthorizationError,
     BadRequestError,
-    NotFoundError,
     TokenError,
 )
 from app.extensions import logger, redis_client
@@ -26,6 +26,11 @@ from app.modules.user.service import User, UserService, user_service
 from app.utils.datetime import strftime
 
 from .models import AuthLoginSuccessModel, TokenModel, UserLoginRequestModel
+
+# One shared message for "unknown user" and "wrong password".
+INVALID_CREDENTIALS_MSG = "Invalid username or password"
+# Verified against when the login name does not exist, to equalise timing.
+DUMMY_PASSWORD_HASH = get_hashed_password("dummy-password-for-timing-only")
 
 
 class AuthService:
@@ -50,7 +55,10 @@ class AuthService:
                 raise BadRequestError(msg="Captcha error")
             user = await user_service.get_one(User.login_name == login_name)
             if not user:
-                raise NotFoundError(msg="Invalid username or password")
+                # Same error and comparable timing as a wrong password, so the
+                # response cannot be used to enumerate usernames.
+                verify_password(password, DUMMY_PASSWORD_HASH)
+                raise BadRequestError(msg=INVALID_CREDENTIALS_MSG)
             if not user.is_active:
                 raise BadRequestError(
                     msg="User not activated, please contact system administrator"
@@ -58,62 +66,41 @@ class AuthService:
             num_error_login = (
                 int(user.num_error_login) if user.num_error_login is not None else 0
             )
-            lock_time_value = settings.LOGIN_LOCK_TIME_VALUE
-            lock_time_unit = settings.LOGIN_LOCK_TIME_UNIT
-            tmp_lock_str = str(lock_time_value)
-            if lock_time_unit == "min":
-                tmp_lock_str = tmp_lock_str + " minutes"
-            elif lock_time_unit == "hour":
-                tmp_lock_str = tmp_lock_str + " hours"
+            max_error_num = settings.MAX_ERROR_LOGIN_NUM
+            lock_duration = settings.get_lock_duration()
+            lock_duration_text = settings.get_lock_duration_text()
 
-            if (
-                num_error_login > 0
-                and num_error_login % settings.MAX_ERROR_LOGIN_NUM == 0
-            ):  # Exactly reached lock count
-                last_error_login_time = datetime.strptime(
-                    str(user.last_error_login), "%Y-%m-%d %H:%M:%S"
-                )
-                if lock_time_unit == "min":
-                    past_value = (datetime.now() - last_error_login_time).seconds / 60
-                elif lock_time_unit == "hour":
-                    past_value = (datetime.now() - last_error_login_time).seconds / 3600
-                if past_value <= lock_time_value:
-                    rest_time_value = lock_time_value - past_value
-                    logger.warning(f"{login_name} lock rest {rest_time_value} ")
-                    next_valid_login_date = user.last_error_login + timedelta(
-                        minutes=settings.LOGIN_LOCK_TIME_VALUE
-                    )
+            if num_error_login > 0 and num_error_login % max_error_num == 0:
+                # Exactly reached the lock count: is the lock still active?
+                last_error_login_time = user.last_error_login
+                if (
+                    last_error_login_time is not None
+                    and datetime.now() - last_error_login_time < lock_duration
+                ):
+                    next_valid_login_date = last_error_login_time + lock_duration
+                    logger.warning(f"{login_name} locked until {next_valid_login_date}")
                     raise AccountLockError(
                         strftime(next_valid_login_date),
                         msg="Account has been locked, please try again later",
                     )
             if not verify_password(password, user.password):  # Password error
                 user.num_error_login = num_error_login + 1
-                if user.num_error_login % settings.MAX_ERROR_LOGIN_NUM == 0:
-                    user.last_error_login = datetime.now()
-                    db.session.add(user)
-                    await db.session.commit()
-                    next_valid_login_date = user.last_error_login + timedelta(
-                        minutes=settings.LOGIN_LOCK_TIME_VALUE
-                    )
+                user.last_error_login = datetime.now()
+                db.session.add(user)
+                await db.session.commit()
+                if user.num_error_login % max_error_num == 0:
+                    next_valid_login_date = user.last_error_login + lock_duration
                     raise AccountLockError(
                         strftime(next_valid_login_date),
-                        msg=f"Continuous wrong input {settings.MAX_ERROR_LOGIN_NUM} times, the account will be locked {tmp_lock_str}",
+                        msg=(
+                            f"Continuous wrong input {max_error_num} times, "
+                            f"the account will be locked {lock_duration_text}"
+                        ),
                     )
-                else:
-                    db.session.add(user)
-                    await db.session.commit()
-                    if user.num_error_login >= 2:
-                        raise BadRequestError(
-                            msg=f"Already {user.num_error_login} consecutive wrong inputs, will be locked for 30 minutes if 5 consecutive errors"
-                        )
-                    else:
-                        raise BadRequestError(msg="User password error")
+                raise BadRequestError(msg=INVALID_CREDENTIALS_MSG)
             if user.valid_state == 0:
                 raise BadRequestError(msg="Account not activated")
             is_first_login = user.last_login_date is None
-        except NotFoundError as e:
-            raise NotFoundError(msg=e.msg)
         except (BadRequestError, AccountLockError) as e:
             task = None
             if user:

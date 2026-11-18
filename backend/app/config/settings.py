@@ -1,6 +1,7 @@
 import configparser
 import os
 import tempfile
+from datetime import timedelta
 from typing import Literal
 
 from dotenv import load_dotenv
@@ -10,6 +11,10 @@ from pydantic_settings import BaseSettings
 
 load_dotenv()
 config_parser = configparser.ConfigParser()
+
+# Supported units for LOGIN_LOCK_TIME_UNIT (see Settings.LOGIN_LOCK_TIME_VALUE)
+LOGIN_LOCK_UNITS = {"min": 60, "hour": 3600}
+LOCK_UNIT_LABELS = {"min": "minutes", "hour": "hours"}
 
 
 class Settings(BaseSettings):
@@ -66,6 +71,36 @@ class Settings(BaseSettings):
     MAX_ERROR_LOGIN_NUM: int = 5
     LOGIN_LOCK_TIME_UNIT: str = "min"
     LOGIN_LOCK_TIME_VALUE: int = 30
+
+    @model_validator(mode="after")
+    def validate_login_lock_unit(self):
+        if self.LOGIN_LOCK_TIME_UNIT not in LOGIN_LOCK_UNITS:
+            raise ValueError(
+                f"LOGIN_LOCK_TIME_UNIT must be one of {sorted(LOGIN_LOCK_UNITS)}, "
+                f"got {self.LOGIN_LOCK_TIME_UNIT!r}"
+            )
+        return self
+
+    def get_lock_duration(self) -> timedelta:
+        """Return the account lock duration derived from settings.
+
+        Returns:
+            The lock duration as a ``timedelta``.
+
+        Raises:
+            ValueError: When ``LOGIN_LOCK_TIME_UNIT`` is not supported. This is
+                also enforced at startup by ``validate_login_lock_unit``.
+        """
+        unit_seconds = LOGIN_LOCK_UNITS.get(self.LOGIN_LOCK_TIME_UNIT)
+        if unit_seconds is None:
+            raise ValueError(
+                f"Unsupported LOGIN_LOCK_TIME_UNIT {self.LOGIN_LOCK_TIME_UNIT!r}"
+            )
+        return timedelta(seconds=self.LOGIN_LOCK_TIME_VALUE * unit_seconds)
+
+    def get_lock_duration_text(self) -> str:
+        """Human readable lock duration, e.g. ``30 minutes`` / ``2 hours``."""
+        return f"{self.LOGIN_LOCK_TIME_VALUE} {LOCK_UNIT_LABELS[self.LOGIN_LOCK_TIME_UNIT]}"
 
     # DateTime
     DATETIME_TIMEZONE: str = "Asia/Shanghai"
