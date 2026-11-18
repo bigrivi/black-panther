@@ -41,9 +41,7 @@ async def test_legacy_jsonschema_format_still_served(client, make_user, login):
     await make_user("legacy-user", "legacy-pass-1", ["toy:list"])
     _, headers = await login("legacy-user", "legacy-pass-1")
 
-    response = await client.get(
-        "/api/schema/toy?format=jsonschema", headers=headers
-    )
+    response = await client.get("/api/schema/toy?format=jsonschema", headers=headers)
     assert response.status_code == 200
     assert "properties" in response.json()["data"]
 

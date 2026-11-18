@@ -8,5 +8,8 @@
   "listTable",
   "reference",
   "referenceNode",
-  "referenceArray"
+  "referenceArray",
+  "number",
+  "date",
+  "datetime"
 ]

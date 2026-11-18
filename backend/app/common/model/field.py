@@ -1,19 +1,19 @@
 from enum import Enum
 from typing import Any
 
+from pydantic.fields import FieldInfo
+from pydantic_core import PydanticUndefined
 from sqlmodel import Field as SQLModelField
-from sqlmodel._compat import Undefined
-from sqlmodel.main import FieldInfo as SQLFieldInfo
 
 from app.common.value_types import ValueType
 from app.enums import IntEnumType
 
 
-class ExportFieldInfo(SQLFieldInfo):
-    """Field info carrying export metadata.
+class ExportFieldInfo(FieldInfo):
+    """Field info carrying export metadata, read by ``app.utils.exporter``.
 
-    ``Exporter`` relies on label/order/value_enum to render headers and enum
-    values.
+    ``Field`` never returns this class, so the exporter matches nothing today;
+    the declaration is kept so that unused module keeps importing.
     """
 
     label: str | None = None
@@ -25,15 +25,12 @@ class ExportFieldInfo(SQLFieldInfo):
     value_type: ValueType | None = None
 
 
-FieldInfo = ExportFieldInfo
-
-
 def Field(
     *,
-    default: Any = Undefined,
+    default: Any = PydanticUndefined,
     priority: int | None = None,
     enum: Enum | None = None,
-    value_type: ValueType | None = None,
+    value_type: ValueType | str | None = None,
     reference: str | None = None,
     hide_in_list: bool | None = None,
     search_key: str | None = None,
@@ -49,7 +46,7 @@ def Field(
         default: Field default value
         priority: Ordering priority in forms; higher values come first
         enum: Optional enum, mapped to a TINYINT column and exposed as options
-        value_type: Frontend control type
+        value_type: Frontend control type; inferred from the annotation when omitted
         reference: Related module name
         hide_in_list: Whether to hide the field in list views
         search_key: Field name used for searching
@@ -59,13 +56,17 @@ def Field(
     Returns:
         Configured field info
     """
-    if enum is not None and kwargs.get("sa_type", Undefined) is Undefined:
+    if (
+        enum is not None
+        and kwargs.get("sa_type", PydanticUndefined) is PydanticUndefined
+    ):
         kwargs["sa_type"] = IntEnumType(enum_class=enum)
 
     extra = dict(schema_extra or {})
     json_extra = dict(extra.get("json_schema_extra") or {})
     if value_type:
-        json_extra["valueType"] = value_type
+        # Coerce through the enum so a typo fails at import time.
+        json_extra["valueType"] = str(ValueType(value_type))
     if enum:
         json_extra["options"] = [
             {
@@ -86,8 +87,4 @@ def Field(
         extra["json_schema_extra"] = json_extra
         kwargs["schema_extra"] = extra
 
-    field_info = SQLModelField(default, **kwargs)
-    field_info.priority = priority
-    field_info.enum = enum
-    field_info.value_type = value_type
-    return field_info
+    return SQLModelField(default=default, **kwargs)

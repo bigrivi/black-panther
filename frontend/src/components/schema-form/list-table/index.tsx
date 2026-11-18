@@ -40,7 +40,7 @@ export const ListTable: FC<ListTableProps> = ({
     });
 
     const listFields = useMemo(() => {
-        return fields.filter((field) => !!field.type);
+        return fields.filter((field) => !!field.type && !field.readOnly);
     }, [fields]);
 
     const columns = useMemo<MRT_ColumnDef<IEnumOption>[]>(

@@ -257,7 +257,7 @@
       "reference": null,
       "required": true,
       "searchKey": null,
-      "type": null,
+      "type": "number",
       "validation": {
         "max": null,
         "maxLength": null,
@@ -303,7 +303,7 @@
       "reference": null,
       "required": false,
       "searchKey": null,
-      "type": null,
+      "type": "datetime",
       "validation": {
         "max": null,
         "maxLength": null,
@@ -460,7 +460,7 @@
             "reference": null,
             "required": true,
             "searchKey": null,
-            "type": null,
+            "type": "number",
             "validation": {
               "max": null,
               "maxLength": null,

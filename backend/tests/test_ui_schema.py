@@ -34,7 +34,9 @@ def toy_schemas():
     import main  # noqa: F401  registers the routers
     from app.modules.schema.api import get_module_ui_schema
 
-    return {kind: get_module_ui_schema("toy", kind) for kind in ("list", "create", "edit")}
+    return {
+        kind: get_module_ui_schema("toy", kind) for kind in ("list", "create", "edit")
+    }
 
 
 @pytest.mark.parametrize("kind", ["list", "create", "edit"])

@@ -8,11 +8,12 @@ the same endpoint still returns the raw pydantic schema during the transition.
 from __future__ import annotations
 
 import enum
-import types
-from typing import Any, Union, get_args, get_origin
+from typing import Any, get_args, get_origin
 
 from pydantic import BaseModel
 from pydantic_core import PydanticUndefined
+
+from app.common.value_types import ValueType, infer_value_type, unwrap_optional
 
 UI_SCHEMA_VERSION = 1
 
@@ -35,21 +36,6 @@ _CONSTRAINT_KEYS = (
     ("lt", "max"),
     ("le", "max"),
 )
-
-
-def _unwrap_optional(annotation: Any) -> Any:
-    """Strip ``Optional[X]`` / ``X | None`` down to ``X``."""
-    origin = get_origin(annotation)
-    if origin is not Union and origin is not types.UnionType:
-        return annotation
-    args = [arg for arg in get_args(annotation) if arg is not type(None)]
-    if len(args) == 1:
-        return _unwrap_optional(args[0])
-    return annotation
-
-
-def _is_enum(annotation: Any) -> bool:
-    return isinstance(annotation, type) and issubclass(annotation, enum.Enum)
 
 
 def _is_read_only(name: str, field_info: Any) -> bool:
@@ -93,7 +79,7 @@ def _validation_of(field_info: Any) -> dict[str, Any]:
 def _model_of_list(annotation: Any) -> type[BaseModel] | None:
     if get_origin(annotation) is not list:
         return None
-    element = _unwrap_optional(get_args(annotation)[0])
+    element = unwrap_optional(get_args(annotation)[0])
     if isinstance(element, type) and issubclass(element, BaseModel):
         return element
     return None
@@ -108,13 +94,17 @@ def _build_field(
 ) -> dict[str, Any]:
     extra = field_info.json_schema_extra or {}
     item = None
-    element = _model_of_list(_unwrap_optional(field_info.annotation))
+    element = _model_of_list(unwrap_optional(field_info.annotation))
     if element is not None and not extra.get("reference"):
         # Nested models are edited in place; references are fetched from their
         # own endpoint instead. A self-referencing model stops at the second
         # level rather than recursing forever.
         item = {"fields": _build_fields(element, kind, module, seen)}
-    value_type = extra.get("valueType") or ("listTable" if item else None)
+    value_type = (
+        extra.get("valueType")
+        or infer_value_type(field_info.annotation)
+        or (ValueType.listTable if item else None)
+    )
     return {
         "name": name,
         "type": value_type,

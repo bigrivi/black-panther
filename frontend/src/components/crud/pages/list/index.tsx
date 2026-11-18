@@ -23,6 +23,7 @@ export const List = ({ children }: PropsWithChildren) => {
         if (listSchemaData?.data) {
             return [...listSchemaData.data.fields]
                 .filter((field) => !!field.type)
+                .filter((field) => !field.readOnly)
                 .filter((field) => !field.hideInList)
                 .sort((a, b) => b.priority - a.priority);
         }

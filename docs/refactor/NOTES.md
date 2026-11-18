@@ -172,3 +172,32 @@ refactor started. Confirmed differences (all verified by reading current code):
   helper text and the list tooltip both read it. `tests/test_ui_schema.py` snapshots
   `toy` for list/create/edit (`UPDATE_SNAPSHOTS=1` rewrites them), so any shape
   change has to be an explicit snapshot edit.
+
+- **P2-2**: `app/common/model/field.py` is now a thin wrapper around
+  `sqlmodel.Field` — no `sqlmodel._compat` import, no `FieldInfo` subclass. All UI
+  metadata goes through `schema_extra={"json_schema_extra": {...}}`, which sqlmodel
+  0.0.39 forwards into the pydantic field, so `model_json_schema()` output is
+  unchanged (the DTO snapshot proves it). The pydantic-v1-style parameters the
+  document mentions (`const`, `min_items`, `regex`, …) were never declared in this
+  signature; they are only reachable through `**kwargs`, so there was nothing to
+  delete — the wrapper forwards exactly what it is given. `ValueType` is a
+  `StrEnum` whose members are generated from `shared/value-types.json` and compared
+  with it at import, and `Field(value_type=...)` coerces through the enum, so a typo
+  now fails at import instead of rendering as a plain text box. Inference lives in
+  `app/common/value_types.py::infer_value_type` (pure, unit-tested):
+  `str→text`, `bool→switch`, `int/float/Decimal→number`, `date→date`,
+  `datetime→datetime`, `Enum→select`, containers → `None`; explicit values always
+  win. Two new types (`number`, `date`/`datetime`) were added to the shared list so
+  inference has a target; the frontend renders them from P2-3 on, and until then a
+  `number`/`datetime` column falls back to the default column and a text input.
+  `readOnly` fields are now filtered out of list columns and nested tables (the
+  inferred `id` would otherwise become a visible column).
+  Regression net: `tests/test_model_contract.py` snapshots the MySQL `CREATE TABLE`
+  DDL of every registered table (`tests/snapshots/ddl.sql`) and the
+  `model_json_schema()` of every registered DTO (`tests/snapshots/dto_schemas.json`);
+  both are byte-identical across this refactor. `tests/test_value_types.py` covers
+  inference and the wrapper.
+  Note: `app/utils/exporter.py` (and its `ExportFieldInfo`) is dead code that was
+  already broken before this refactor — nothing calls it and `Field` never returned
+  that class, so the exporter matched no fields. It is left untouched here because
+  export is out of scope (§11); deleting it is the recommended follow-up.
