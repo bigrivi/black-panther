@@ -1,5 +1,6 @@
-from .api import router
 from app.registrar import register_router
+
+from .api import router
 from .item.api import router as action_router
 
 

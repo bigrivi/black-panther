@@ -1,20 +1,21 @@
-from typing import List, TypeVar, Generic, Optional, Sequence, Any, Dict, Union
-from sqlalchemy import delete
-from fastapi import Request
+from collections.abc import Sequence
 from datetime import datetime
-from sqlalchemy.sql.selectable import Select
-from sqlalchemy.orm.interfaces import ORMOption
-from sqlalchemy.orm import InstrumentedAttribute
-from sqlalchemy import or_, update, func
+from typing import Any, Generic, TypeVar
+
+from better_crud import Page, QuerySortDict, decide_should_paginate
+from better_crud.service.sqlalchemy import SqlalchemyCrudService
+from fastapi_pagination.ext.sqlalchemy import paginate
+from sqlalchemy import delete, func, or_, update
 from sqlalchemy.future import select
+from sqlalchemy.orm import InstrumentedAttribute
+from sqlalchemy.orm.interfaces import ORMOption
 from sqlalchemy.sql.elements import OperatorExpression
+from sqlalchemy.sql.selectable import Select
+
 from app.middleware.fastapi_sqlalchemy import db
 from app.utils.datetime import now
-from fastapi_pagination.ext.sqlalchemy import paginate
-from better_crud import QuerySortDict, Page, decide_should_paginate
-from better_crud.service.sqlalchemy import SqlalchemyCrudService
 
-ModelType = TypeVar('ModelType')
+ModelType = TypeVar("ModelType")
 
 SORT_BY_KEY = "sort_by"
 SORT_METHOD_KEY = "sort_method"
@@ -31,7 +32,6 @@ SOFT_DELETED_FIELD_KEY = "expiry_at"
 
 
 class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
-
     entity: object = NotImplementedError
 
     def __init__(self, entity: object, **kwargs):
@@ -41,37 +41,41 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
 
     async def get(
         self,
-        id: Union[int, str],
-        options: Optional[Sequence[ORMOption]] = None,
+        id: int | str,
+        options: Sequence[ORMOption] | None = None,
     ) -> ModelType:
         return await db.session.get(self.entity, id, options=options)
 
     async def get_by_id(
         self,
-        id: Union[int, str],
-        options: Optional[Sequence[ORMOption]] = None,
+        id: int | str,
+        options: Sequence[ORMOption] | None = None,
     ) -> ModelType:
         return await self.get(id, options=options)
 
     def build_query(
         self,
-        search: Optional[Dict] = None,
-        include_deleted: Optional[bool] = False,
-        soft_delete: Optional[bool] = True,
-        joins: Optional[List[InstrumentedAttribute]] = None,
-        options: Optional[Sequence[ORMOption]] = None,
-        sorts: Optional[List[QuerySortDict]] = None,
-        criterions: Optional[List[OperatorExpression]] = None
+        search: dict | None = None,
+        include_deleted: bool | None = False,
+        soft_delete: bool | None = True,
+        joins: list[InstrumentedAttribute] | None = None,
+        options: Sequence[ORMOption] | None = None,
+        sorts: list[QuerySortDict] | None = None,
+        criterions: list[OperatorExpression] | None = None,
     ) -> Select[Any]:
         conds = []
         if criterions:
-            conds = conds+criterions
+            conds = conds + criterions
         if search:
             conds = conds + self.create_search_condition(search)
         if self.entity_has_delete_column and soft_delete:
             if not include_deleted:
-                conds.append(or_(getattr(self.entity, SOFT_DELETED_FIELD_KEY) > datetime.now(),
-                                 getattr(self.entity, SOFT_DELETED_FIELD_KEY) == None))
+                conds.append(
+                    or_(
+                        getattr(self.entity, SOFT_DELETED_FIELD_KEY) > datetime.now(),
+                        getattr(self.entity, SOFT_DELETED_FIELD_KEY) == None,  # noqa: E711 -- SQLAlchemy filter
+                    )
+                )
         stmt = select(self.entity)
         if joins and len(joins) > 0:
             for join_item in joins:
@@ -87,15 +91,15 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
 
     async def get_list(
         self,
-        criterions: List[OperatorExpression],
+        criterions: list[OperatorExpression],
         *,
-        search: Optional[dict] = None,
-        joins: Optional[List[Any]] = None,
-        options: Optional[Sequence[ORMOption]] = None,
-        sorts: List[QuerySortDict] = None,
-        include_deleted: Optional[bool] = False,
-        populate_existing: Optional[bool] = False
-    ) -> List[ModelType]:
+        search: dict | None = None,
+        joins: list[Any] | None = None,
+        options: Sequence[ORMOption] | None = None,
+        sorts: list[QuerySortDict] = None,
+        include_deleted: bool | None = False,
+        populate_existing: bool | None = False,
+    ) -> list[ModelType]:
         query = self.build_query(
             search=search,
             include_deleted=include_deleted,
@@ -103,7 +107,7 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
             joins=joins,
             options=options,
             sorts=sorts,
-            criterions=criterions
+            criterions=criterions,
         )
         if populate_existing:
             query = query.execution_options(populate_existing=True)
@@ -112,14 +116,14 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
 
     async def get_paginated_list(
         self,
-        criterions: List[OperatorExpression],
+        criterions: list[OperatorExpression],
         *,
-        search: Optional[dict] = None,
-        joins: Optional[List[Any]] = None,
-        options: Optional[Sequence[ORMOption]] = None,
-        sorts: List[QuerySortDict] = None,
-        populate_existing: Optional[bool] = False
-    ) -> Union[Page[ModelType], List[ModelType]]:
+        search: dict | None = None,
+        joins: list[Any] | None = None,
+        options: Sequence[ORMOption] | None = None,
+        sorts: list[QuerySortDict] = None,
+        populate_existing: bool | None = False,
+    ) -> Page[ModelType] | list[ModelType]:
         query = self.build_query(
             search=search,
             include_deleted=True,
@@ -127,7 +131,7 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
             joins=joins,
             options=options,
             sorts=sorts,
-            criterions=criterions
+            criterions=criterions,
         )
         if populate_existing:
             query = query.execution_options(populate_existing=True)
@@ -138,11 +142,11 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
 
     async def get_one(
         self,
-        criterions: Union[OperatorExpression, List[OperatorExpression]],
-        options: Optional[Sequence[ORMOption]] = None,
-        sorts: List[QuerySortDict] = None,
-        include_deleted: Optional[bool] = False,
-        populate_existing: Optional[bool] = False
+        criterions: OperatorExpression | list[OperatorExpression],
+        options: Sequence[ORMOption] | None = None,
+        sorts: list[QuerySortDict] = None,
+        include_deleted: bool | None = False,
+        populate_existing: bool | None = False,
     ) -> ModelType:
         if not isinstance(criterions, list):
             criterions = [criterions]
@@ -151,7 +155,7 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
             soft_delete=True,
             options=options,
             sorts=sorts,
-            criterions=criterions
+            criterions=criterions,
         )
         if populate_existing:
             query = query.execution_options(populate_existing=True)
@@ -159,20 +163,27 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
         return result.scalars().first()
 
     async def batch_disabled_status(self, id_list: list):
-        await self.batch_update({"valid_state": 0}, getattr(self.entity, self.primary_key).in_(id_list))
+        await self.batch_update(
+            {"valid_state": 0}, getattr(self.entity, self.primary_key).in_(id_list)
+        )
 
     async def batch_enable_status(self, id_list: list):
-        await self.batch_update({"valid_state": 1}, getattr(self.entity, self.primary_key).in_(id_list))
+        await self.batch_update(
+            {"valid_state": 1}, getattr(self.entity, self.primary_key).in_(id_list)
+        )
 
     async def batch_logic_delete(self, id_list: list):
-        await self.batch_update({"expiry_at": now()}, getattr(self.entity, self.primary_key).in_(id_list))
+        await self.batch_update(
+            {"expiry_at": now()}, getattr(self.entity, self.primary_key).in_(id_list)
+        )
 
     async def batch_logic_delete_from_stmt(self, stmt: list):
         await self.batch_update({"expiry_at": now()}, stmt)
 
     async def batch_delete(self, id_list: list):
         statement = delete(self.entity).where(
-            getattr(self.entity, self.primary_key).in_(id_list))
+            getattr(self.entity, self.primary_key).in_(id_list)
+        )
         await db.session.execute(statement)
         await db.session.commit()
 
@@ -191,32 +202,24 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
         await db.session.commit()
 
     async def get_sum(self, stmt: list, field):
-        query = select(
-            func.sum(field)
-        ).where(*stmt)
+        query = select(func.sum(field)).where(*stmt)
         executed_res = await db.session.execute(query)
         count = executed_res.scalar()
         return count
 
     async def get_count(self, stmt: list, field):
-        query = select(
-            func.count(field)
-        ).where(*stmt)
+        query = select(func.count(field)).where(*stmt)
         executed_res = await db.session.execute(query)
         count = executed_res.scalar()
         return count
 
     async def get_min(self, stmt: list, field):
-        query = select(
-            func.min(field)
-        ).where(*stmt)
+        query = select(func.min(field)).where(*stmt)
         executed_res = await db.session.execute(query)
         return executed_res.scalar()
 
     async def get_max(self, stmt: list, field):
-        query = select(
-            func.max(field)
-        ).where(*stmt)
+        query = select(func.max(field)).where(*stmt)
         executed_res = await db.session.execute(query)
         return executed_res.scalar()
 

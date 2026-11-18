@@ -1,6 +1,8 @@
 from fastapi import APIRouter
-from .api import router as schema_router
+
 from app.registrar import register_router
+
+from .api import router as schema_router
 
 
 @register_router("/schema", ["schema"])

@@ -1,13 +1,15 @@
-from fastapi.staticfiles import StaticFiles
-from textwrap import dedent
-from app.extensions import redis_client, logger, scheduler_service
-from app.registrar import register_app
-from app.database.init_db import init_db
-from app.common.response import BaseResponse
-from fastapi import FastAPI
-from app.config.settings import settings
 from contextlib import asynccontextmanager
+from textwrap import dedent
+
 import uvicorn
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+
+from app.common.response import BaseResponse
+from app.config.settings import settings
+from app.database.init_db import init_db
+from app.extensions import logger, redis_client, scheduler_service
+from app.registrar import register_app
 
 
 @asynccontextmanager
@@ -41,7 +43,7 @@ app = FastAPI(
     version=settings.FASTAPI_VERSION,
     lifespan=lifespan,
     default_response_class=BaseResponse,
-    openapi_url=settings.FASTAPI_OPENAPI_URL
+    openapi_url=settings.FASTAPI_OPENAPI_URL,
 )
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
@@ -51,9 +53,9 @@ async def health_check():
     """This is the health check endpoint"""
     return {"status": "ok"}
 
+
 register_app(app)
 
 
 if __name__ == "__main__":
-    uvicorn.run("main:app", host="127.0.0.1",
-                reload=True, port=8000, log_level="info")
+    uvicorn.run("main:app", host="127.0.0.1", reload=True, port=8000, log_level="info")

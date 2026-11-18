@@ -1,8 +1,9 @@
-from typing import List, Dict, Annotated
-from fastapi import APIRouter, Depends, Request, Path
 from better_crud import crud
-from .models import ResourceCreate, ResourceUpdate, ResourcePublic
+from fastapi import APIRouter, Depends
+
+from .models import ResourceCreate, ResourcePublic, ResourceUpdate
 from .service import ResourceService
+
 router = APIRouter()
 
 
@@ -11,13 +12,7 @@ router = APIRouter()
     feature="resource",
     dto={"create": ResourceCreate, "update": ResourceUpdate},
     serialize={"base": ResourcePublic},
-    query={
-        "joins": {
-            "actions": {
-                "select": True
-            }
-        }
-    }
+    query={"joins": {"actions": {"select": True}}},
 )
-class ResourceController():
+class ResourceController:
     service: ResourceService = Depends(ResourceService)

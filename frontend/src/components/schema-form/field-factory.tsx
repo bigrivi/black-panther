@@ -2,6 +2,7 @@ import { IFieldSchema } from "@/interfaces";
 import { Typography } from "@mui/material";
 import {
     CheckboxElement,
+    PasswordElement,
     SelectElement,
     TextareaAutosizeElement,
     TextFieldElement,
@@ -68,6 +69,16 @@ export const fieldFactory = ({
                         helperText={renderHelp ? description : undefined}
                         name={name}
                         id={name}
+                    />
+                );
+            case "password":
+                return (
+                    <PasswordElement
+                        required={required}
+                        fullWidth
+                        name={name}
+                        id={name}
+                        helperText={renderHelp ? description : undefined}
                     />
                 );
             case "listTable":

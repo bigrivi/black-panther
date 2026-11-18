@@ -1,9 +1,10 @@
-from fastapi import Depends, Request
-from app.exception.errors import TokenError, AuthorizationError, ForbiddenError
-from app.config.settings import settings
-from app.modules.user.models import CurrentUser
 from better_crud import get_action, get_feature
+from fastapi import Depends, Request
+
+from app.config.settings import settings
+from app.exception.errors import ForbiddenError, TokenError
 from app.extensions import logger
+from app.modules.user.models import CurrentUser
 
 
 async def rbac(request: Request) -> None:
@@ -19,7 +20,7 @@ async def rbac(request: Request) -> None:
     logger.debug(permissions)
     feature = get_feature(request)
     action = get_action(request)
-    path_auth_perm = getattr(request.state, 'permission', None)
+    path_auth_perm = getattr(request.state, "permission", None)
     if not path_auth_perm and feature and action:
         path_auth_perm = f"{feature}:{action}"
     if not path_auth_perm:
@@ -29,5 +30,6 @@ async def rbac(request: Request) -> None:
     logger.debug(path_auth_perm)
     if path_auth_perm not in permissions:
         raise ForbiddenError
+
 
 DependsRBAC = Depends(rbac)

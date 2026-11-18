@@ -1,9 +1,8 @@
-from fastapi import APIRouter, Depends, Request
 from better_crud import crud
-from app.common.security.jwt import DependsJwtAuth
-from app.common.response import response_base, ResponseModel
-from .service import LoginLogService
+from fastapi import APIRouter, Depends
+
 from .models import LoginLogPublic
+from .service import LoginLogService
 
 router = APIRouter()
 
@@ -16,5 +15,5 @@ router = APIRouter()
     },
     serialize={"base": LoginLogPublic},
 )
-class LoginLogController():
+class LoginLogController:
     service: LoginLogService = Depends(LoginLogService)

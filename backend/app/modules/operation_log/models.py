@@ -1,9 +1,10 @@
 from datetime import datetime
 
-from app.common.model import BaseMixin
-from app.enums import IntEnumField
 from sqlalchemy.dialects.mysql import BIGINT
 from sqlmodel import JSON, Column, Field, SQLModel, String
+
+from app.common.model import BaseMixin
+from app.enums import IntEnumField
 
 from .enums import OperationType
 
@@ -11,9 +12,7 @@ from .enums import OperationType
 class OperationLogBase(SQLModel):
     trace_id: str
     user_name: str | None = None
-    user_id: int | None = Field(
-        default=None, sa_type=BIGINT, foreign_key="user.id"
-    )
+    user_id: int | None = Field(default=None, sa_type=BIGINT, foreign_key="user.id")
     method: str
     title: str | None
     path: str
@@ -24,13 +23,22 @@ class OperationLogBase(SQLModel):
     device: str | None = None
     operation_desc: str | None = Field(
         default=None,
-        sa_column=Column(String(255), comment="Business description, e.g. 'create user'; distinct from title (endpoint description)"),
+        sa_column=Column(
+            String(255),
+            comment="Business description, e.g. 'create user'; distinct from title (endpoint description)",
+        ),
     )
     operation_type: OperationType | None = IntEnumField(
-        OperationType, default=None, description="Operation type: 1 create / 2 update / 3 delete / 4 login / 5 logout / 6 export / 99 other")
+        OperationType,
+        default=None,
+        description="Operation type: 1 create / 2 update / 3 delete / 4 login / 5 logout / 6 export / 99 other",
+    )
     target: str | None = Field(
         default=None,
-        sa_column=Column(String(255), comment="Business object identifier; see args for the full payload"),
+        sa_column=Column(
+            String(255),
+            comment="Business object identifier; see args for the full payload",
+        ),
     )
     args: dict | None = Field(default_factory=dict, sa_column=Column(JSON))
     code: str

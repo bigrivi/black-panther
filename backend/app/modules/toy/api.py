@@ -1,8 +1,9 @@
-from typing import List, Dict, Annotated
-from fastapi import APIRouter, Depends, Request, Path
 from better_crud import crud
-from .models import ToyCreate, ToyUpdate, ToyPublic
+from fastapi import APIRouter, Depends
+
+from .models import ToyCreate, ToyPublic, ToyUpdate
 from .service import ToyService
+
 router = APIRouter()
 
 
@@ -13,20 +14,12 @@ router = APIRouter()
     serialize={"base": ToyPublic},
     query={
         "joins": {
-            "department": {
-                "select": True
-            },
-            "position": {
-                "select": True
-            },
-            "details": {
-                "select": True
-            },
-            "roles": {
-                "select": True
-            }
+            "department": {"select": True},
+            "position": {"select": True},
+            "details": {"select": True},
+            "roles": {"select": True},
         }
-    }
+    },
 )
-class ToyController():
+class ToyController:
     service: ToyService = Depends(ToyService)

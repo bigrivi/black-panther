@@ -1,10 +1,13 @@
+import math
 import os
 import shutil
-import math
-from fastapi import UploadFile
-from app.utils import fs
 from pathlib import Path
+
+from fastapi import UploadFile
 from PIL import Image, ImageFile
+
+from app.utils import fs
+
 ImageFile.LOAD_TRUNCATED_IMAGES = True
 Image.MAX_IMAGE_PIXELS = 20000 * 20000
 RECTANGLE_SIZE = 150, 100
@@ -20,7 +23,7 @@ def save_file(tmp_folder, instance_id, file_to_save: UploadFile):
     file_path = os.path.join(tmp_folder, file_name)
     if not os.path.exists(tmp_folder):
         os.makedirs(tmp_folder)
-    with open(file_path, 'wb') as f:
+    with open(file_path, "wb") as f:
         shutil.copyfileobj(file_to_save.file, f)
     im = Image.open(file_path)
     if im.mode == "CMYK":
@@ -116,9 +119,7 @@ def turn_into_thumbnail(file_path, size=None):
     if im.mode == "CMYK":
         im = im.convert("RGBA")
     final = Image.new("RGBA", size, (0, 0, 0, 0))
-    final.paste(
-        im, (int((size[0] - im.size[0]) / 2), int((size[1] - im.size[1]) / 2))
-    )
+    final.paste(im, (int((size[0] - im.size[0]) / 2), int((size[1] - im.size[1]) / 2)))
     final.save(file_path, "PNG")
     return file_path
 
@@ -151,18 +152,14 @@ def prepare_image_for_thumbnail(im, size):
         crop_width = im_width
         crop_height = math.floor(float(im_height) / scale_factor)
         top_cut_line = (im_height - crop_height) / 2
-        im = im.crop(
-            flat(0, top_cut_line, crop_width, top_cut_line + crop_height)
-        )
+        im = im.crop(flat(0, top_cut_line, crop_width, top_cut_line + crop_height))
     else:
         # image is too wide: take some off the sides
         scale_factor = float(original_ratio) / float(target_ratio)
         crop_width = math.ceil(float(im_width) / scale_factor)
         crop_height = im_height
         side_cut_line = int(float(im_width - crop_width) / 2)
-        im = im.crop(
-            flat(side_cut_line, 0, side_cut_line + crop_width, crop_height)
-        )
+        im = im.crop(flat(side_cut_line, 0, side_cut_line + crop_width, crop_height))
     return im
 
 
@@ -185,9 +182,7 @@ def generate_preview_variants(original_path, instance_id):
     for picture_data in variants:
         (picture_type, size) = picture_data
         folder_path = os.path.dirname(original_path)
-        picture_path = os.path.join(
-            folder_path, "%s-%s" % (picture_type, file_name)
-        )
+        picture_path = os.path.join(folder_path, "%s-%s" % (picture_type, file_name))
         shutil.copyfile(original_path, picture_path)
         turn_into_thumbnail(picture_path, size)
         result.append((picture_type, picture_path))

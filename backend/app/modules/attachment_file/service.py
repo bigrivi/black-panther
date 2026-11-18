@@ -1,16 +1,18 @@
 import os
-from urllib.parse import quote
-from fastapi import UploadFile
-from app.middleware.fastapi_sqlalchemy import db
-from app.common.service.base import ServiceBase
 from datetime import datetime
-from app.extensions import logger
+
+from fastapi import UploadFile
+
+from app.common.service.base import ServiceBase
 from app.config.settings import settings
 from app.exception import errors
-from .models import AttachmentFile
-from app.utils.common import hum_convert
+from app.extensions import logger
 from app.extensions.file_storage import add_attachment_file, remove_attachment_file
+from app.middleware.fastapi_sqlalchemy import db
 from app.modules.user import get_current_user
+from app.utils.common import hum_convert
+
+from .models import AttachmentFile
 
 
 class AttachmentFileService(ServiceBase[AttachmentFile]):
@@ -24,7 +26,9 @@ class AttachmentFileService(ServiceBase[AttachmentFile]):
         limit_size = settings.ATTACHMENT_UPLOAD_FILE_SIZE_LIMIT
         if file_size > limit_size:
             limit_size = hum_convert(limit_size)
-            raise errors.BadRequestError(msg=f"Uploaded file size exceeds system limit {limit_size}")
+            raise errors.BadRequestError(
+                msg=f"Uploaded file size exceeds system limit {limit_size}"
+            )
         mime_type = file.content_type
         filename = file.filename
         path = await add_attachment_file(file_contents, extension=extension)
@@ -64,7 +68,9 @@ class AttachmentFileService(ServiceBase[AttachmentFile]):
     async def clear_un_used_attachment(self):
         logger.debug("clear unused attachment")
         async with db():
-            unused_attachments = await self.get_list([AttachmentFile.is_used == False])
+            unused_attachments = await self.get_list(
+                [AttachmentFile.is_used == False]  # noqa: E712 -- SQLAlchemy filter
+            )
             remove_ids = []
             for unused_attachment in unused_attachments:
                 delta = datetime.now() - unused_attachment.created_at
@@ -72,8 +78,7 @@ class AttachmentFileService(ServiceBase[AttachmentFile]):
                 if is_expired:
                     remove_attachment_file(unused_attachment.path)
                     remove_ids.append(unused_attachment.id)
-                    logger.warning(
-                        f"remove attachment file {unused_attachment.path}")
+                    logger.warning(f"remove attachment file {unused_attachment.path}")
             if len(remove_ids) > 0:
                 await self.batch_logic_delete(remove_ids)
 

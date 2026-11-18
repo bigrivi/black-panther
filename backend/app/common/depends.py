@@ -1,6 +1,8 @@
-from typing import AsyncGenerator
-from app.database.core import SessionLocal
+from collections.abc import AsyncGenerator
+
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.database.core import SessionLocal
 from app.middleware.fastapi_sqlalchemy import db
 
 

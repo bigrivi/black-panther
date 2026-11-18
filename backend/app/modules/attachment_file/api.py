@@ -1,20 +1,19 @@
-from typing import List, Dict, Union
-from fastapi import APIRouter, Depends, Request, Path, UploadFile, File
-from fastapi.responses import StreamingResponse
 import os
 from urllib.parse import quote
+
 from better_crud import crud
+from fastapi import APIRouter, Depends, File, Path, Request, UploadFile
+from fastapi.responses import StreamingResponse
+
+from app.common.response import ResponseModel, response_base
 from app.common.security.jwt import DependsJwtAuth
-from app.middleware.fastapi_sqlalchemy import db
-from app.config.settings import settings
-from .service import AttachmentFileService
-from app.common.response import response_base, ResponseModel
-from app.extensions.file_storage import get_local_attachment_file_path
-from .models import AttachmentFilePublic
 from app.exception.errors import NotFoundError
+from app.extensions.file_storage import get_local_attachment_file_path
 from app.modules.operation_log.decorator import operation_log
 from app.modules.operation_log.enums import OperationType
-from .scheduled import clear_un_used_attachment
+
+from .models import AttachmentFilePublic
+from .service import AttachmentFileService
 
 router = APIRouter()
 
@@ -22,15 +21,17 @@ router = APIRouter()
 @crud(
     router,
     feature="attachment_file",
-    routes={
-        "only": ["get_many", "get_one"]
-    },
-    serialize={"base": AttachmentFilePublic}
+    routes={"only": ["get_many", "get_one"]},
+    serialize={"base": AttachmentFilePublic},
 )
-class AttachmentFileController():
+class AttachmentFileController:
     service: AttachmentFileService = Depends(AttachmentFileService)
 
-    @router.post("/upload", dependencies=[DependsJwtAuth], response_model=ResponseModel[AttachmentFilePublic])
+    @router.post(
+        "/upload",
+        dependencies=[DependsJwtAuth],
+        response_model=ResponseModel[AttachmentFilePublic],
+    )
     @operation_log("上传附件", OperationType.CREATE)
     async def upload_file(self, request: Request, file: UploadFile = File(...)):
         attachment_file = await self.service.upload(file)
@@ -47,11 +48,16 @@ class AttachmentFileController():
         def iterfile():
             with open(file_path, mode="rb") as file_like:
                 yield from file_like
+
         content_disposition_filename = quote(attachment.name)
-        headers = {'Content-Disposition': 'attachment; filename="' +
-                   content_disposition_filename+'"', "content-type": mime_type}
+        headers = {
+            "Content-Disposition": 'attachment; filename="'
+            + content_disposition_filename
+            + '"',
+            "content-type": mime_type,
+        }
         try:
             os.stat(file_path)
-        except FileNotFoundError as error:
+        except FileNotFoundError:
             raise NotFoundError(msg="File not found")
         return StreamingResponse(iterfile(), headers=headers, media_type=mime_type)

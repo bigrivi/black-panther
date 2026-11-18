@@ -1,4 +1,5 @@
 import type { Column } from "@tanstack/react-table";
+import type { SchemaValueType } from "@/constants/value-types";
 
 export type Nullable<T> = {
     [P in keyof T]: T[P] | null;
@@ -140,17 +141,6 @@ export type SchemeDataType =
     | "array"
     | "integer"
     | "null";
-
-type SchemaValueType =
-    | "text"
-    | "textarea"
-    | "switch"
-    | "checkbox"
-    | "select"
-    | "listTable"
-    | "reference"
-    | "referenceNode"
-    | "referenceArray";
 
 interface IFieldSchema {
     name: string;

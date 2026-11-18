@@ -1,0 +1,74 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "black-panther-backend"
+version = "0.0.1"
+description = "BlackPanther FastAPI backend"
+requires-python = ">=3.12"
+dependencies = [
+    "aiofiles==24.1.0",
+    "aiomysql==0.2.0",
+    "aiohttp>=3.10",
+    "apscheduler==3.11.0",
+    "asgi_correlation_id==4.3.4",
+    "bcrypt==5.0.0",
+    "better_crud==0.2.5",
+    "fast-captcha==0.3.2",
+    "fastapi==0.135.1",
+    "fastapi-cli==0.0.4",
+    "fastapi-events==0.12.2",
+    "fastapi-pagination==0.12.24",
+    "filestorage==0.0.6",
+    "greenlet==3.5.4",
+    "loguru==0.7.2",
+    "pandas==2.3.3",
+    "pillow>=11.0",
+    "pydantic[email]>=2.12.5,<3",
+    "pydantic_settings==2.3.2",
+    "python-dotenv==1.0.1",
+    "python-jose==3.3.0",
+    "python-multipart==0.0.9",
+    "redis==5.2.0",
+    "sqlalchemy==2.0.48",
+    "sqlalchemy_utils==0.41.2",
+    "sqlmodel==0.0.39",
+    "stackprinter==0.2.12",
+    "starlette==0.52.1",
+    "user-agents==2.2.0",
+    "uvicorn[standard]==0.42.0",
+    "xlsxwriter==3.2.0",
+]
+
+[dependency-groups]
+dev = [
+    "aiosqlite>=0.20",
+    "pytest>=8",
+    "httpx>=0.27",
+    "ruff>=0.8",
+    "fakeredis>=2.26",
+]
+
+[project.scripts]
+check = "app.scripts:check"
+test = "app.scripts:test"
+dev = "app.scripts:dev"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+# Error-level checks + pyflakes only; style is enforced by the formatter.
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# Barrel modules re-export their submodules' public API on purpose.
+"__init__.py" = ["F401"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

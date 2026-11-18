@@ -1,13 +1,11 @@
 from contextvars import ContextVar
 
-from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from fastapi import Request
-
+from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 
 REQUEST_ID_CTX_KEY = "request_id"
 
-_request_id_ctx_var: ContextVar[Request] = ContextVar(
-    REQUEST_ID_CTX_KEY, default=None)
+_request_id_ctx_var: ContextVar[Request] = ContextVar(REQUEST_ID_CTX_KEY, default=None)
 
 
 def get_request() -> Request:
@@ -15,10 +13,7 @@ def get_request() -> Request:
 
 
 class RequestContextMiddleware(BaseHTTPMiddleware):
-
-    async def dispatch(
-        self, request: Request, call_next: RequestResponseEndpoint
-    ):
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint):
 
         request_id = _request_id_ctx_var.set(request)
         response = await call_next(request)

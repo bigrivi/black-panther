@@ -1,13 +1,14 @@
-from typing import Optional, List, Any, TYPE_CHECKING
 from datetime import datetime
-from sqlmodel import Field, SQLModel, Relationship, Column, DateTime
+
+from sqlmodel import Field, SQLModel
+
 from app.common.model import BaseMixin
 
 
 class PositionBase(SQLModel):
     name: str
     code: str
-    description: Optional[str] = Field(default=None)
+    description: str | None = Field(default=None)
 
 
 class Position(PositionBase, BaseMixin, table=True):
@@ -15,9 +16,9 @@ class Position(PositionBase, BaseMixin, table=True):
 
 
 class PositionPublic(PositionBase):
-    id: Optional[int]
-    created_at: Optional[datetime] = None
-    valid_state: Optional[bool] = None
+    id: int | None
+    created_at: datetime | None = None
+    valid_state: bool | None = None
 
 
 class PositionCreate(PositionBase):
@@ -25,4 +26,4 @@ class PositionCreate(PositionBase):
 
 
 class PositionUpdate(PositionBase):
-    valid_state: Optional[bool] = None
+    valid_state: bool | None = None

@@ -1,10 +1,8 @@
 import dataclasses
-
 from enum import Enum
 
 
 class CustomCodeBase(Enum):
-
     @property
     def code(self):
         return self.value[0]
@@ -17,33 +15,35 @@ class CustomCodeBase(Enum):
 class CustomResponseCode(CustomCodeBase):
     """Custom response status codes"""
 
-    HTTP_200 = (200, 'Request successful')
-    HTTP_201 = (201, 'Create request successful')
-    HTTP_202 = (202, 'Request accepted, but processing not yet completed')
-    HTTP_204 = (204, 'Request successful, but no content returned')
-    HTTP_400 = (400, 'Request error')
-    HTTP_401 = (401, 'Unauthorized')
-    HTTP_403 = (403, 'Forbidden')
-    HTTP_404 = (404, 'Requested resource does not exist')
-    HTTP_410 = (410, 'Requested resource permanently deleted')
-    HTTP_422 = (422, 'Invalid request parameters')
-    HTTP_425 = (425, 'Unable to execute request due to server unable to meet requirements')
-    HTTP_429 = (429, 'Too many requests, server limit')
-    HTTP_500 = (500, 'Server internal error')
-    HTTP_502 = (502, 'Gateway error')
-    HTTP_503 = (503, 'Server temporarily unable to process request')
-    HTTP_504 = (504, 'Gateway timeout')
+    HTTP_200 = (200, "Request successful")
+    HTTP_201 = (201, "Create request successful")
+    HTTP_202 = (202, "Request accepted, but processing not yet completed")
+    HTTP_204 = (204, "Request successful, but no content returned")
+    HTTP_400 = (400, "Request error")
+    HTTP_401 = (401, "Unauthorized")
+    HTTP_403 = (403, "Forbidden")
+    HTTP_404 = (404, "Requested resource does not exist")
+    HTTP_410 = (410, "Requested resource permanently deleted")
+    HTTP_422 = (422, "Invalid request parameters")
+    HTTP_425 = (
+        425,
+        "Unable to execute request due to server unable to meet requirements",
+    )
+    HTTP_429 = (429, "Too many requests, server limit")
+    HTTP_500 = (500, "Server internal error")
+    HTTP_502 = (502, "Gateway error")
+    HTTP_503 = (503, "Server temporarily unable to process request")
+    HTTP_504 = (504, "Gateway timeout")
 
 
 class CustomErrorCode(CustomCodeBase):
     """Custom error status codes"""
 
-    CAPTCHA_ERROR = (40001, 'Captcha error')
+    CAPTCHA_ERROR = (40001, "Captcha error")
 
 
 @dataclasses.dataclass
 class CustomResponse:
-
     code: int
     msg: str
 

@@ -1,8 +1,8 @@
-from typing import List
-
 from sqlalchemy import and_
-from app.middleware.fastapi_sqlalchemy import db
+
 from app.common.service.base import ServiceBase
+from app.middleware.fastapi_sqlalchemy import db
+
 from .models import Department
 
 
@@ -30,15 +30,13 @@ class DepartmentService(ServiceBase[Department]):
             db.session.add(dept)
             descendants = await self.get_descendants(old_path)
             for descendant in descendants:
-                descendant.path = descendant.path.replace(
-                    old_path, new_path)
+                descendant.path = descendant.path.replace(old_path, new_path)
                 db.session.add(descendant)
             await db.session.commit()
 
-    async def get_descendants(self, path: str) -> List[Department]:
+    async def get_descendants(self, path: str) -> list[Department]:
         stmt = []
-        stmt.append(and_(Department.path.like(
-            path+"%"), Department.path != path))
+        stmt.append(and_(Department.path.like(path + "%"), Department.path != path))
         descendants = await self.get_list(stmt)
         return descendants
 

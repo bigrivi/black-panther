@@ -23,7 +23,7 @@ from app.modules.user.service import UserService
 from app.utils.request import get_request_ip, get_user_agent_info
 from app.utils.trace_id import get_request_trace_id
 
-LOGIN_PATH = f'{settings.FASTAPI_API_PATH}/auth/login'
+LOGIN_PATH = f"{settings.FASTAPI_API_PATH}/auth/login"
 
 
 def resolve_operation_log(
@@ -35,11 +35,11 @@ def resolve_operation_log(
     absent, fall back to the endpoint summary so new endpoints still produce a
     non-empty log entry.
     """
-    route = request.scope.get('route')
+    route = request.scope.get("route")
     if route is None:
         return summary, None
     declared = get_route_log(request.method, route.path) or get_endpoint_log(
-        getattr(route, 'endpoint', None)
+        getattr(route, "endpoint", None)
     )
     if declared is None:
         return summary, None
@@ -59,12 +59,13 @@ class RequestCallNext:
 
 
 class OperationLogMiddleware(BaseHTTPMiddleware):
-
     async def dispatch(self, request: Request, call_next) -> Response:
         path = request.url.path
         is_login = path == LOGIN_PATH
 
-        if path in settings.OPERA_LOG_EXCLUDES or not path.startswith(f'{settings.FASTAPI_API_PATH}'):
+        if path in settings.OPERA_LOG_EXCLUDES or not path.startswith(
+            f"{settings.FASTAPI_API_PATH}"
+        ):
             return await call_next(request)
         if isinstance(request.user, UnauthenticatedUser) and not is_login:
             return await call_next(request)
@@ -77,8 +78,8 @@ class OperationLogMiddleware(BaseHTTPMiddleware):
         end_time = datetime.now()
         cost_time_ms = (end_time - start_time).total_seconds() * 1000.0
 
-        _route = request.scope.get('route')
-        summary = getattr(_route, 'summary', None) or ''
+        _route = request.scope.get("route")
+        summary = getattr(_route, "summary", None) or ""
         ua_info = get_user_agent_info(request)
 
         if is_login:
@@ -126,7 +127,7 @@ class OperationLogMiddleware(BaseHTTPMiddleware):
 
     async def execute_request(self, request: Request, call_next) -> RequestCallNext:
         code = 200
-        msg = 'Success'
+        msg = "Success"
         status = 1
         err = None
         response = None
@@ -134,31 +135,35 @@ class OperationLogMiddleware(BaseHTTPMiddleware):
             response = await call_next(request)
             code, msg = self.request_exception_handler(request, code, msg)
         except Exception as e:
-            logger.error(f'Request exception: {e}')
-            code = getattr(e, 'code', None) or code
-            msg = getattr(e, 'msg', None) or msg
+            logger.error(f"Request exception: {e}")
+            code = getattr(e, "code", None) or code
+            msg = getattr(e, "msg", None) or msg
             status = 0
             err = e
 
-        return RequestCallNext(code=str(code), msg=msg, status=status, err=err, response=response)
+        return RequestCallNext(
+            code=str(code), msg=msg, status=status, err=err, response=response
+        )
 
     @staticmethod
-    def request_exception_handler(request: Request, code: int, msg: str) -> tuple[str, str]:
+    def request_exception_handler(
+        request: Request, code: int, msg: str
+    ) -> tuple[str, str]:
         exception_states = [
-            '__request_http_exception__',
-            '__request_validation_exception__',
-            '__request_pydantic_user_error__',
-            '__request_assertion_error__',
-            '__request_custom_exception__',
-            '__request_all_unknown_exception__',
-            '__request_cors_500_exception__',
+            "__request_http_exception__",
+            "__request_validation_exception__",
+            "__request_pydantic_user_error__",
+            "__request_assertion_error__",
+            "__request_custom_exception__",
+            "__request_all_unknown_exception__",
+            "__request_cors_500_exception__",
         ]
         for state in exception_states:
             exception = getattr(request.state, state, None)
             if exception:
-                code = exception.get('code')
-                msg = exception.get('msg')
-                logger.error(f'Request exception: {msg}')
+                code = exception.get("code")
+                msg = exception.get("msg")
+                logger.error(f"Request exception: {msg}")
                 break
         return code, msg
 
@@ -169,14 +174,18 @@ class OperationLogMiddleware(BaseHTTPMiddleware):
         body_data = await request.body()
         form_data = await request.form()
         if len(form_data) > 0:
-            args.update({k: v.filename if isinstance(v, UploadFile)
-                        else v for k, v in form_data.items()})
+            args.update(
+                {
+                    k: v.filename if isinstance(v, UploadFile) else v
+                    for k, v in form_data.items()
+                }
+            )
         else:
             if body_data:
                 json_data = await request.json()
                 if not isinstance(json_data, dict):
                     json_data = {
-                        f'{type(json_data)}_to_dict_data': json_data.decode('utf-8')
+                        f"{type(json_data)}_to_dict_data": json_data.decode("utf-8")
                         if isinstance(json_data, bytes)
                         else json_data
                     }

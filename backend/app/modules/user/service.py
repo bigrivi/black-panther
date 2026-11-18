@@ -1,18 +1,16 @@
 from fastapi import Request
-import re
-from typing import List, Optional
 from sqlalchemy.orm import joinedload
-from app.exception import errors
+
 from app.common.security.jwt import get_hashed_password
-from app.middleware.fastapi_sqlalchemy import db
 from app.common.service.base import ServiceBase
-from app.modules.resource.action.models import Action
-from .models import User, CurrentUser
-from app.extensions import redis_client
 from app.config.settings import settings
+from app.extensions import redis_client
+from app.middleware.fastapi_sqlalchemy import db
 from app.middleware.request_context import get_request
+from app.modules.resource.action.models import Action
 from app.modules.role.models import Role
-from .models import UserCreate, UserUpdate
+
+from .models import CurrentUser, User, UserCreate
 
 
 def get_current_user() -> CurrentUser:
@@ -28,7 +26,12 @@ class UserService(ServiceBase[User]):
         hashed_password = get_hashed_password(user_create.password)
         user_create.password = hashed_password
 
-    async def get_by_role(self, role_id, load_role: Optional[bool] = False, load_user_post: Optional[bool] = False) -> List[User]:
+    async def get_by_role(
+        self,
+        role_id,
+        load_role: bool | None = False,
+        load_user_post: bool | None = False,
+    ) -> list[User]:
         stmt = []
         options = []
         if load_role:
@@ -39,12 +42,16 @@ class UserService(ServiceBase[User]):
         return await self.get_list(stmt, options=options)
 
     @staticmethod
-    async def clear_jwt_cache_user(request: Optional[Request] = None, user_id: Optional[int] = None):
+    async def clear_jwt_cache_user(
+        request: Request | None = None, user_id: int | None = None
+    ):
         clear_user_id = user_id
         if request:
             clear_user_id = request.user.id
         if clear_user_id:
-            await redis_client.delete(f'{settings.JWT_USER_REDIS_PREFIX}:{str(clear_user_id)}')
+            await redis_client.delete(
+                f"{settings.JWT_USER_REDIS_PREFIX}:{clear_user_id!s}"
+            )
 
     @staticmethod
     def get_current_user() -> CurrentUser:
@@ -55,15 +62,20 @@ class UserService(ServiceBase[User]):
         current_user = await user_service.get(
             user_id,
             options=[
-                joinedload(User.roles).joinedload(
-                    Role.actions).joinedload(Action.resource),
-            ]
+                joinedload(User.roles)
+                .joinedload(Role.actions)
+                .joinedload(Action.resource),
+            ],
         )
         permissions = []
         for role in current_user.roles:
             for action in role.actions:
                 permissions.append(f"{action.resource.key}:{action.name}")
-        return CurrentUser.model_validate(current_user, from_attributes=True, update={"permissions": list(set(permissions))})
+        return CurrentUser.model_validate(
+            current_user,
+            from_attributes=True,
+            update={"permissions": list(set(permissions))},
+        )
 
     async def update_password(self, id, new_password: str):
         entity = await self.get_by_id(id)

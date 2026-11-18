@@ -1,6 +1,7 @@
 from fastapi import Request
-class RequestPermission:
 
+
+class RequestPermission:
     def __init__(self, value: str):
         self.value = value
 

@@ -1,16 +1,14 @@
-from typing import Optional, List, Dict
 from datetime import datetime
-from sqlmodel import Field, SQLModel, BIGINT
-from sqlalchemy.dialects.mysql import BIGINT
+
+from sqlmodel import BIGINT, Field, SQLModel
+
 from app.common.model import BaseMixin
 
 
 class LoginLogBase(SQLModel):
     trace_id: str
     user_name: str | None = None
-    user_id: Optional[int] = Field(
-        default=None, sa_type=BIGINT, foreign_key="user.id"
-    )
+    user_id: int | None = Field(default=None, sa_type=BIGINT, foreign_key="user.id")
     ip: str
     user_agent: str
     os: str | None = None

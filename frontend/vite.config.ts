@@ -11,4 +11,10 @@ export default defineConfig({
             "@": root,
         } as AliasOptions,
     },
+    server: {
+        fs: {
+            // allow importing ../shared/value-types.json in dev mode
+            allow: [path.resolve(__dirname, "..")],
+        },
+    },
 });

@@ -1,5 +1,3 @@
-from typing import List, Optional
-from pydantic import BaseModel, Field
 from sqlmodel import SQLModel
 
 from app.common.model.field import ValueType
@@ -13,7 +11,7 @@ class FieldOptionModel(SQLModel):
 class FieldSchemaModel(SQLModel):
     name: str
     label: str
-    required:Optional[bool] = False
+    required: bool | None = False
     value_type: ValueType
-    description: Optional[str] = None
-    options: Optional[List[FieldOptionModel]] = None
+    description: str | None = None
+    options: list[FieldOptionModel] | None = None

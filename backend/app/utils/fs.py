@@ -1,8 +1,7 @@
+import errno
 import os
 import shutil
 import time
-
-import errno
 
 
 class DownloadFromStorageFailedException(Exception):
@@ -54,9 +53,8 @@ def get_file_path_and_file(
             exception = None
             try:
                 with open(file_path, "wb") as tmp_file:
-                    for chunk in open_file(prefix, instance_id):
-                        tmp_file.write(chunk)
-            except:
+                    tmp_file.writelines(open_file(prefix, instance_id))
+            except Exception:  # noqa: BLE001 -- mirror retry below, failure handled by size check
                 download_failed = True
 
             if is_unvalid_file(
@@ -66,8 +64,7 @@ def get_file_path_and_file(
                 download_failed = False
                 try:
                     with open(file_path, "wb") as tmp_file:
-                        for chunk in open_file(prefix, instance_id):
-                            tmp_file.write(chunk)
+                        tmp_file.writelines(open_file(prefix, instance_id))
                 except Exception as e:
                     download_failed = True
                     exception = e

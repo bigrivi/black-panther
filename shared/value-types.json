@@ -1,0 +1,12 @@
+[
+  "text",
+  "textarea",
+  "password",
+  "switch",
+  "checkbox",
+  "select",
+  "listTable",
+  "reference",
+  "referenceNode",
+  "referenceArray"
+]

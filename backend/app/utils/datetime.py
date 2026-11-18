@@ -1,5 +1,5 @@
-from datetime import datetime
 import calendar
+from datetime import datetime
 
 
 def str_now(format="%Y-%m-%d %H:%M:%S"):
@@ -20,11 +20,11 @@ def strptime(str_time):
         _type_: _description_
     """
     try:
-        return datetime.strptime(str_time, '%Y-%m-%d %H:%M:%S')
-    except:
+        return datetime.strptime(str_time, "%Y-%m-%d %H:%M:%S")
+    except ValueError:
         try:
-            return datetime.strptime(str_time, '%Y-%m-%d %H:%M:%S.%f')
-        except:
+            return datetime.strptime(str_time, "%Y-%m-%d %H:%M:%S.%f")
+        except ValueError:
             return None
 
 
@@ -37,10 +37,10 @@ def format_time(time: str):
     hour = parts[0]
     minutes = parts[1]
     if len(hour) == 1:
-        hour = "0"+hour
+        hour = "0" + hour
     if len(minutes) == 1:
-        minutes = "0"+minutes
-    return hour+":"+minutes
+        minutes = "0" + minutes
+    return hour + ":" + minutes
 
 
 def last_day_of_month(date: datetime = None):

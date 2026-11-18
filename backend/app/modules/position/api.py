@@ -1,8 +1,9 @@
-from typing import List, Dict, Annotated
-from fastapi import APIRouter, Depends, Request, Path
 from better_crud import crud
-from .models import PositionCreate, PositionUpdate, PositionPublic
+from fastapi import APIRouter, Depends
+
+from .models import PositionCreate, PositionPublic, PositionUpdate
 from .service import PositionService
+
 router = APIRouter()
 
 
@@ -12,5 +13,5 @@ router = APIRouter()
     dto={"create": PositionCreate, "update": PositionUpdate},
     serialize={"base": PositionPublic},
 )
-class PostController():
+class PostController:
     service: PositionService = Depends(PositionService)

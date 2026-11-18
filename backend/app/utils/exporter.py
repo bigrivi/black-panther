@@ -1,27 +1,30 @@
-from enum import Enum
-import pandas as pd
 import io
-from typing import Generic, List, Literal, Optional, TypeVar
+from enum import Enum
+from typing import Generic, Literal, TypeVar
 from urllib.parse import quote
+
+import pandas as pd
 from fastapi.responses import StreamingResponse
-from app.utils.datetime import str_now
+
 from app.common.model.field import ExportFieldInfo
-T = TypeVar('T')
+from app.utils.datetime import str_now
+
+T = TypeVar("T")
 
 EXCEL_EXTENSION = ".xlsx"
 CSV_EXTENSION = ".csv"
-EXPORT_TYPE = Literal["excel", 'csv']
+EXPORT_TYPE = Literal["excel", "csv"]
 
 
 def export_file(
     data_list: list,
     file_name,
-    export_type: Optional[EXPORT_TYPE] = "excel",
+    export_type: EXPORT_TYPE | None = "excel",
     data_frame=None,
     keepIndex=False,
     rename_columns=None,
     exclude_columns=None,
-    columns=None
+    columns=None,
 ):
     if data_frame is not None:
         df = data_frame
@@ -34,18 +37,18 @@ def export_file(
         if exclude_columns is not None:
             df = df.loc[:, ~df.columns.isin(exclude_columns)]
 
-    file_name = file_name+"_export_"+str_now()
+    file_name = file_name + "_export_" + str_now()
     if export_type == "excel":
-        file_name = file_name+EXCEL_EXTENSION
+        file_name = file_name + EXCEL_EXTENSION
     else:
-        file_name = file_name+CSV_EXTENSION
+        file_name = file_name + CSV_EXTENSION
     headers = {
-        'Content-Disposition': "attachment; filename*=utf-8''{}".format(quote(file_name))
+        "Content-Disposition": f"attachment; filename*=utf-8''{quote(file_name)}"
     }
     out = io.BytesIO()
     if export_type == "excel":
-        writer = pd.ExcelWriter(out, engine='xlsxwriter')
-        df.to_excel(excel_writer=writer, sheet_name='Sheet1', index=keepIndex)
+        writer = pd.ExcelWriter(out, engine="xlsxwriter")
+        df.to_excel(excel_writer=writer, sheet_name="Sheet1", index=keepIndex)
         writer.close()
     elif export_type == "csv":
         df.to_csv(path_or_buf=out, index=keepIndex)
@@ -59,9 +62,9 @@ class Exporter(Generic[T]):
 
     def to_file(
         self,
-        list: List[T],
+        list: list[T],
         file_name: str,
-        export_type: Optional[EXPORT_TYPE] = "excel"
+        export_type: EXPORT_TYPE | None = "excel",
     ):
         fields = self.model_cls.model_fields
         order_fields = []
@@ -74,8 +77,7 @@ class Exporter(Generic[T]):
         order_fields = [field["label"] for field in order_fields]
         export_data = []
         for budget_compile_config in list:
-            row_model = self.model_cls.model_validate(
-                budget_compile_config)
+            row_model = self.model_cls.model_validate(budget_compile_config)
             row_data = {}
             for key, field_info in fields.items():
                 if isinstance(field_info, ExportFieldInfo):

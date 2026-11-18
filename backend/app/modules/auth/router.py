@@ -1,7 +1,9 @@
 from fastapi import APIRouter
+
+from app.registrar import register_router
+
 from .api import router as auth_router
 from .captcha.api import router as captcha_router
-from app.registrar import register_router
 
 
 @register_router("/auth", ["auth"])

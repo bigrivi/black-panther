@@ -1,5 +1,4 @@
 from contextvars import ContextVar
-from typing import Dict, Optional, Union
 
 from sqlalchemy.engine import Engine
 from sqlalchemy.engine.url import URL
@@ -9,11 +8,8 @@ from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoin
 from starlette.requests import Request
 from starlette.types import ASGIApp
 
-
-_Session: Optional[sessionmaker] = None
-_session: ContextVar[
-    Optional[AsyncSession]
-] = ContextVar("_session", default=None)
+_Session: sessionmaker | None = None
+_session: ContextVar[AsyncSession | None] = ContextVar("_session", default=None)
 
 
 class MissingSessionError(Exception):
@@ -47,10 +43,10 @@ class SQLAlchemyMiddleware(BaseHTTPMiddleware):
     def __init__(
         self,
         app: ASGIApp,
-        db_url: Optional[Union[str, URL]] = None,
-        custom_engine: Optional[Engine] = None,
-        engine_args: Dict = None,
-        session_args: Dict = None,
+        db_url: str | URL | None = None,
+        custom_engine: Engine | None = None,
+        engine_args: dict = None,
+        session_args: dict = None,
         commit_on_exit: bool = False,
     ):
         super().__init__(app)
@@ -59,8 +55,7 @@ class SQLAlchemyMiddleware(BaseHTTPMiddleware):
         session_args = session_args or {}
 
         if not custom_engine and not db_url:
-            raise ValueError(
-                "You need to pass a db_url or a custom_engine parameter.")
+            raise ValueError("You need to pass a db_url or a custom_engine parameter.")
         if not custom_engine:
             engine = create_async_engine(db_url, **engine_args)
         else:
@@ -68,7 +63,8 @@ class SQLAlchemyMiddleware(BaseHTTPMiddleware):
 
         global _Session
         _Session = sessionmaker(
-            engine, class_=AsyncSession, expire_on_commit=False, **session_args)
+            engine, class_=AsyncSession, expire_on_commit=False, **session_args
+        )
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint):
         async with db(commit_on_exit=self.commit_on_exit):
@@ -92,14 +88,13 @@ class DBSessionMeta(type):
 
 
 class DBSession(metaclass=DBSessionMeta):
-    def __init__(self, session_args: Dict = None, commit_on_exit: bool = False):
+    def __init__(self, session_args: dict = None, commit_on_exit: bool = False):
         self.token = None
         self.session_args = session_args or {}
         self.commit_on_exit = commit_on_exit
 
     def _init_session(self):
-        self.token = _session.set(
-            _Session(**self.session_args))  # type: ignore
+        self.token = _session.set(_Session(**self.session_args))  # type: ignore
 
     async def __aenter__(self):
         if not isinstance(_Session, sessionmaker):

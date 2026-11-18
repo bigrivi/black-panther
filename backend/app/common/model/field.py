@@ -1,26 +1,12 @@
 from enum import Enum
-from typing import Any, Literal
+from typing import Any
 
 from sqlmodel import Field as SQLModelField
 from sqlmodel._compat import Undefined
 from sqlmodel.main import FieldInfo as SQLFieldInfo
 
+from app.common.value_types import ValueType
 from app.enums import IntEnumType
-
-ValueType = Literal[
-    "text",
-    "textarea",
-    "switch",
-    "select",
-    "multiSelect",
-    "password",
-    "checkbox",
-    "listTable",
-    "checkboxGroup",
-    "reference",
-    "referenceNode",
-    "referenceArray",
-]
 
 
 class ExportFieldInfo(SQLFieldInfo):

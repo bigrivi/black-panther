@@ -1,5 +1,7 @@
 from sqlmodel import SQLModel
+
 from app.extensions import logger
+
 from .core import engine
 
 
