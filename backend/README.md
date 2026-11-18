@@ -33,6 +33,20 @@ VIRTUAL_ENV="$PWD/.venv" uv pip install -r requirements.txt
 .venv/bin/fastapi dev main.py --port 8081
 ```
 
+## CLI
+
+```bash
+uv run python -m app.cli sync-permissions   # insert resource/action rows for declared permissions
+uv run python -m app.cli gen module blog --fields "title:text,done:switch,owner:reference(user)"
+```
+
+`gen module` writes `app/modules/<name>/{models,service,api,router,__init__}.py` in the
+shape of the `toy` example and refuses to overwrite an existing directory. Supported
+field types: `text`, `textarea`, `switch`, `checkbox`, `number`, `date`, `datetime`,
+and `reference(<module>)` (which adds the `<name>_id` column, the relationship and the
+joined public field). After generating, run `sync-permissions`, grant `<name>:*` to
+the roles that need it, and add labels to `frontend/public/locales/{en,zh}.json`.
+
 ## Deployment
 For details, see Deploying [FastAPI](https://fastapi.tiangolo.com/deployment/)
 

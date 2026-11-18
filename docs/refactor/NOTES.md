@@ -280,3 +280,16 @@ refactor started. Confirmed differences (all verified by reading current code):
   strings on purpose, to keep the coercion path covered. `README.md` examples and
   the `add-value-type` skill were updated to match, and the "json schema" wording
   was corrected to the UI schema contract.
+
+- **P2-6**: `python -m app.cli gen module <name> --fields "..."` scaffolds a dynamic
+  module. Implemented without `jinja2` (not a dependency, and the templates are five
+  short files): `app/scaffold.py` renders them with f-strings, so no new dependency
+  was added. Field spec supports `text`/`textarea`/`switch`/`checkbox`/`number`/
+  `date`/`datetime` and `reference(<module>)`; a reference also emits the
+  `Relationship` and the joined `...Public` field, which the `@crud` `query.joins`
+  needs to select. The generated table sets `__tablename__` explicitly, otherwise
+  SQLModel derives `blogpost` from `BlogPost` and the feature/table names diverge.
+  Verified by generating a `demo` module, running the route audit, the module index
+  and full CRUD against it, then deleting it; `tests/test_scaffold.py` keeps the
+  parsing/rendering/refusal-to-overwrite checks. Unlike the document's wording the
+  templates live in Python, not `app/cli/templates/*.jinja`.
