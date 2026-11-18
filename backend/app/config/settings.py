@@ -66,7 +66,9 @@ class Settings(BaseSettings):
         return self
 
     JWT_USER_REDIS_PREFIX: str = "app:user"
-    JWT_USER_REDIS_EXPIRE_SECONDS: int = 60 * 60 * 24 * 7
+    # Short TTL: every permission change also invalidates the key explicitly,
+    # this is only the upper bound for a missed invalidation.
+    JWT_USER_REDIS_EXPIRE_SECONDS: int = 60
 
     MAX_ERROR_LOGIN_NUM: int = 5
     LOGIN_LOCK_TIME_UNIT: str = "min"

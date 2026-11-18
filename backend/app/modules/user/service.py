@@ -1,9 +1,9 @@
 from datetime import datetime
 
-from fastapi import Request
 from sqlalchemy.orm import joinedload
 
 from app.common.security.jwt import get_hashed_password
+from app.common.security.user_cache import clear_user_cache
 from app.common.service.base import ServiceBase
 from app.config.settings import settings
 from app.exception.errors import TokenError
@@ -18,6 +18,18 @@ from .models import CurrentUser, User, UserCreate
 
 def _is_expired(value: datetime | None) -> bool:
     return value is not None and value < datetime.now()
+
+
+def is_inactive_user(user: User | CurrentUser) -> bool:
+    """Whether an identity is disabled, soft-deleted or expired.
+
+    Args:
+        user: The ORM user or its cached ``CurrentUser`` projection.
+
+    Returns:
+        ``True`` when the identity must not be authenticated.
+    """
+    return not user.is_active or not user.valid_state or _is_expired(user.expiry_at)
 
 
 def get_current_user() -> CurrentUser:
@@ -37,7 +49,7 @@ class UserService(ServiceBase[User]):
         self, entity: User, model: UserCreate, background_tasks=None
     ) -> None:
         # Role / permission changes must be visible on the next request.
-        await UserService.clear_jwt_cache_user(user_id=entity.id)
+        await clear_user_cache([entity.id])
         if model is not None and (
             model.valid_state is False or model.is_active is False
         ):
@@ -57,7 +69,7 @@ class UserService(ServiceBase[User]):
             settings.TOKEN_REFRESH_REDIS_PREFIX,
         ):
             await redis_client.delete_prefix(f"{prefix}:{user_id}:")
-        await UserService.clear_jwt_cache_user(user_id=user_id)
+        await clear_user_cache([user_id])
 
     async def get_by_role(
         self,
@@ -75,18 +87,6 @@ class UserService(ServiceBase[User]):
         return await self.get_list(stmt, options=options)
 
     @staticmethod
-    async def clear_jwt_cache_user(
-        request: Request | None = None, user_id: int | None = None
-    ):
-        clear_user_id = user_id
-        if request:
-            clear_user_id = request.user.id
-        if clear_user_id:
-            await redis_client.delete(
-                f"{settings.JWT_USER_REDIS_PREFIX}:{clear_user_id!s}"
-            )
-
-    @staticmethod
     def get_current_user() -> CurrentUser:
         request = get_request()
         return request.user
@@ -100,12 +100,7 @@ class UserService(ServiceBase[User]):
                 .joinedload(Action.resource),
             ],
         )
-        if (
-            current_user is None
-            or not current_user.is_active
-            or not current_user.valid_state
-            or _is_expired(current_user.expiry_at)
-        ):
+        if current_user is None or is_inactive_user(current_user):
             raise TokenError(msg="Token expired")
         permissions = []
         for role in current_user.roles:

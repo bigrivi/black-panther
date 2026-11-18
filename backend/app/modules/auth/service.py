@@ -12,6 +12,7 @@ from app.common.security.jwt import (
     jwt_decode,
     verify_password,
 )
+from app.common.security.user_cache import clear_user_cache
 from app.config.settings import settings
 from app.exception.errors import (
     AccountLockError,
@@ -22,7 +23,7 @@ from app.exception.errors import (
 from app.extensions import logger, redis_client
 from app.middleware.fastapi_sqlalchemy import db
 from app.modules.login_log.service import LoginLogService
-from app.modules.user.service import User, UserService, user_service
+from app.modules.user.service import User, user_service
 from app.utils.datetime import strftime
 
 from .models import AuthLoginSuccessModel, TokenModel, UserLoginRequestModel
@@ -122,7 +123,7 @@ class AuthService:
         user.last_ip = request.client.host
         user.last_login_date = datetime.now()
         db.session.add(user)
-        await UserService.clear_jwt_cache_user(user_id=user.id)
+        await clear_user_cache([user.id])
         await db.session.commit()
         access_token, access_token_expire_time = await create_access_token(
             sub=str(user.id)

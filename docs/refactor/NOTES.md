@@ -91,6 +91,31 @@ refactor started. Confirmed differences (all verified by reading current code):
   (argparse, no new dependency); it imports `main` so the routers are registered first.
   Note the CLI writes to whatever `DATABASE_URL` points at — run it with the target
   environment's `.env`.
+- **P1-2**: the identity cache in `jwt_authentication` is live again
+  (`JWT_USER_REDIS_EXPIRE_SECONDS` defaults to 60). A cache hit still runs the
+  P0-6 state check on the cached copy, so a user disabled while its key was valid
+  gets 401 on the next request; the key is dropped on that rejection. Invalidation
+  lives in `app/common/security/user_cache.py` and is wired through the BetterCRUD
+  lifecycle hooks, not per endpoint:
+
+  | Event | Hook | Scope |
+  |---|---|---|
+  | User updated / disabled / deleted | `UserService.on_after_update` / `on_after_delete` | that user (tokens revoked too) |
+  | Role updated / deleted | `RoleService.on_after_update` / `on_after_delete` | every member of the role |
+  | Role's action set changed | `update_role_actions` / `add_role_actions` / `delete_role_actions` | every member of the role |
+  | Users added to / removed from a role | `add_user_to_role` / `remove_user_for_role` | the affected users |
+  | Resource updated / deleted | `ResourceService.on_after_*` | holders of any of its actions |
+  | Action updated / deleted | `ActionService.on_after_*` | holders of that action |
+
+  The hooks open their own `SessionLocal` session: they run inside the CRUD
+  service's session context but must not disturb the caller's unit of work, and
+  a plain `db.session` is unavailable outside a request (which is how tests call
+  them). Deleting a resource relies on the ORM cascade to remove its actions, so
+  only the actions that still exist are resolved — the affected users are found
+  through `role_action_link`, which is what the permission strings are built from.
+  `UserService.clear_jwt_cache_user` was replaced by `clear_user_cache([ids])`;
+  all call sites (auth login, token refresh, role service) were updated.
+
 - **P0-5 / frontend build**: the pre-start dependency refresh left the frontend with
   an unbuildable combination (`@refinedev/mui@6` peers on MUI 6, root had MUI 7;
   `react-hook-form-mui` needs `@mui/x-date-pickers` <8). Aligned to the versions

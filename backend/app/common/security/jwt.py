@@ -13,6 +13,8 @@ from app.exception.errors import AuthorizationError, TokenError
 from app.extensions.redis import redis_client
 from app.modules.user.models import CurrentUser
 
+from .user_cache import user_cache_key
+
 
 def get_credentials(credentials: str | None = Depends(HTTPBearer(auto_error=False))):
     if not credentials:
@@ -149,22 +151,28 @@ async def jwt_authentication(token: str) -> CurrentUser:
     :param token:
     :return:
     """
+    # Imported here: user.service imports this module for the password helpers.
+    from app.modules.user.service import is_inactive_user, user_service
+
     user_id = jwt_decode(token)
     key = f"{settings.TOKEN_REDIS_PREFIX}:{user_id}:{token}"
     token_verify = await redis_client.get(key)
     if not token_verify:
         raise TokenError(msg="Token expired")
-    cache_user = await redis_client.get(f"{settings.JWT_USER_REDIS_PREFIX}:{user_id}")
-    cache_user = None
-    if not cache_user:
-        from app.modules.user.service import user_service
-
-        user = await user_service.get_current_user_data(user_id)
-        await redis_client.setex(
-            f"{settings.JWT_USER_REDIS_PREFIX}:{user_id}",
-            settings.JWT_USER_REDIS_EXPIRE_SECONDS,
-            user.model_dump_json(),
-        )
-    else:
-        user = CurrentUser.model_validate(json.loads(cache_user))
+    cache_key = user_cache_key(user_id)
+    cached = await redis_client.get(cache_key)
+    if cached:
+        user = CurrentUser.model_validate(json.loads(cached))
+        # The cached copy still has to pass the state check: a user disabled
+        # while its key was still valid must lose access immediately.
+        if is_inactive_user(user):
+            await redis_client.delete(cache_key)
+            raise TokenError(msg="Token expired")
+        return user
+    user = await user_service.get_current_user_data(user_id)
+    await redis_client.setex(
+        cache_key,
+        settings.JWT_USER_REDIS_EXPIRE_SECONDS,
+        user.model_dump_json(),
+    )
     return user

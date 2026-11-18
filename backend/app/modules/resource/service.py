@@ -1,3 +1,4 @@
+from app.common.security.user_cache import clear_cache_for_resources
 from app.common.service.base import ServiceBase
 from app.utils.common import find
 
@@ -25,6 +26,17 @@ class ResourceService(ServiceBase[Resource]):
             else:
                 actions.append({"name": action})
         return {"actions": actions}
+
+    async def on_after_update(
+        self, entity: Resource, model: ResourceUpdate, background_tasks=None
+    ) -> None:
+        # Renaming the key changes every permission string built from it.
+        await clear_cache_for_resources([entity.id])
+
+    async def on_after_delete(
+        self, entities: list[Resource], background_tasks=None
+    ) -> None:
+        await clear_cache_for_resources([entity.id for entity in entities or []])
 
 
 resource_service = ResourceService()
