@@ -163,38 +163,43 @@ class AuthService:
         )
 
     @staticmethod
-    async def logout(*, request: Request) -> None:
+    async def logout(*, request: Request, refresh_token: str | None = None) -> None:
         token = get_token(request)
-        key = f"{settings.TOKEN_REDIS_PREFIX}:{request.user.id}:{token}"
-        await redis_client.delete(key)
+        user_id = request.user.id
+        await redis_client.delete(f"{settings.TOKEN_REDIS_PREFIX}:{user_id}:{token}")
+        if refresh_token:
+            await redis_client.delete(
+                f"{settings.TOKEN_REFRESH_REDIS_PREFIX}:{user_id}:{refresh_token}"
+            )
 
     @staticmethod
-    async def new_token(refresh_token, request: Request) -> TokenModel:
+    async def new_token(
+        refresh_token: str, access_token: str | None = None
+    ) -> TokenModel:
         try:
             user_id = jwt_decode(refresh_token)
-        except Exception:
-            raise TokenError(msg="Refresh Token is invalid")
-        if request.user.id != user_id:
+        except TokenError:
             raise TokenError(msg="Refresh Token is invalid")
         current_user = await user_service.get_by_id(user_id)
         if not current_user:
-            raise NotFoundError(msg="Invalid username or password")
-        elif not current_user.valid_state:
+            raise TokenError(msg="Refresh Token is invalid")
+        if not current_user.is_active or not current_user.valid_state:
             raise AuthorizationError(
                 msg="User has been locked, please contact system administrator"
             )
-        current_token = get_token(request)
         (
-            access_token,
+            access_token_value,
             access_token_expire_time,
-            refresh_token,
+            refresh_token_value,
             refresh_token_expire_time,
         ) = await create_new_token(
-            sub=str(current_user.id), token=current_token, refresh_token=refresh_token
+            sub=str(current_user.id),
+            old_refresh_token=refresh_token,
+            old_access_token=access_token,
         )
         return TokenModel(
-            access_token=access_token,
+            access_token=access_token_value,
             access_token_expire_time=access_token_expire_time,
-            refresh_token=refresh_token,
+            refresh_token=refresh_token_value,
             refresh_token_expire_time=refresh_token_expire_time,
         )

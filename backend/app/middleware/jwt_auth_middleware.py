@@ -42,11 +42,13 @@ class JwtAuthMiddleware(AuthenticationBackend):
     async def authenticate(
         self, request: Request
     ) -> tuple[AuthCredentials, CurrentUser] | None:
-        token = request.headers.get("Authorization")
-        if not token:
+        # Public paths skip authentication even when a stale Bearer is present
+        # (e.g. refreshing with an expired access token attached).
+        if request.url.path in settings.AUTH_PUBLIC_PATHS:
             return
 
-        if request.url.path in settings.TOKEN_REQUEST_PATH_EXCLUDE:
+        token = request.headers.get("Authorization")
+        if not token:
             return
 
         scheme, token = get_authorization_scheme_param(token)

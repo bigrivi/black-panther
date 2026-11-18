@@ -24,12 +24,15 @@ class Settings(BaseSettings):
     SYNC_LOG_TO_DB: bool = False
     # Token
     TOKEN_ALGORITHM: str = "HS256"
-    TOKEN_EXPIRE_SECONDS: int = 60 * 60 * 24 * 10
+    TOKEN_EXPIRE_SECONDS: int = 1800
     TOKEN_REFRESH_EXPIRE_SECONDS: int = 60 * 60 * 24 * 7
     TOKEN_REDIS_PREFIX: str = "black_panther_token"
     TOKEN_REFRESH_REDIS_PREFIX: str = "black_panther_refresh_token"
-    TOKEN_REQUEST_PATH_EXCLUDE: list[str] = [
-        "api/auth/login",
+    # Paths that skip JWT authentication entirely (exact match, incl. /api prefix)
+    AUTH_PUBLIC_PATHS: list[str] = [
+        "/api/auth/login",
+        "/api/auth/captcha",
+        "/api/auth/token/new",
     ]
 
     # FastAPI
@@ -119,7 +122,7 @@ class Settings(BaseSettings):
     OPERA_LOG_EXCLUDES: list[str] = [
         "/favicon.ico",
         "/api/auth/login",
-        "/api/auth/get_captcha",
+        "/api/auth/captcha",
         FASTAPI_DOCS_URL,
         FASTAPI_REDOCS_URL,
         FASTAPI_OPENAPI_URL,

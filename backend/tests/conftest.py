@@ -224,9 +224,7 @@ async def make_user(client):
             session.add(role)
             await session.flush()
             for action in actions.values():
-                session.add(
-                    RoleActionLink(role_id=role.id, action_id=action.id)
-                )
+                session.add(RoleActionLink(role_id=role.id, action_id=action.id))
 
             user = User(
                 login_name=login_name,
@@ -260,11 +258,15 @@ async def login(client):
         captcha: str = TEST_CAPTCHA_CODE,
         seed: bool = True,
     ):
+        from uuid import uuid4
+
         from app.config.settings import settings
         from app.extensions import redis_client
 
-        verify_key = f"{settings.CAPTCHA_LOGIN_REDIS_PREFIX}:{TEST_CAPTCHA_UUID}"
-        if seed and not await redis_client.exists(verify_key):
+        # Each login consumes its captcha (P0-2); use a fresh uuid per attempt.
+        uuid = str(uuid4())
+        verify_key = f"{settings.CAPTCHA_LOGIN_REDIS_PREFIX}:{uuid}"
+        if seed:
             await redis_client.set(
                 verify_key,
                 TEST_CAPTCHA_CODE,
@@ -276,7 +278,7 @@ async def login(client):
                 "login_name": login_name,
                 "password": password,
                 "captcha": captcha,
-                "uuid": TEST_CAPTCHA_UUID,
+                "uuid": uuid,
             },
         )
         headers = {}

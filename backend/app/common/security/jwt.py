@@ -1,6 +1,6 @@
 import json
 import time
-from datetime import datetime
+from uuid import uuid4
 
 import bcrypt
 from fastapi import Depends, Request
@@ -51,11 +51,13 @@ def get_hashed_password(password: str) -> str:
 
 async def create_access_token(sub: str):
     expiry_at = int(time.time()) + settings.TOKEN_EXPIRE_SECONDS
-    expiry_date = datetime.fromtimestamp(expiry_at).replace(
-        minute=0, hour=0, second=0, microsecond=0
-    )
-    expiry_at = int(datetime.timestamp(expiry_date))
-    to_encode = {"exp": expiry_at, "sub": sub}
+    # iat/jti keep tokens unique even for identical claims within one second.
+    to_encode = {
+        "exp": expiry_at,
+        "sub": sub,
+        "iat": int(time.time()),
+        "jti": uuid4().hex,
+    }
     encoded_jwt = jwt.encode(
         to_encode, settings.TOKEN_SECRET_KEY, algorithm=settings.TOKEN_ALGORITHM
     )
@@ -66,7 +68,12 @@ async def create_access_token(sub: str):
 
 async def create_refresh_token(sub: str):
     expiry_at = int(time.time()) + settings.TOKEN_REFRESH_EXPIRE_SECONDS
-    to_encode = {"exp": expiry_at, "sub": sub}
+    to_encode = {
+        "exp": expiry_at,
+        "sub": sub,
+        "iat": int(time.time()),
+        "jti": uuid4().hex,
+    }
     encoded_jwt = jwt.encode(
         to_encode, settings.TOKEN_SECRET_KEY, algorithm=settings.TOKEN_ALGORITHM
     )
@@ -75,29 +82,37 @@ async def create_refresh_token(sub: str):
     return encoded_jwt, expiry_at
 
 
-async def create_new_token(sub: str, token: str, refresh_token: str):
+async def create_new_token(
+    sub: str, old_refresh_token: str, old_access_token: str | None = None
+):
     """
-    Generate new token
+    Rotate a token pair: revoke the old refresh (and access, if given) first,
+    then issue and store a new pair.
 
-    :param sub:
-    :param token
-    :param refresh_token:
-    :param multi_login:
-    :return:
+    :param sub: user id as string
+    :param old_refresh_token: the refresh token to verify and revoke
+    :param old_access_token: optional access token to revoke as well
+    :return: (access_token, access_expiry, refresh_token, refresh_expiry)
     """
-    redis_refresh_token = await redis_client.get(
-        f"{settings.TOKEN_REFRESH_REDIS_PREFIX}:{sub}:{refresh_token}"
-    )
-    if not redis_refresh_token or redis_refresh_token != refresh_token:
+    try:
+        jwt_decode(old_refresh_token)
+    except TokenError:
+        raise TokenError(msg="Refresh Token is invalid")
+
+    refresh_key = f"{settings.TOKEN_REFRESH_REDIS_PREFIX}:{sub}:{old_refresh_token}"
+    redis_refresh_token = await redis_client.get(refresh_key)
+    if not redis_refresh_token or redis_refresh_token != old_refresh_token:
         raise TokenError(msg="Refresh Token has expired")
+
+    # Revoke first so a concurrent retry cannot mint two pairs from one refresh.
+    await redis_client.delete(refresh_key)
+    if old_access_token:
+        await redis_client.delete(
+            f"{settings.TOKEN_REDIS_PREFIX}:{sub}:{old_access_token}"
+        )
 
     access_token, access_token_expire_time = await create_access_token(sub)
     refresh_token, refresh_token_expire_time = await create_refresh_token(sub)
-
-    token_key = f"{settings.TOKEN_REDIS_PREFIX}:{sub}:{token}"
-    refresh_token_key = f"{settings.TOKEN_REFRESH_REDIS_PREFIX}:{sub}:{refresh_token}"
-    await redis_client.delete(token_key)
-    await redis_client.delete(refresh_token_key)
     return (
         access_token,
         access_token_expire_time,

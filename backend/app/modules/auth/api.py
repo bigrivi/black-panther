@@ -34,17 +34,19 @@ async def user_login(
 @router.post("/logout", dependencies=[DependsJwtAuth])
 @operation_log("用户登出", OperationType.LOGOUT)
 async def user_logout(
-    request: Request, auth_service: AuthService = Depends(AuthService)
-):
-    await auth_service.logout(request=request)
-
-
-@router.post("/token/new", dependencies=[DependsJwtAuth])
-async def create_new_token(
     request: Request,
+    auth_service: AuthService = Depends(AuthService),
+    refresh_token: Annotated[str | None, Body(embed=True)] = None,
+):
+    await auth_service.logout(request=request, refresh_token=refresh_token)
+
+
+@router.post("/token/new")
+async def refresh_token(
     refresh_token: Annotated[str, Body(...)],
+    access_token: Annotated[str | None, Body()] = None,
     auth_service: AuthService = Depends(AuthService),
 ) -> ResponseModel[TokenModel]:
     return response_base.success(
-        data=await auth_service.new_token(refresh_token, request=request)
+        data=await auth_service.new_token(refresh_token, access_token=access_token)
     )
