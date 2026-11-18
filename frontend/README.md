@@ -89,7 +89,7 @@ import { registerModuleOverride } from "@/components/crud/overrides";
 registerModuleOverride("toy", {
     // Patch one field: any FieldTypeDef part, plus `hidden`.
     fields: {
-        tetx1: {
+        text1: {
             Form: ({ name, required }) => (
                 <TextFieldElement name={name} required={required} fullWidth />
             ),
@@ -98,7 +98,7 @@ registerModuleOverride("toy", {
     },
     // Post-process one generated list column.
     columns: {
-        tetx2: (base) => ({
+        text2: (base) => ({
             ...base,
             Cell: ({ cell }) => <b>{cell.getValue()}</b>,
         }),

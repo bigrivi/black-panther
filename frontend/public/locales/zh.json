@@ -328,8 +328,8 @@
             "edit": "编辑玩具"
         },
         "fields": {
-            "tetx1": "文本 1",
-            "tetx2": "文本 2",
+            "text1": "文本 1",
+            "text2": "文本 2",
             "textarea1": "多行文本",
             "switch1": "开关",
             "checkbox1": "勾选框",

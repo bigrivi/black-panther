@@ -5,6 +5,7 @@ from sqlmodel import BIGINT, Relationship, SQLModel
 from app.common.model import BaseMixin
 from app.common.model.field import Field
 from app.common.model.helper import partial_model
+from app.common.value_types import ValueType
 from app.enums import IntNameEnum
 from app.modules.department.models import Department, DepartmentPublic
 from app.modules.position.models import Position, PositionPublic
@@ -32,31 +33,36 @@ class Select1Enum(IntNameEnum):
 
 
 class ToyBase(SQLModel):
-    tetx1: str = Field(value_type="text", title="text1", description="description")
-    tetx2: str = Field(default=None, value_type="text", title="text2")
+    text1: str = Field(
+        value_type=ValueType.text, title="text1", description="description"
+    )
+    text2: str = Field(default=None, value_type=ValueType.text, title="text2")
     textarea1: str | None = Field(
-        default=None, value_type="textarea", title="textarea1"
+        default=None, value_type=ValueType.textarea, title="textarea1"
     )
     switch1: bool | None = Field(
-        default=True, value_type="switch", title="switch1", description="description"
+        default=True,
+        value_type=ValueType.switch,
+        title="switch1",
+        description="description",
     )
     checkbox1: bool | None = Field(
         default=True,
-        value_type="checkbox",
+        value_type=ValueType.checkbox,
         title="checkbox1",
         description="description",
     )
     select1: Select1Enum | None = Field(
         enum=Select1Enum,
         default=Select1Enum.option1,
-        value_type="select",
+        value_type=ValueType.select,
         title="select1",
         description="select1_description",
     )
     department_id: int | None = Field(
         default=None,
         title="department",
-        value_type="referenceNode",
+        value_type=ValueType.referenceNode,
         sa_type=BIGINT,
         reference="department",
         hide_in_list=True,
@@ -66,7 +72,7 @@ class ToyBase(SQLModel):
     position_id: int = Field(
         foreign_key="position.id",
         title="position",
-        value_type="reference",
+        value_type=ValueType.reference,
         sa_type=BIGINT,
         reference="position",
         hide_in_list=True,
@@ -97,13 +103,13 @@ class ToyPublic(ToyBase):
     id: int | None
     department: DepartmentPublic | None = Field(
         title="department",
-        value_type="referenceNode",
+        value_type=ValueType.referenceNode,
         reference="department",
         search_key="department_id",
     )
     position: PositionPublic | None = Field(
         title="position",
-        value_type="reference",
+        value_type=ValueType.reference,
         reference="position",
         search_key="position_id",
         priority=10,
@@ -111,7 +117,10 @@ class ToyPublic(ToyBase):
     created_at: datetime | None = None
     details: list[ToyDetailPublic] = None
     roles: list[RolePublicWithoutActions] = Field(
-        title="roles", value_type="referenceArray", reference="role", priority=9
+        title="roles",
+        value_type=ValueType.referenceArray,
+        reference="role",
+        priority=9,
     )
 
 
@@ -119,12 +128,14 @@ class ToyCreate(ToyBase):
     roles: list[int] | None = Field(
         default=None,
         title="roles",
-        value_type="referenceArray",
+        value_type=ValueType.referenceArray,
         reference="role",
         priority=9,
     )
     details: list[ToyDetailCreate] = Field(
-        title="details", value_type="listTable", description="detail description"
+        title="details",
+        value_type=ValueType.listTable,
+        description="detail description",
     )
 
 
@@ -133,7 +144,7 @@ class ToyUpdate(ToyBase):
     roles: list[int] | None = Field(
         default=None,
         title="roles",
-        value_type="referenceArray",
+        value_type=ValueType.referenceArray,
         reference="role",
         priority=9,
     )

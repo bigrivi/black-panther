@@ -71,7 +71,7 @@ def test_nested_model_fields_are_nested_not_flattened(toy_schemas):
     details = next(f for f in toy_schemas["create"]["fields"] if f["name"] == "details")
     assert details["type"] == "listTable"
     names = {f["name"] for f in details["item"]["fields"]}
-    assert {"tetx1", "switch1", "select1"} <= names
+    assert {"text1", "switch1", "select1"} <= names
 
 
 def test_reference_field_keeps_search_key(toy_schemas):

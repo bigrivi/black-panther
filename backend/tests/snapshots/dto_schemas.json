@@ -1638,13 +1638,13 @@
             "title": "switch1",
             "valueType": "switch"
           },
-          "tetx1": {
+          "text1": {
             "description": "description1",
             "title": "text1",
             "type": "string",
             "valueType": "text"
           },
-          "tetx2": {
+          "text2": {
             "default": null,
             "title": "text2",
             "type": "string",
@@ -1652,7 +1652,7 @@
           }
         },
         "required": [
-          "tetx1"
+          "text1"
         ],
         "title": "ToyDetailCreate",
         "type": "object"
@@ -1766,13 +1766,13 @@
         "title": "switch1",
         "valueType": "switch"
       },
-      "tetx1": {
+      "text1": {
         "description": "description",
         "title": "text1",
         "type": "string",
         "valueType": "text"
       },
-      "tetx2": {
+      "text2": {
         "default": null,
         "title": "text2",
         "type": "string",
@@ -1793,7 +1793,7 @@
       }
     },
     "required": [
-      "tetx1",
+      "text1",
       "position_id",
       "details"
     ],
@@ -2126,13 +2126,13 @@
             "title": "switch1",
             "valueType": "switch"
           },
-          "tetx1": {
+          "text1": {
             "description": "description1",
             "title": "text1",
             "type": "string",
             "valueType": "text"
           },
-          "tetx2": {
+          "text2": {
             "default": null,
             "title": "text2",
             "type": "string",
@@ -2140,7 +2140,7 @@
           }
         },
         "required": [
-          "tetx1",
+          "text1",
           "id"
         ],
         "title": "ToyDetailPublic",
@@ -2299,13 +2299,13 @@
         "title": "switch1",
         "valueType": "switch"
       },
-      "tetx1": {
+      "text1": {
         "description": "description",
         "title": "text1",
         "type": "string",
         "valueType": "text"
       },
-      "tetx2": {
+      "text2": {
         "default": null,
         "title": "text2",
         "type": "string",
@@ -2326,7 +2326,7 @@
       }
     },
     "required": [
-      "tetx1",
+      "text1",
       "position_id",
       "id",
       "department",
@@ -2411,13 +2411,13 @@
             "title": "switch1",
             "valueType": "switch"
           },
-          "tetx1": {
+          "text1": {
             "description": "description1",
             "title": "text1",
             "type": "string",
             "valueType": "text"
           },
-          "tetx2": {
+          "text2": {
             "default": null,
             "title": "text2",
             "type": "string",
@@ -2425,7 +2425,7 @@
           }
         },
         "required": [
-          "tetx1"
+          "text1"
         ],
         "title": "ToyDetailCreate",
         "type": "object"
@@ -2553,7 +2553,7 @@
         "title": "switch1",
         "valueType": "switch"
       },
-      "tetx1": {
+      "text1": {
         "anyOf": [
           {
             "type": "string"
@@ -2567,7 +2567,7 @@
         "title": "text1",
         "valueType": "text"
       },
-      "tetx2": {
+      "text2": {
         "anyOf": [
           {
             "type": "string"

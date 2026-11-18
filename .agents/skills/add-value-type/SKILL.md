@@ -5,7 +5,10 @@ description: End-to-end recipe for adding a new UI value_type to the dynamic mod
 
 # Add a new value_type
 
-A `value_type` is a metadata tag on backend SQLModel fields (`Field(value_type="...")`).
+A `value_type` is a metadata tag on backend SQLModel fields
+(`Field(value_type=ValueType.text)`), taken from the `ValueType` enum in
+`backend/app/common/value_types.py`. Plain strings still work, but the enum makes a
+typo fail at import time.
 The backend serves the model's JSON schema (`app/modules/schema/api.py` -> `model_json_schema()`),
 and the frontend dynamic pages turn each field's `value_type` into a form control and a table column.
 The set of allowed names lives in one shared file consumed by both sides.
@@ -46,7 +49,8 @@ Controls come from `react-hook-form-mui` or `src/components/form/elements`.
    which triggers the registry drift check.
 2. Frontend: `npm run build` in `frontend/` — type-checks the renderer cases.
 3. Visual check: add the field to the toy model (`app/modules/toy/models.py`,
-   `value_type="<new>"`), run both dev servers, open the dynamic list and create pages.
+   `value_type=ValueType.<new>`), run both dev servers, open the dynamic list and
+   create pages.
 
 ## Notes
 

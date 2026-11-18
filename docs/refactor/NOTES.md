@@ -260,8 +260,23 @@ refactor started. Confirmed differences (all verified by reading current code):
   the type through `fieldTypeFor`. A field patch without `Form` keeps the registered
   control, so `{ hidden: true }` and `{ Column }`-only patches are safe.
   Registration lives in `src/overrides/index.tsx` (imported from `src/index.tsx`
-  before the first render) and currently contains a worked `toy` example: `tetx1`
-  gets a monospace control and `tetx2` a bold list cell. Deleting that block restores
+  before the first render) and currently contains a worked `toy` example: `text1`
+  gets a monospace control and `text2` a bold list cell. Deleting that block restores
   the generated behaviour. The merge/lookup logic is unit-tested in
   `src/components/crud/overrides.spec.ts`; the browser behaviour was not exercised
   end-to-end (no backend running in this session).
+
+- **P2-7**: cleanup of the example module and dead code.
+  `app/modules/schema/models.py` (`FieldOptionModel` / `FieldSchemaModel`) was
+  unreferenced — the UI schema is built in `ui_schema.py` from pydantic field info —
+  so it is deleted. `toy` / `toy_detail` renamed `tetx1` / `tetx2` to `text1` /
+  `text2` (model, `data.sql` column definitions, snapshots, locale files, the
+  P2-5 override example and the README snippet). `data.sql` only names the columns
+  in `CREATE TABLE`, so the `INSERT` rows stay positionally valid; an existing
+  database still holds the old column names and must recreate the two tables
+  (`DROP TABLE toy_detail, toy;` then re-import) before this build can query them.
+  Every `Field(value_type=...)` in the application now passes a `ValueType` member,
+  so a typo fails at import time; `tests/test_value_types.py` still passes plain
+  strings on purpose, to keep the coercion path covered. `README.md` examples and
+  the `add-value-type` skill were updated to match, and the "json schema" wording
+  was corrected to the UI schema contract.

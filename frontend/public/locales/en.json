@@ -306,8 +306,8 @@
             "edit": "Edit Toy"
         },
         "fields": {
-            "tetx1": "Text 1",
-            "tetx2": "Text 2",
+            "text1": "Text 1",
+            "text2": "Text 2",
             "textarea1": "Textarea",
             "switch1": "Switch",
             "checkbox1": "Checkbox",

@@ -125,6 +125,7 @@ from sqlmodel import SQLModel, Relationship, BIGINT
 from app.common.model import BaseMixin
 from app.common.model.field import Field
 from app.common.model.helper import partial_model
+from app.common.value_types import ValueType
 from app.enums import IntNameEnum
 from app.modules.department.models import Department, DepartmentPublic
 from app.modules.position.models import Position, PositionPublic
@@ -155,21 +156,21 @@ class Select1Enum(IntNameEnum):
 
 
 class ToyBase(SQLModel):
-    tetx1: str = Field(value_type="text",
+    text1: str = Field(value_type=ValueType.text,
                        title="text1", description="description")
-    tetx2: str = Field(default=None, value_type="text", title="text2")
+    text2: str = Field(default=None, value_type=ValueType.text, title="text2")
     textarea1: Optional[str] = Field(
-        default=None, value_type="textarea", title="textarea1")
+        default=None, value_type=ValueType.textarea, title="textarea1")
     switch1: Optional[bool] = Field(
-        default=True, value_type="switch", title="switch1", description="description")
+        default=True, value_type=ValueType.switch, title="switch1", description="description")
     checkbox1: Optional[bool] = Field(
-        default=True, value_type="checkbox", title="checkbox1", description="description")
+        default=True, value_type=ValueType.checkbox, title="checkbox1", description="description")
     select1: Select1Enum | None = Field(
-        enum=Select1Enum, default=Select1Enum.option1, value_type="select", title="select1", description="select1_description")
+        enum=Select1Enum, default=Select1Enum.option1, value_type=ValueType.select, title="select1", description="select1_description")
     department_id: Optional[int] = Field(
         default=None,
         title="department",
-        value_type="referenceNode",
+        value_type=ValueType.referenceNode,
         sa_type=BIGINT,
         reference="department",
         hide_in_list=True,
@@ -179,7 +180,7 @@ class ToyBase(SQLModel):
     position_id: int = Field(
         foreign_key="position.id",
         title="position",
-        value_type="reference",
+        value_type=ValueType.reference,
         sa_type=BIGINT,
         reference="position",
         hide_in_list=True,
@@ -210,13 +211,13 @@ class ToyPublic(ToyBase):
     id: Optional[int]
     department: Optional[DepartmentPublic] = Field(
         title="department",
-        value_type="referenceNode",
+        value_type=ValueType.referenceNode,
         reference="department",
         search_key="department_id"
     )
     position: Optional[PositionPublic] = Field(
         title="position",
-        value_type="reference",
+        value_type=ValueType.reference,
         reference="position",
         search_key="position_id",
         priority=10
@@ -225,7 +226,7 @@ class ToyPublic(ToyBase):
     details: List[ToyDetailPublic] = None
     roles: List[RolePublicWithoutActions] = Field(
         title="roles",
-        value_type="referenceArray",
+        value_type=ValueType.referenceArray,
         reference="role",
         priority=9
     )
@@ -235,12 +236,12 @@ class ToyCreate(ToyBase):
     roles: Optional[List[int]] = Field(
         default=None,
         title="roles",
-        value_type="referenceArray",
+        value_type=ValueType.referenceArray,
         reference="role",
         priority=9
     )
     details: List[ToyDetailCreate] = Field(
-        title="details", value_type="listTable", description="detail description")
+        title="details", value_type=ValueType.listTable, description="detail description")
 
 
 @partial_model
@@ -248,7 +249,7 @@ class ToyUpdate(ToyBase):
     roles: Optional[List[int]] = Field(
         default=None,
         title="roles",
-        value_type="referenceArray",
+        value_type=ValueType.referenceArray,
         reference="role",
         priority=9
     )
@@ -256,7 +257,8 @@ class ToyUpdate(ToyBase):
 
 
 ```
-The front end automatically generates lists and forms based on the json schema returned by the back end
+The front end automatically generates lists and forms from the UI schema contract
+served by `GET /api/schema/{module}`, derived from these fields
 
 ![Toy List](resources/toy-list.png)
 ![Toy Create](resources/toy-create.png)
@@ -272,7 +274,7 @@ Create/Edit Mode
 department_id: Optional[int] = Field(
     default=None,
     title="department",
-    value_type="referenceNode",
+    value_type=ValueType.referenceNode,
     sa_type=BIGINT,
     reference="department",
     hide_in_list=True,
@@ -282,7 +284,7 @@ department_id: Optional[int] = Field(
 position_id: int = Field(
     foreign_key="position.id",
     title="position",
-    value_type="reference",
+    value_type=ValueType.reference,
     sa_type=BIGINT,
     reference="position",
     hide_in_list=True,
@@ -302,13 +304,13 @@ Also in list mode you only need to configure
 ```python
 department: Optional[DepartmentPublic] = Field(
     title="department",
-    value_type="referenceNode",
+    value_type=ValueType.referenceNode,
     reference="department",
     search_key="department_id"
 )
 position: Optional[PositionPublic] = Field(
     title="position",
-    value_type="reference",
+    value_type=ValueType.reference,
     reference="position",
     search_key="position_id",
     priority=10
@@ -321,7 +323,7 @@ position: Optional[PositionPublic] = Field(
 ```python
 
 class ToyCreate(ToyBase):
-    details: List[ToyDetailCreate] = Field(title="details", value_type="listTable", description="detail description")
+    details: List[ToyDetailCreate] = Field(title="details", value_type=ValueType.listTable, description="detail description")
 ```
 Compared with the normal **SQLModel** relationship configuration
 You just should to add value_type as listTable
@@ -358,7 +360,7 @@ class ToyCreate(ToyBase):
     roles: Optional[List[int]] = Field(
         default=None,
         title="roles",
-        value_type="referenceArray",
+        value_type=ValueType.referenceArray,
         reference="role",
         priority=9
     )

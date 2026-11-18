@@ -9,7 +9,7 @@ import { registerModuleOverride } from "@/components/crud/overrides";
  */
 registerModuleOverride("toy", {
     fields: {
-        tetx1: {
+        text1: {
             Form: ({ name, required }) => (
                 <TextFieldElement
                     name={name}
@@ -21,7 +21,7 @@ registerModuleOverride("toy", {
         },
     },
     columns: {
-        tetx2: (base) => ({
+        text2: (base) => ({
             ...base,
             Cell: ({ cell }) => (
                 <strong>{String(cell.getValue() ?? "")}</strong>
