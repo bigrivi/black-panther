@@ -78,6 +78,41 @@ never blocks saving a record.
 To make the type usable from the backend, add its name to
 `shared/value-types.json` as well; see `.agents/skills/add-value-type/SKILL.md`.
 
+## Customising a dynamic module
+
+The generated `/:resource` pages cover the common case. When one module needs more,
+register an override in `src/overrides/index.tsx` (imported once from `src/index.tsx`):
+
+```tsx
+import { registerModuleOverride } from "@/components/crud/overrides";
+
+registerModuleOverride("toy", {
+    // Patch one field: any FieldTypeDef part, plus `hidden`.
+    fields: {
+        tetx1: {
+            Form: ({ name, required }) => (
+                <TextFieldElement name={name} required={required} fullWidth />
+            ),
+        },
+        secret: { hidden: true },
+    },
+    // Post-process one generated list column.
+    columns: {
+        tetx2: (base) => ({
+            ...base,
+            Cell: ({ cell }) => <b>{cell.getValue()}</b>,
+        }),
+    },
+    // Or replace a whole page; the generated one is not rendered at all.
+    // List: MyToyList,
+});
+```
+
+`fields[name]` merges over the registered `FieldTypeDef`; a patch without `Form`
+keeps the registered control, and `hidden: true` drops the field from forms and
+lists. `columns[name]` receives the generated column and returns the replacement.
+Deleting the registration restores the default behaviour.
+
 ## License
 
 MIT

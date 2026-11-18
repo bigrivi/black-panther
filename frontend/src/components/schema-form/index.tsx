@@ -3,6 +3,7 @@ import { useTranslate } from "@refinedev/core";
 import { useMemo } from "react";
 import { UseFormReturn } from "react-hook-form";
 import { Form, FormItem } from "../form";
+import { isFieldHidden } from "../crud/overrides";
 import { fieldFactory } from "./field-factory";
 import { labelOf } from "./registry";
 
@@ -17,7 +18,9 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
 }) => {
     const t = useTranslate();
     const fields = useMemo(() => {
-        return [...schema.fields].sort((a, b) => b.priority - a.priority);
+        return [...schema.fields]
+            .filter((field) => !isFieldHidden(schema.module, field.name))
+            .sort((a, b) => b.priority - a.priority);
     }, [schema]);
 
     return (
@@ -30,7 +33,11 @@ export const SchemaForm: React.FC<SchemaFormProps> = ({
                         required={field.required}
                         htmlFor={field.name}
                     >
-                        {fieldFactory({ field, name: field.name })}
+                        {fieldFactory({
+                            field,
+                            name: field.name,
+                            module: schema.module,
+                        })}
                     </FormItem>
                 );
             })}

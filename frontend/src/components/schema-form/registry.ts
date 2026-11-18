@@ -8,6 +8,8 @@ export interface FormFieldProps {
     name: string;
     required?: boolean;
     renderHelp?: boolean;
+    /** Owning module, so per-module overrides can be applied. */
+    module?: string;
 }
 
 /** Shared column skeleton, so a column factory only overrides what it needs. */

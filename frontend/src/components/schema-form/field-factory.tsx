@@ -1,7 +1,8 @@
 import { Box, Typography } from "@mui/material";
 import { TextFieldElement } from "react-hook-form-mui";
+import { fieldTypeFor } from "../crud/overrides";
 import "./field-types";
-import { FormFieldProps, getFieldType, helperTextOf } from "./registry";
+import { FormFieldProps, helperTextOf } from "./registry";
 
 const MissingType = ({ type }: { type: string }) => (
     <Box
@@ -29,8 +30,9 @@ export const fieldFactory = ({
     name,
     required,
     renderHelp = true,
+    module,
 }: FormFieldProps) => {
-    const def = getFieldType(field.type ?? "");
+    const def = fieldTypeFor(module, field);
     if (!def) {
         if (import.meta.env.DEV) {
             console.error(

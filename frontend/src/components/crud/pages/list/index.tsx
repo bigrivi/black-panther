@@ -6,11 +6,13 @@ import { useCustom, useResource, useTranslate } from "@refinedev/core";
 import { CreateButton, EditButton, RefreshButton } from "@refinedev/mui";
 import { MaterialReactTable, MRT_ColumnDef } from "material-react-table";
 import { PropsWithChildren, useMemo } from "react";
+import { applyColumnOverride, isFieldHidden } from "../../overrides";
 import { columnDefFactory } from "./column-factory";
 
 export const List = ({ children }: PropsWithChildren) => {
     const t = useTranslate();
     const { resource } = useResource();
+    const module = resource?.name;
     const { data: listSchemaData } = useCustom<UiSchema>({
         url: `schema/${resource?.name}`,
         method: "get",
@@ -25,16 +27,21 @@ export const List = ({ children }: PropsWithChildren) => {
                 .filter((field) => !!field.type)
                 .filter((field) => !field.readOnly)
                 .filter((field) => !field.hideInList)
+                .filter((field) => !isFieldHidden(module, field.name))
                 .sort((a, b) => b.priority - a.priority);
         }
         return [];
-    }, [listSchemaData]);
+    }, [listSchemaData, module]);
 
     const columns = useMemo<MRT_ColumnDef<any>[]>(() => {
         return [
             ...listSchema.map(
                 (field: UiField): MRT_ColumnDef<any> =>
-                    columnDefFactory(field, t)
+                    applyColumnOverride(
+                        module,
+                        field.name,
+                        columnDefFactory(field, t)
+                    )
             ),
             {
                 accessorKey: "actions",
@@ -58,7 +65,7 @@ export const List = ({ children }: PropsWithChildren) => {
                 },
             },
         ];
-    }, [t, listSchema]);
+    }, [t, listSchema, module]);
 
     const {
         refineCore: { tableQuery },

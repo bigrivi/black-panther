@@ -246,3 +246,22 @@ refactor started. Confirmed differences (all verified by reading current code):
   enum option labels still come from the backend untouched (translating them is a
   separate task). Note the pre-existing `buttons.show` key holds a German string
   ("Zeigen") in `zh.json`; it is out of scope here and left as-is.
+
+- **P2-5**: the generated `/:resource` pages are now overridable per module.
+  `src/components/crud/overrides.ts` holds the registry (`registerModuleOverride`,
+  `getModuleOverride`) plus the three lookups the pages use: `fieldTypeFor`
+  (registered `FieldTypeDef` merged with the module's field patch), `isFieldHidden`
+  and `applyColumnOverride`. `src/components/crud/index.tsx` exports thin `List` /
+  `Create` / `Edit` wrappers that return the module's whole-page component when one
+  is registered and otherwise render the generated page; `List` keeps rendering
+  `children` (the nested create/edit outlet) next to a page override. The list page
+  filters `hidden` fields and post-processes columns, and `SchemaForm` filters
+  `hidden` fields and passes `schema.module` down to `fieldFactory`, which resolves
+  the type through `fieldTypeFor`. A field patch without `Form` keeps the registered
+  control, so `{ hidden: true }` and `{ Column }`-only patches are safe.
+  Registration lives in `src/overrides/index.tsx` (imported from `src/index.tsx`
+  before the first render) and currently contains a worked `toy` example: `tetx1`
+  gets a monospace control and `tetx2` a bold list cell. Deleting that block restores
+  the generated behaviour. The merge/lookup logic is unit-tested in
+  `src/components/crud/overrides.spec.ts`; the browser behaviour was not exercised
+  end-to-end (no backend running in this session).
