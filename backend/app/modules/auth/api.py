@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Body, Depends, Request
 
 from app.common.response.response_schema import ResponseModel, response_base
+from app.common.security import AllowAuthenticated, DependsRBAC
 from app.common.security.jwt import DependsJwtAuth
 from app.common.security.rate_limit import rate_limit
 from app.modules.operation_log.decorator import operation_log
@@ -31,7 +32,10 @@ async def user_login(
     return response_base.success(data=data)
 
 
-@router.post("/logout", dependencies=[DependsJwtAuth])
+@router.post(
+    "/logout",
+    dependencies=[DependsJwtAuth, Depends(AllowAuthenticated()), DependsRBAC],
+)
 @operation_log("用户登出", OperationType.LOGOUT)
 async def user_logout(
     request: Request,

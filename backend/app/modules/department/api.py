@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy import and_
 
 from app.common.response import ResponseModel, response_base
-from app.common.security import DependsJwtAuth
+from app.common.security import AllowAuthenticated, DependsJwtAuth, DependsRBAC
 from app.utils.build_tree import get_tree_data
 
 from .models import Department, DepartmentCreate, DepartmentPublic, DepartmentUpdate
@@ -21,7 +21,10 @@ router = APIRouter()
 class DepartmentController:
     service: DepartmentService = Depends(DepartmentService)
 
-    @router.get("/tree", dependencies=[DependsJwtAuth])
+    @router.get(
+        "/tree",
+        dependencies=[DependsJwtAuth, Depends(AllowAuthenticated()), DependsRBAC],
+    )
     async def get_tree(
         self,
         request: Request,

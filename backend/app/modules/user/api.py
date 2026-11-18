@@ -2,7 +2,12 @@ from better_crud import crud
 from fastapi import APIRouter, Body, Depends, Path, Request
 
 from app.common.response import ResponseModel, response_base
-from app.common.security import DependsJwtAuth, DependsRBAC, RequestPermission
+from app.common.security import (
+    AllowAuthenticated,
+    DependsJwtAuth,
+    DependsRBAC,
+    RequestPermission,
+)
 from app.common.security.jwt import verify_password
 from app.exception import errors
 from app.modules.operation_log.decorator import crud_operation_log
@@ -41,12 +46,17 @@ class UserController:
     service: UserService = Depends(UserService)
 
     @router.get(
-        "/me", dependencies=[DependsJwtAuth], response_model=ResponseModel[CurrentUser]
+        "/me",
+        dependencies=[DependsJwtAuth, Depends(AllowAuthenticated()), DependsRBAC],
+        response_model=ResponseModel[CurrentUser],
     )
     async def info(self, request: Request):
         return response_base.success(data=self.service.get_current_user())
 
-    @router.post("/reset_password", dependencies=[DependsJwtAuth])
+    @router.post(
+        "/reset_password",
+        dependencies=[DependsJwtAuth, Depends(AllowAuthenticated()), DependsRBAC],
+    )
     async def reset_password(
         self,
         request: Request,

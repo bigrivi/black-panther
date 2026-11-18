@@ -1,16 +1,43 @@
 from typing import Literal
 
 from better_crud import get_crud_routes
-from fastapi import APIRouter, Path, Query, Request
+from fastapi import APIRouter, Depends, Path, Query, Request
 from pydantic import BaseModel
 
 from app.common.response.response_schema import ResponseModel, response_base
+from app.common.security import DependsJwtAuth, DependsRBAC
 from app.utils.common import find
 
 router = APIRouter()
 
+SCHEMA_PERMISSION_ACTIONS = {
+    "list": "list",
+    "create": "create",
+    "edit": "edit",
+}
 
-@router.get("/{module}")
+
+class ModulePermission:
+    """Declare ``{module}:{action}`` as the permission of this request.
+
+    The permission string depends on path/query params, so it cannot be a
+    static ``RequestPermission``.
+    """
+
+    async def __call__(
+        self,
+        request: Request,
+        module: str = Path(...),
+        type_: Literal["list", "create", "edit"] = Query(None, alias="type"),
+    ) -> None:
+        action = SCHEMA_PERMISSION_ACTIONS[type_ or "list"]
+        request.state.permission = f"{module}:{action}"
+
+
+@router.get(
+    "/{module}",
+    dependencies=[DependsJwtAuth, Depends(ModulePermission()), DependsRBAC],
+)
 async def get_module_schema(
     request: Request,
     type_: Literal["list", "create", "edit"] = Query(None, alias="type"),

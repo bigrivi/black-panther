@@ -1,6 +1,7 @@
 from better_crud import crud
 from fastapi import APIRouter, Depends
 
+from app.common.security.jwt import DependsJwtAuth
 from app.common.security.rbac import DependsRBAC
 
 from .models import ActionCreate, ActionPublic, ActionUpdate
@@ -16,7 +17,7 @@ router = APIRouter()
     serialize={"base": ActionPublic},
     routes={
         "exclude": ["get_many", "update_many"],
-        "dependencies": [DependsRBAC],
+        "dependencies": [DependsJwtAuth, DependsRBAC],
         "create_one": {"action": "create-action"},
         "delete_many": {"action": "delete-action"},
         "get_one": {"action": "show-action"},

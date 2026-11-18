@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, File, Path, Request, UploadFile
 from fastapi.responses import StreamingResponse
 
 from app.common.response import ResponseModel, response_base
-from app.common.security.jwt import DependsJwtAuth
+from app.common.security import DependsJwtAuth, DependsRBAC, RequestPermission
 from app.exception.errors import NotFoundError
 from app.extensions.file_storage import get_local_attachment_file_path
 from app.modules.operation_log.decorator import operation_log
@@ -29,7 +29,11 @@ class AttachmentFileController:
 
     @router.post(
         "/upload",
-        dependencies=[DependsJwtAuth],
+        dependencies=[
+            DependsJwtAuth,
+            Depends(RequestPermission("attachment_file:upload")),
+            DependsRBAC,
+        ],
         response_model=ResponseModel[AttachmentFilePublic],
     )
     @operation_log("上传附件", OperationType.CREATE)
@@ -37,7 +41,14 @@ class AttachmentFileController:
         attachment_file = await self.service.upload(file)
         return response_base.success(data=attachment_file)
 
-    @router.get("/{id}/download", dependencies=[DependsJwtAuth])
+    @router.get(
+        "/{id}/download",
+        dependencies=[
+            DependsJwtAuth,
+            Depends(RequestPermission("attachment_file:download")),
+            DependsRBAC,
+        ],
+    )
     async def download(self, request: Request, id: int = Path(...)):
         attachment = await self.service.get_by_id(id)
         if not attachment:
