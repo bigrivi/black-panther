@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     DATABASE_URL: str = os.getenv("DATABASE_URL")
     # session
     CSRF_ENABLED: bool = True
-    TOKEN_SECRET_KEY: str = "+5_fsR|+p2I=?VmF%A4V('@{Ovv59z"
+    TOKEN_SECRET_KEY: str
     TRACE_ID_REQUEST_HEADER_KEY: str = "X-Request-ID"
     SYNC_LOG_TO_DB: bool = False
     # Token
@@ -47,6 +47,15 @@ class Settings(BaseSettings):
         if values["ENVIRONMENT"] == "prod":
             values["FASTAPI_OPENAPI_URL"] = None
         return values
+
+    @model_validator(mode="after")
+    def validate_secret_key(self):
+        if self.ENVIRONMENT == "prod" and len(self.TOKEN_SECRET_KEY) < 32:
+            raise ValueError(
+                "TOKEN_SECRET_KEY must be at least 32 characters in prod; "
+                "generate one with: python -c \"import secrets; print(secrets.token_urlsafe(48))\""
+            )
+        return self
 
     JWT_USER_REDIS_PREFIX: str = "app:user"
     JWT_USER_REDIS_EXPIRE_SECONDS: int = 60 * 60 * 24 * 7

@@ -26,7 +26,7 @@ VIRTUAL_ENV="$PWD/.venv" uv pip install -r requirements.txt
 
 2. 📁 **data.sql** provides some basic use case data, please restore it to your database first
 
-3. Modify the configuration of environment variables in the **.env** file,For more information, see app/config/settings.py
+3. Copy **.env.example** to **.env** and fill in real values (`TOKEN_SECRET_KEY` is required; use at least 32 random characters in prod). See `app/config/settings.py` for all options.
 
 4. Start the development server
 ```bash
