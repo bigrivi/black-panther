@@ -163,7 +163,7 @@ const TreeSelectFieldElement = forwardRef(function TreeSelectFieldElement<
                               TName
                           >;
                       },
-        },
+        } as any,
     });
 
     const handleInputClick = useEventCallback(

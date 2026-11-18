@@ -48,7 +48,7 @@ const EnumSelectElement = <
 
     return (
         <AutocompleteElement
-            options={autocompleteProps.options}
+            options={autocompleteProps.options as any}
             name={name}
             required={required}
             rules={rules}

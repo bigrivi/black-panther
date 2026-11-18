@@ -27,7 +27,19 @@ refactor started. Confirmed differences (all verified by reading current code):
   is provided, but integration tests are also runnable directly against the local
   MariaDB (3306) / Redis (6379). conftest derives test credentials from `backend/.env`
   and uses a dedicated `<database>_test` database plus Redis db 15, so dev data is
-  never touched.
+  never touched. A local test-only DB user `bp_test` (password auth, granted only
+  on `*_test` databases) was created because the local MariaDB root uses unix_socket
+  auth; it is configured via `TEST_DATABASE_URL` in the untracked `backend/.env`.
 - **P0-3**: implemented pre-start as a custom limiter; kept.
 - **P0-8**: `data.sql` remains the seed source (until P3-1); new permission rows are
   appended as INSERTs.
+- **P0-5 / frontend build**: the pre-start dependency refresh left the frontend with
+  an unbuildable combination (`@refinedev/mui@6` peers on MUI 6, root had MUI 7;
+  `react-hook-form-mui` needs `@mui/x-date-pickers` <8). Aligned to the versions
+  refinedev supports instead of migrating Refine to v5 (out of scope per §11):
+  `@mui/material`/`@mui/icons-material` 6.4.11, `@mui/system` 6.4.11,
+  `@mui/x-date-pickers` 7.29.4, `@emotion/{react,styled}` 11.13.5 (11.14 types make
+  `variants` required, breaking MUI 6.4 d.ts). `npm run build` (tsc + vite) green.
+  Remaining pre-existing type incompatibilities in `theme.ts`, filters and form
+  elements were bridged with targeted casts; runtime behavior unchanged.
+

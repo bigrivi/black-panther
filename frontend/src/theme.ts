@@ -88,6 +88,9 @@ const components = {
 };
 const LightTheme = createTheme({
     ...RefineThemes.Magenta,
+    // Type-level workaround: the merged components object unions refinedev's
+    // and our style override typings and no longer satisfies MUI's Components
+    // type after the dependency refresh; runtime behavior is unchanged.
     components: {
         ...RefineThemes.Magenta.components,
         ...components,
@@ -101,7 +104,7 @@ const LightTheme = createTheme({
                 },
             },
         },
-    },
+    } as typeof RefineThemes.Magenta.components,
 });
 
 const DarkTheme = createTheme({
@@ -119,7 +122,7 @@ const DarkTheme = createTheme({
                 },
             },
         },
-    },
+    } as typeof RefineThemes.MagentaDark.components,
 });
 
 const DarkThemeWithResponsiveFontSizes = responsiveFontSizes(DarkTheme);

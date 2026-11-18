@@ -28,7 +28,7 @@ export const ReferenceFilter: FC<ReferenceFilterProps<any>> = ({
             mode: "server",
         },
         defaultValue: (header.column.getFilterValue() as BaseKey) ?? undefined,
-        searchField,
+        searchField: searchField as any,
     });
 
     const getOptionLabel = (option): string => {

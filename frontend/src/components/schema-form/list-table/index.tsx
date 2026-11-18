@@ -154,7 +154,7 @@ export const ListTable: FC<ListTableProps> = ({
 
     const table = useMaterialReactTable({
         columns,
-        data: fields,
+        data: fields as unknown as IEnumOption[],
         enablePagination: false,
         enableRowOrdering: false,
         localization:

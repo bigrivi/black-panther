@@ -124,7 +124,7 @@ export const EnumOptionsField = () => {
 
     const table = useMaterialReactTable({
         columns,
-        data: fields,
+        data: fields as unknown as IEnumOption[],
         enablePagination: false,
         enableRowOrdering: true,
         localization:
