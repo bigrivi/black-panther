@@ -24,7 +24,15 @@ uv venv --python 3.12 .venv
 VIRTUAL_ENV="$PWD/.venv" uv pip install -r requirements.txt
 ```
 
-2. 📁 **data.sql** provides some basic use case data, please restore it to your database first
+2. Create the schema and the base data
+```bash
+uv run alembic upgrade head
+INITIAL_ADMIN_PASSWORD='<at least 8 characters>' uv run python -m app.cli seed
+```
+`seed` creates the base enums, parameters, the `admin` role with every declared
+permission, and the `admin` account. It is idempotent: running it again creates
+nothing and never overwrites an existing user or password. The account has no
+`last_pwd_modify_date`, so the first login is flagged `is_first_login`.
 
 3. Copy **.env.example** to **.env** and fill in real values (`TOKEN_SECRET_KEY` is required; use at least 32 random characters in prod). See `app/config/settings.py` for all options.
 
@@ -37,6 +45,7 @@ VIRTUAL_ENV="$PWD/.venv" uv pip install -r requirements.txt
 
 ```bash
 uv run python -m app.cli sync-permissions   # insert resource/action rows for declared permissions
+uv run python -m app.cli seed               # create base data + admin account (needs INITIAL_ADMIN_PASSWORD)
 uv run python -m app.cli gen module blog --fields "title:text,done:switch,owner:reference(user)"
 ```
 

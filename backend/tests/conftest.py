@@ -4,7 +4,7 @@ Environment overrides are applied at import time, BEFORE any ``app`` import, so
 that ``Settings()`` (instantiated on first import of ``app.config.settings``)
 picks up the test values:
 
-- ``ENVIRONMENT=test`` (disables dev ``init_db``)
+- ``ENVIRONMENT=test`` (tests own their schema via ``create_all``)
 - a dedicated ``*_test`` MariaDB database derived from ``DATABASE_URL``
 - Redis database 15 so tests never touch dev cache data
 - a fixed ``TOKEN_SECRET_KEY``

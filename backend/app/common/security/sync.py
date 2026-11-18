@@ -1,9 +1,9 @@
 """Derive the permissions the code declares and insert the missing DB rows.
 
 ``resource`` / ``action`` rows are what RBAC checks at runtime, but they used to
-be maintained by hand in ``data.sql``, so a new CRUD module was unreachable for
-everyone until someone inserted rows manually. This module collects the
-permissions actually registered by the application and upserts them.
+be maintained by hand, so a new CRUD module was unreachable for everyone until
+someone inserted rows manually. This module collects the permissions actually
+registered by the application and upserts them.
 
 The upsert is add-only: existing rows are never renamed, revived or deleted, so
 an administrator's edits and soft deletions survive a restart.

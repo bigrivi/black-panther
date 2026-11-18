@@ -386,7 +386,6 @@ cd backend
 cp .env.example .env   # then fill in TOKEN_SECRET_KEY, DATABASE_URL, Redis, ...
 uv sync && uv run dev  # or: uv venv && uv pip install -r requirements.txt && fastapi dev main.py --port 8081
 ```
-
 ### 2. Frontend
 
 ```bash
@@ -395,9 +394,17 @@ cp .env.example .env   # adjust VITE_API_URL if the backend runs elsewhere
 npm install && npm run dev
 ```
 
-### 3. Seed data
+### 3. Database schema and seed data
 
-`data.sql` provides some basic use case data, please restore it to your database first.
+```bash
+cd backend
+uv run alembic upgrade head                                  # create/patch the schema
+INITIAL_ADMIN_PASSWORD='change-me-please' uv run python -m app.cli seed
+```
+
+`seed` is idempotent: it creates the base enums, parameters, the `admin` role with
+every declared permission, and the `admin` account, and never overwrites existing
+rows. Log in as `admin` with `INITIAL_ADMIN_PASSWORD`.
 
 ## Backend Development
 

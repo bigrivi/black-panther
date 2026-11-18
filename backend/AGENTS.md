@@ -5,15 +5,16 @@ Rules for FastAPI + SQLModel + BetterCRUD backend work (`backend/`).
 ## Layout
 
 ```ini
-main.py                 # FastAPI app + lifespan (scheduler, redis, dev init_db)
+main.py                 # FastAPI app + lifespan (scheduler, redis, permission sync)
 app/registrar.py        # middleware + router registration
 app/config/settings.py  # pydantic-settings, all env vars
 app/common/             # cross-module: models mixin, response schema, security (jwt), depends
 app/extensions/         # redis, logger (loguru), scheduler, file_storage, crud
 app/middleware/         # jwt auth, request context/trace id, operation log, sqlalchemy session
 app/modules/<name>/     # business modules
-migrations/             # manual SQL migrations
-data.sql                # seed data, restore manually before first run
+migrations/             # Alembic migrations (schema source of truth)
+alembic.ini             # Alembic config; the URL comes from settings.DATABASE_URL
+app/database/seed.py    # base data + admin account (`python -m app.cli seed`)
 ```
 
 ## Module anatomy

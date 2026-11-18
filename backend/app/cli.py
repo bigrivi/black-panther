@@ -2,6 +2,7 @@
 
 Commands:
     sync-permissions  Insert resource/action rows for every declared permission.
+    seed              Create the base data and the administrator account.
     gen module        Scaffold a dynamic CRUD module from a field spec.
 """
 
@@ -25,6 +26,32 @@ async def _sync_permissions() -> int:
         logger.info(f"Permissions synced: {report.describe()}")
     else:
         logger.info("Permissions already in sync")
+    return 0
+
+
+async def _seed() -> int:
+    # Importing the app registers every router, which is where the declared
+    # permissions come from.
+    import main  # noqa: F401
+    from app.config.settings import settings
+    from app.database.core import SessionLocal, engine
+    from app.database.seed import seed
+
+    password = settings.INITIAL_ADMIN_PASSWORD
+    if not password:
+        logger.error(
+            "INITIAL_ADMIN_PASSWORD is not set; refusing to create an admin account"
+        )
+        return 1
+    try:
+        async with SessionLocal() as session:
+            report = await seed(session, password)
+    except ValueError as exc:
+        logger.error(str(exc))
+        return 1
+    finally:
+        await engine.dispose()
+    logger.info(f"Seed complete: {report.describe()}")
     return 0
 
 
@@ -60,6 +87,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("sync-permissions", help="insert missing resource/action rows")
+    commands.add_parser("seed", help="create base data and the administrator account")
     gen = commands.add_parser("gen", help="scaffold code")
     gen_commands = gen.add_subparsers(dest="target", required=True)
     module = gen_commands.add_parser("module", help="create a dynamic CRUD module")
@@ -72,6 +100,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "sync-permissions":
         return asyncio.run(_sync_permissions())
+    if args.command == "seed":
+        return asyncio.run(_seed())
     if args.command == "gen" and args.target == "module":
         return _gen_module(args.name, args.fields)
     parser.error(f"unknown command {args.command!r}")

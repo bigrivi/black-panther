@@ -6,8 +6,8 @@ typos at import time (i.e. at application startup) instead of failing with a
 silent 403 at runtime. CRUD routes derive their permission from
 ``feature``/``action`` and are not listed here.
 
-Seed data for these permissions lives in ``data.sql``; P1-1 replaces it with a
-synchronised registry.
+``sync_permissions`` inserts these rows (and the CRUD ones) at startup and from
+``python -m app.cli seed``, so nothing has to be maintained by hand.
 """
 
 CUSTOM_PERMISSIONS: list[tuple[str, str]] = [

@@ -166,6 +166,9 @@ class Settings(BaseSettings):
     # Minimum password length, applied to every password write path
     PASSWORD_MIN_LENGTH: int = 8
 
+    # Only read by ``python -m app.cli seed``; the seed refuses to run without it
+    INITIAL_ADMIN_PASSWORD: str = ""
+
     # Operation log masking: keys (case-insensitive) whose values are replaced
     OPERA_LOG_MASK_KEYS: list[str] = [
         "password",
