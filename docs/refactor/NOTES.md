@@ -33,6 +33,44 @@ refactor started. Confirmed differences (all verified by reading current code):
 - **P0-3**: implemented pre-start as a custom limiter; kept.
 - **P0-8**: `data.sql` remains the seed source (until P3-1); new permission rows are
   appended as INSERTs.
+- **P0-7**: `mask_operation_args` masks by key name (case-insensitive substring match on
+  `password`, `token`, `secret`, `captcha`, `authorization`, `cookie`, `session`, `key`,
+  `credential`, `signature`), recurses into dicts/lists with a depth cap of 10, and
+  truncates serialised values at 2000 chars. `get_request_args` no longer raises on a
+  malformed JSON body. Background log tasks are kept in `_running_log_tasks` so they are
+  not garbage collected mid-write.
+- **P0-8**: the new route-audit test (`tests/test_route_audit.py`) walks
+  `route.dependant` recursively and immediately found two real gaps: enum items and
+  resource actions were registered with `DependsRBAC` only (no JWT), so
+  `request.auth.scopes` was empty and every call raised `TokenError`. Fixed by adding
+  `DependsJwtAuth` to both CRUD dependency lists. `AllowAuthenticated` (sentinel
+  `__authenticated__`) marks routes that only need a valid token. `data.sql` gained
+  resource 21 (`attachment_file`) with actions 70/71 and admin grants 309/310.
+- **P0-9**: `/api/schema/{module}` now requires JWT plus `{module}:list|create|edit`
+  derived from the `type` query param (`ModulePermission`). Unknown modules return 404
+  instead of an empty payload. `get_crud_options_index()` (`maxsize=1`) and
+  `get_module_json_schema(module, type)` (`maxsize=None`) are `lru_cache`d, so tests
+  assert caching through `cache_info()` rather than monkeypatching the callee — a patch
+  on the module attribute is bypassed by the inner call. The frontend already degrades
+  safely: `useCustom` leaves `data` undefined on error and both consumers fall back to
+  an empty field list.
+- **P0-10**: `app/common/security/permissions.py` is the single declaration point for
+  non-CRUD permissions; `RequestPermission` raises at import time for undeclared
+  strings, which surfaces typos at startup. `role.add_user` was split into
+  `role:add_user` / `role:remove_user`. `reset_password` was broken (it read
+  `request.user.identity` and `current_user.user_id`, neither of which exists on
+  `CurrentUser`), so every call was a 500; it now uses `request.user.id`.
+  `settings.PASSWORD_MIN_LENGTH` (8) applies to `UserCreate`, `reset_password` and
+  `update_password`. A single-valued `Body(...)` needs `embed=True` or FastAPI rejects
+  the JSON object with 422. `data.sql` gained actions 72/73 and grants 311/312.
+- **P0-11**: lockout comparison now uses `settings.get_lock_duration()`; the previous
+  code read `timedelta.seconds` and always added `minutes=`, so the `hour` unit was
+  ignored and windows longer than a day wrapped. `LOGIN_LOCK_TIME_UNIT` is validated at
+  startup. Unknown user and wrong password share `INVALID_CREDENTIALS_MSG` and the
+  unknown-user path runs a dummy bcrypt verification to equalise timing. Every failure
+  now records `last_error_login` (previously only the locking attempt did).
+  Test note: login tests must clear the `rate_limit` Redis prefix, otherwise the
+  per-IP limiter returns 429 before the lockout logic is reached.
 - **P0-5 / frontend build**: the pre-start dependency refresh left the frontend with
   an unbuildable combination (`@refinedev/mui@6` peers on MUI 6, root had MUI 7;
   `react-hook-form-mui` needs `@mui/x-date-pickers` <8). Aligned to the versions
