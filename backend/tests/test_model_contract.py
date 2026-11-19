@@ -2,15 +2,18 @@
 
 These snapshots are the safety net for the ``Field`` refactor: the DDL must not
 move at all, and the DTO JSON schema may only change where a task changes it on
-purpose. Run with ``UPDATE_SNAPSHOTS=1`` to rewrite after an intentional change.
+purpose. The DDL is rendered for both supported dialects (P4-9), so a
+dialect-specific type that only works on one backend fails here.
+Run with ``UPDATE_SNAPSHOTS=1`` to rewrite after an intentional change.
 """
 
 import json
 import os
+import re
 from pathlib import Path
 
 import pytest
-from sqlalchemy.dialects import mysql
+from sqlalchemy.dialects import mysql, postgresql
 from sqlalchemy.schema import CreateTable
 
 pytestmark = pytest.mark.unit
@@ -29,12 +32,12 @@ def assert_snapshot(name: str, actual: str) -> None:
     assert path.read_text(encoding="utf-8") == actual
 
 
-def dump_ddl() -> str:
-    """Render every registered table as MySQL ``CREATE TABLE`` text."""
+def dump_ddl(dialect=None) -> str:
+    """Render every registered table as ``CREATE TABLE`` text for ``dialect``."""
     import main  # noqa: F401  registers the routers and their models
     from sqlmodel import SQLModel
 
-    dialect = mysql.dialect()
+    dialect = dialect or mysql.dialect()
     statements = [
         str(CreateTable(table).compile(dialect=dialect)).strip()
         for table in SQLModel.metadata.sorted_tables
@@ -63,6 +66,23 @@ def dump_dto_schemas() -> str:
 
 def test_table_ddl_snapshot():
     assert_snapshot("ddl.sql", dump_ddl())
+
+
+def test_postgres_ddl_snapshot():
+    assert_snapshot("ddl_postgres.sql", dump_ddl(postgresql.dialect()))
+
+
+def test_only_types_module_imports_the_mysql_dialect():
+    """P4-9: application modules must stay dialect-agnostic."""
+    pattern = re.compile(r"from sqlalchemy\.dialects(\.mysql)? import")
+    app_dir = Path(__file__).resolve().parents[1] / "app"
+    offenders = sorted(
+        str(path.relative_to(app_dir))
+        for path in app_dir.rglob("*.py")
+        if pattern.search(path.read_text())
+    )
+    # types.py owns the only spelling that needs TINYINT / ON UPDATE.
+    assert offenders == ["common/model/types.py"], offenders
 
 
 def test_dto_json_schema_snapshot():

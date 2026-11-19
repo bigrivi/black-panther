@@ -3,8 +3,9 @@ from enum import IntEnum
 from typing import Any
 
 from sqlalchemy import TypeDecorator
-from sqlalchemy.dialects.mysql import TINYINT
 from sqlmodel import Field
+
+from app.common.model.types import TINY_INT
 
 
 class IntNameEnum(IntEnum):
@@ -45,7 +46,7 @@ def IntEnumField(enum: Any, **kwargs: Any) -> Any:
 
 
 class IntEnumType(TypeDecorator):
-    impl = TINYINT
+    impl = TINY_INT
     cache_ok = True
 
     def __init__(self, enum_class: type[PyEnum] | None = None, *args, **kwargs) -> None:

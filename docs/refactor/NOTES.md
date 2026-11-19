@@ -431,3 +431,55 @@ refactor started. Confirmed differences (all verified by reading current code):
   (`InvalidTokenError`, a missing/non-numeric `sub` → `KeyError`/`TypeError`/
   `ValueError`) → "Invalid token". `tests/test_jwt.py` pins all four cases and
   the P0-4 refresh/flow tests still pass.
+
+- **P4-9**: PostgreSQL support. The dialect coupling is gone from application
+  code: `sqlalchemy.dialects.mysql` now appears only in
+  `app/common/model/types.py`, which owns the two MySQL-specific spellings
+  (`TINYINT` for the `IntEnumType` column, and the `ON UPDATE` /
+  `DEFAULT 1` server defaults). Both are compiled per dialect through
+  `with_variant` / `@compiles`, so **one** model definition and **one** Alembic
+  revision serve both backends, and the MySQL `CREATE TABLE` snapshot is
+  byte-identical to the one before this task (`tests/snapshots/ddl.sql`
+  unchanged). A second snapshot (`ddl_postgres.sql`) is rendered from the same
+  metadata, so a type that only exists on one dialect fails the test.
+
+  Dialect differences that were checked and how they ended up:
+  - **Case-insensitive filters**: `mapOperator` maps Refine's `contains` to
+    `$contL` and `containss` to `$cont`. `$contL` is `ilike`, which is
+    case-insensitive on both backends; `$cont` is `LIKE`, which is
+    case-insensitive on MariaDB's default collation and case-*sensitive* on
+    PostgreSQL. `$cont` is only reachable from an explicit
+    `containss` filter, so the default search behaviour is already portable and
+    nothing was changed.
+  - **`$length`** uses `func.length`, which does not exist on PostgreSQL
+    (`length()` does). Not reachable from the frontend and unused by the
+    application, so it is left alone (it would need a BetterCRUD patch).
+  - **Reserved words**: `user`, `enum`, `role`, `resource`, `action` are table
+    names. SQLAlchemy quotes identifiers per dialect, and the PostgreSQL snapshot
+    shows `"user"` quoted everywhere it is referenced; no rename was needed.
+  - **Autoincrement**: `BIGINT` primary keys become `BIGSERIAL` on PostgreSQL and
+    keep `AUTO_INCREMENT` on MySQL, both from the same `Field(sa_type=BIGINT)`.
+  - **JSON**: `Column(JSON)` maps to `JSON` on both backends; no JSON operators
+    are used in SQL.
+  - **`GROUP BY`**: no raw `GROUP BY` exists in application code.
+  - **Naive timestamps**: `timezone=True` was dropped from every timestamp
+    column. The application only ever writes `datetime.now()` (naive wall clock),
+    so MariaDB returned naive values while PostgreSQL returned aware ones, and
+    `datetime.now() - user.last_error_login` raised `TypeError` on PostgreSQL
+    (the login-lock test caught it). Declaring the columns naive makes both
+    backends return what was stored. The MySQL DDL is unchanged by this
+    (`DATETIME` was already timezone-less).
+
+  `asyncpg` is installed through `backend/requirements-postgres.txt` and the dev
+  dependency group, so `uv sync` covers both and a pip install on MySQL is
+  unaffected. `docker-compose.yml` gained a `postgres` service behind the
+  `postgres` profile (MariaDB still starts, which is harmless), `.env.example`
+  documents both `DATABASE_URL` forms, and CI runs the whole backend suite twice
+  through a `db: [mysql, postgres]` matrix.
+
+  Verified: `pytest` 123 passed on MariaDB and 123 passed on PostgreSQL;
+  `alembic upgrade head`, `alembic check` ("no new upgrade operations") and
+  `python -m app.cli seed` (idempotent on a second run) on a fresh PostgreSQL
+  database; MySQL DDL snapshot diff against the previous commit is empty.
+  `docker compose config` could not be run (no Docker daemon on this machine),
+  so the compose change is validated by YAML parsing only.

@@ -10,14 +10,25 @@ from collections.abc import Sequence
 import sqlalchemy as sa
 import sqlmodel
 from alembic import op
-from sqlalchemy.dialects import mysql
 
 import app.enums
+from app.common.model.types import BoolDefault
 
 revision: str = "61a0b4ccdbb5"
 down_revision: str | None = None
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
+
+
+def _updated_at_default() -> sa.TextClause:
+    """MySQL keeps ``ON UPDATE CURRENT_TIMESTAMP``; every other dialect uses ``now()``.
+
+    The same revision has to run on both, and MySQL databases created before
+    PostgreSQL support already carry the original clause.
+    """
+    if op.get_context().dialect.name == "mysql":
+        return sa.text("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP")
+    return sa.func.now()
 
 
 def upgrade() -> None:
@@ -26,18 +37,18 @@ def upgrade() -> None:
         "department",
         sa.Column("id", sa.BIGINT(), nullable=False),
         sa.Column(
-            "valid_state", sa.Boolean(), server_default=sa.text("1"), nullable=True
+            "valid_state", sa.Boolean(), server_default=BoolDefault(True), nullable=True
         ),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
+            server_default=sa.func.now(),
             nullable=False,
         ),
         sa.Column(
             "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"),
+            sa.DateTime(),
+            server_default=_updated_at_default(),
             nullable=True,
         ),
         sa.Column("expiry_at", sa.DateTime(), nullable=True),
@@ -58,18 +69,18 @@ def upgrade() -> None:
         "enum",
         sa.Column("id", sa.BIGINT(), nullable=False),
         sa.Column(
-            "valid_state", sa.Boolean(), server_default=sa.text("1"), nullable=True
+            "valid_state", sa.Boolean(), server_default=BoolDefault(True), nullable=True
         ),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
+            server_default=sa.func.now(),
             nullable=False,
         ),
         sa.Column(
             "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"),
+            sa.DateTime(),
+            server_default=_updated_at_default(),
             nullable=True,
         ),
         sa.Column("expiry_at", sa.DateTime(), nullable=True),
@@ -83,18 +94,18 @@ def upgrade() -> None:
         "parameter",
         sa.Column("id", sa.BIGINT(), nullable=False),
         sa.Column(
-            "valid_state", sa.Boolean(), server_default=sa.text("1"), nullable=True
+            "valid_state", sa.Boolean(), server_default=BoolDefault(True), nullable=True
         ),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
+            server_default=sa.func.now(),
             nullable=False,
         ),
         sa.Column(
             "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"),
+            sa.DateTime(),
+            server_default=_updated_at_default(),
             nullable=True,
         ),
         sa.Column("expiry_at", sa.DateTime(), nullable=True),
@@ -103,7 +114,7 @@ def upgrade() -> None:
         sa.Column("value", sqlmodel.sql.sqltypes.AutoString(), nullable=False),
         sa.Column("description", sqlmodel.sql.sqltypes.AutoString(), nullable=True),
         sa.Column(
-            "is_system", sa.Boolean(), server_default=sa.text("1"), nullable=True
+            "is_system", sa.Boolean(), server_default=BoolDefault(True), nullable=True
         ),
         sa.PrimaryKeyConstraint("id"),
     )
@@ -112,18 +123,18 @@ def upgrade() -> None:
         "position",
         sa.Column("id", sa.BIGINT(), nullable=False),
         sa.Column(
-            "valid_state", sa.Boolean(), server_default=sa.text("1"), nullable=True
+            "valid_state", sa.Boolean(), server_default=BoolDefault(True), nullable=True
         ),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
+            server_default=sa.func.now(),
             nullable=False,
         ),
         sa.Column(
             "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"),
+            sa.DateTime(),
+            server_default=_updated_at_default(),
             nullable=True,
         ),
         sa.Column("expiry_at", sa.DateTime(), nullable=True),
@@ -137,18 +148,18 @@ def upgrade() -> None:
         "resource",
         sa.Column("id", sa.BIGINT(), nullable=False),
         sa.Column(
-            "valid_state", sa.Boolean(), server_default=sa.text("1"), nullable=True
+            "valid_state", sa.Boolean(), server_default=BoolDefault(True), nullable=True
         ),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
+            server_default=sa.func.now(),
             nullable=False,
         ),
         sa.Column(
             "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"),
+            sa.DateTime(),
+            server_default=_updated_at_default(),
             nullable=True,
         ),
         sa.Column("expiry_at", sa.DateTime(), nullable=True),
@@ -162,18 +173,18 @@ def upgrade() -> None:
         "role",
         sa.Column("id", sa.BIGINT(), nullable=False),
         sa.Column(
-            "valid_state", sa.Boolean(), server_default=sa.text("1"), nullable=True
+            "valid_state", sa.Boolean(), server_default=BoolDefault(True), nullable=True
         ),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
+            server_default=sa.func.now(),
             nullable=False,
         ),
         sa.Column(
             "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"),
+            sa.DateTime(),
+            server_default=_updated_at_default(),
             nullable=True,
         ),
         sa.Column("expiry_at", sa.DateTime(), nullable=True),
@@ -187,18 +198,18 @@ def upgrade() -> None:
         "action",
         sa.Column("id", sa.BIGINT(), nullable=False),
         sa.Column(
-            "valid_state", sa.Boolean(), server_default=sa.text("1"), nullable=True
+            "valid_state", sa.Boolean(), server_default=BoolDefault(True), nullable=True
         ),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
+            server_default=sa.func.now(),
             nullable=False,
         ),
         sa.Column(
             "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"),
+            sa.DateTime(),
+            server_default=_updated_at_default(),
             nullable=True,
         ),
         sa.Column("expiry_at", sa.DateTime(), nullable=True),
@@ -215,18 +226,18 @@ def upgrade() -> None:
         "enum_item",
         sa.Column("id", sa.BIGINT(), nullable=False),
         sa.Column(
-            "valid_state", sa.Boolean(), server_default=sa.text("1"), nullable=True
+            "valid_state", sa.Boolean(), server_default=BoolDefault(True), nullable=True
         ),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
+            server_default=sa.func.now(),
             nullable=False,
         ),
         sa.Column(
             "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"),
+            sa.DateTime(),
+            server_default=_updated_at_default(),
             nullable=True,
         ),
         sa.Column("expiry_at", sa.DateTime(), nullable=True),
@@ -246,18 +257,18 @@ def upgrade() -> None:
         "toy",
         sa.Column("id", sa.BIGINT(), nullable=False),
         sa.Column(
-            "valid_state", sa.Boolean(), server_default=sa.text("1"), nullable=True
+            "valid_state", sa.Boolean(), server_default=BoolDefault(True), nullable=True
         ),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
+            server_default=sa.func.now(),
             nullable=False,
         ),
         sa.Column(
             "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"),
+            sa.DateTime(),
+            server_default=_updated_at_default(),
             nullable=True,
         ),
         sa.Column("expiry_at", sa.DateTime(), nullable=True),
@@ -302,18 +313,18 @@ def upgrade() -> None:
         "toy_detail",
         sa.Column("id", sa.BIGINT(), nullable=False),
         sa.Column(
-            "valid_state", sa.Boolean(), server_default=sa.text("1"), nullable=True
+            "valid_state", sa.Boolean(), server_default=BoolDefault(True), nullable=True
         ),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
+            server_default=sa.func.now(),
             nullable=False,
         ),
         sa.Column(
             "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"),
+            sa.DateTime(),
+            server_default=_updated_at_default(),
             nullable=True,
         ),
         sa.Column("expiry_at", sa.DateTime(), nullable=True),
@@ -350,18 +361,18 @@ def upgrade() -> None:
         "user",
         sa.Column("id", sa.BIGINT(), nullable=False),
         sa.Column(
-            "valid_state", sa.Boolean(), server_default=sa.text("1"), nullable=True
+            "valid_state", sa.Boolean(), server_default=BoolDefault(True), nullable=True
         ),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
+            server_default=sa.func.now(),
             nullable=False,
         ),
         sa.Column(
             "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"),
+            sa.DateTime(),
+            server_default=_updated_at_default(),
             nullable=True,
         ),
         sa.Column("expiry_at", sa.DateTime(), nullable=True),
@@ -374,10 +385,10 @@ def upgrade() -> None:
         sa.Column("gender_id", sa.BIGINT(), nullable=True),
         sa.Column("password", sqlmodel.sql.sqltypes.AutoString(), nullable=False),
         sa.Column("last_ip", sqlmodel.sql.sqltypes.AutoString(), nullable=True),
-        sa.Column("last_login_date", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("last_login_date", sa.DateTime(), nullable=True),
         sa.Column("num_error_login", sa.Integer(), nullable=True),
-        sa.Column("last_error_login", sa.DateTime(timezone=True), nullable=True),
-        sa.Column("last_pwd_modify_date", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("last_error_login", sa.DateTime(), nullable=True),
+        sa.Column("last_pwd_modify_date", sa.DateTime(), nullable=True),
         sa.ForeignKeyConstraint(
             ["department_id"],
             ["department.id"],
@@ -393,18 +404,18 @@ def upgrade() -> None:
         "attachment_file",
         sa.Column("id", sa.BIGINT(), nullable=False),
         sa.Column(
-            "valid_state", sa.Boolean(), server_default=sa.text("1"), nullable=True
+            "valid_state", sa.Boolean(), server_default=BoolDefault(True), nullable=True
         ),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
+            server_default=sa.func.now(),
             nullable=False,
         ),
         sa.Column(
             "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"),
+            sa.DateTime(),
+            server_default=_updated_at_default(),
             nullable=True,
         ),
         sa.Column("expiry_at", sa.DateTime(), nullable=True),
@@ -414,7 +425,9 @@ def upgrade() -> None:
         sa.Column("mime_type", sqlmodel.sql.sqltypes.AutoString(), nullable=True),
         sa.Column("path", sqlmodel.sql.sqltypes.AutoString(), nullable=True),
         sa.Column("author_id", sa.BIGINT(), nullable=True),
-        sa.Column("is_used", sa.Boolean(), server_default=sa.text("0"), nullable=True),
+        sa.Column(
+            "is_used", sa.Boolean(), server_default=BoolDefault(False), nullable=True
+        ),
         sa.ForeignKeyConstraint(
             ["author_id"],
             ["user.id"],
@@ -428,18 +441,18 @@ def upgrade() -> None:
         "sys_login_log",
         sa.Column("id", sa.BIGINT(), nullable=False),
         sa.Column(
-            "valid_state", sa.Boolean(), server_default=sa.text("1"), nullable=True
+            "valid_state", sa.Boolean(), server_default=BoolDefault(True), nullable=True
         ),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
+            server_default=sa.func.now(),
             nullable=False,
         ),
         sa.Column(
             "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"),
+            sa.DateTime(),
+            server_default=_updated_at_default(),
             nullable=True,
         ),
         sa.Column("expiry_at", sa.DateTime(), nullable=True),
@@ -465,24 +478,24 @@ def upgrade() -> None:
         "sys_operation_log",
         sa.Column("id", sa.BIGINT(), nullable=False),
         sa.Column(
-            "valid_state", sa.Boolean(), server_default=sa.text("1"), nullable=True
+            "valid_state", sa.Boolean(), server_default=BoolDefault(True), nullable=True
         ),
         sa.Column(
             "created_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("now()"),
+            sa.DateTime(),
+            server_default=sa.func.now(),
             nullable=False,
         ),
         sa.Column(
             "updated_at",
-            sa.DateTime(timezone=True),
-            server_default=sa.text("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"),
+            sa.DateTime(),
+            server_default=_updated_at_default(),
             nullable=True,
         ),
         sa.Column("expiry_at", sa.DateTime(), nullable=True),
         sa.Column("trace_id", sqlmodel.sql.sqltypes.AutoString(), nullable=False),
         sa.Column("user_name", sqlmodel.sql.sqltypes.AutoString(), nullable=True),
-        sa.Column("user_id", mysql.BIGINT(), nullable=True),
+        sa.Column("user_id", sa.BIGINT(), nullable=True),
         sa.Column("method", sqlmodel.sql.sqltypes.AutoString(), nullable=False),
         sa.Column("title", sqlmodel.sql.sqltypes.AutoString(), nullable=True),
         sa.Column("path", sqlmodel.sql.sqltypes.AutoString(), nullable=False),

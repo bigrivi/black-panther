@@ -400,13 +400,21 @@ the administrator, and later runs change nothing.
 `docker compose down -v` deletes the database volume; `docker compose up` after
 that reproduces the same state from scratch.
 
+MariaDB is the default backend. For PostgreSQL, point `DATABASE_URL` at
+`postgresql+asyncpg://<user>:<password>@postgres:5432/<db>` in `.env` (both lines
+are in `.env.example`) and start the stack with the profile:
+
+```bash
+docker compose --profile postgres up --build
+```
+
 The web container is nginx: it serves the built SPA and proxies `/api` and
 `/static` to the API, so the browser only talks to one origin and no CORS or API
 URL configuration is needed.
 
 ### Manual setup
 
-Requires Python 3.12+, Node 18+, MariaDB/MySQL and Redis.
+Requires Python 3.12+, Node 18+, MariaDB/MySQL or PostgreSQL 14+ and Redis.
 
 #### 1. Backend
 
@@ -415,6 +423,12 @@ cd backend
 cp .env.example .env   # then fill in TOKEN_SECRET_KEY, DATABASE_URL, Redis, ...
 uv sync && uv run dev  # or: uv venv && uv pip install -r requirements.txt && fastapi dev main.py --port 8000
 ```
+
+`DATABASE_URL` accepts `mysql+aiomysql://...` (default) or
+`postgresql+asyncpg://...`. `asyncpg` ships in `backend/requirements-postgres.txt`
+and is part of the dev dependency group, so `uv sync` covers both; a pip-based
+install needs `pip install -r requirements.txt -r requirements-postgres.txt` for
+PostgreSQL.
 
 #### 2. Frontend
 

@@ -1,9 +1,9 @@
 from datetime import datetime
 
-from sqlalchemy.sql import text
 from sqlmodel import Field, SQLModel
 
 from app.common.model import BaseMixin
+from app.common.model.types import BoolDefault
 
 
 class ParameterBase(SQLModel):
@@ -12,7 +12,7 @@ class ParameterBase(SQLModel):
     value: str
     description: str | None = Field(default=None)
     is_system: bool | None = Field(
-        default=True, sa_column_kwargs={"server_default": text("1")}
+        default=True, sa_column_kwargs={"server_default": BoolDefault(True)}
     )
 
 

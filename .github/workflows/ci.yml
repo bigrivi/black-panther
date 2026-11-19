@@ -10,6 +10,10 @@ permissions:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        db: [mysql, postgres]
     defaults:
       run:
         working-directory: backend
@@ -28,6 +32,19 @@ jobs:
           --health-interval=5s
           --health-timeout=5s
           --health-retries=20
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: blackpanther
+          POSTGRES_PASSWORD: blackpanther
+          POSTGRES_DB: blackpanther
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U blackpanther"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
       redis:
         image: redis:7-alpine
         ports:
@@ -39,8 +56,9 @@ jobs:
           --health-retries=10
     env:
       ENVIRONMENT: test
-      # Root so conftest can CREATE DATABASE blackpanther_test.
-      DATABASE_URL: mysql+aiomysql://root:root@127.0.0.1:3306/blackpanther?charset=utf8
+      # conftest.py appends _test and creates that database itself. Root on
+      # MariaDB so CREATE DATABASE is allowed; the postgres user owns its cluster.
+      DATABASE_URL: ${{ matrix.db == 'mysql' && 'mysql+aiomysql://root:root@127.0.0.1:3306/blackpanther?charset=utf8' || 'postgresql+asyncpg://blackpanther:blackpanther@127.0.0.1:5432/blackpanther' }}
       REDIS_HOST: 127.0.0.1
       REDIS_PORT: "6379"
       TOKEN_SECRET_KEY: ci-only-secret-key-not-for-production-use

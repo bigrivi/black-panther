@@ -72,14 +72,14 @@ class User(UserBase, BaseMixin, table=True):
 
     last_ip: str | None = None
     last_login_date: datetime = Field(
-        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+        default=None, sa_column=Column(DateTime, nullable=True)
     )
     num_error_login: int | None = None
     last_error_login: datetime = Field(
-        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+        default=None, sa_column=Column(DateTime, nullable=True)
     )
     last_pwd_modify_date: datetime = Field(
-        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+        default=None, sa_column=Column(DateTime, nullable=True)
     )
 
     def exist_role(self, role_code: str):

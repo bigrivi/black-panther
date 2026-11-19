@@ -13,8 +13,9 @@ async def _truncate_all() -> None:
     from app.database.core import engine
 
     async with engine.begin() as conn:
+        quote = conn.dialect.identifier_preparer.quote
         for table in reversed(SQLModel.metadata.sorted_tables):
-            await conn.execute(text(f"DELETE FROM `{table.name}`"))
+            await conn.execute(text(f"DELETE FROM {quote(table.name)}"))
 
 
 @pytest.fixture

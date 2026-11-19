@@ -1,7 +1,9 @@
 from datetime import datetime
 
-from sqlalchemy.sql import func, text
+from sqlalchemy.sql import func
 from sqlmodel import BIGINT, DateTime, Field, SQLModel
+
+from app.common.model.types import BoolDefault, UpdatedAtDefault
 
 
 class BaseMixin(SQLModel):
@@ -12,10 +14,10 @@ class BaseMixin(SQLModel):
         nullable=False,
     )
     valid_state: bool | None = Field(
-        default=True, sa_column_kwargs={"server_default": text("1")}
+        default=True, sa_column_kwargs={"server_default": BoolDefault(True)}
     )
     created_at: datetime | None = Field(
-        sa_type=DateTime(timezone=True),
+        sa_type=DateTime,
         default_factory=datetime.now,
         sa_column_kwargs={"server_default": func.now()},
         nullable=False,
@@ -23,9 +25,10 @@ class BaseMixin(SQLModel):
     updated_at: datetime | None = Field(
         default_factory=datetime.now,
         nullable=True,
-        sa_type=DateTime(timezone=True),
+        sa_type=DateTime,
         sa_column_kwargs={
-            "server_default": text("CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP")
+            "server_default": UpdatedAtDefault(),
+            "onupdate": func.now(),
         },
     )
     expiry_at: datetime | None = Field(default=None, nullable=True)

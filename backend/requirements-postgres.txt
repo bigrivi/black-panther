@@ -1,0 +1,4 @@
+# PostgreSQL driver. Install on top of requirements.txt only when
+# DATABASE_URL points at postgresql+asyncpg://
+#   pip install -r requirements.txt -r requirements-postgres.txt
+asyncpg>=0.30

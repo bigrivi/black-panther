@@ -1,7 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy.dialects.mysql import BIGINT
-from sqlmodel import JSON, Column, Field, SQLModel, String
+from sqlmodel import BIGINT, JSON, Column, Field, SQLModel, String
 
 from app.common.model import BaseMixin
 from app.enums import IntEnumField

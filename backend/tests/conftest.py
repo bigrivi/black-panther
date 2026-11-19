@@ -5,13 +5,14 @@ that ``Settings()`` (instantiated on first import of ``app.config.settings``)
 picks up the test values:
 
 - ``ENVIRONMENT=test`` (tests own their schema via ``create_all``)
-- a dedicated ``*_test`` MariaDB database derived from ``DATABASE_URL``
+- a dedicated ``*_test`` database derived from ``DATABASE_URL`` (MySQL/MariaDB
+  or PostgreSQL)
 - Redis database 15 so tests never touch dev cache data
 - a fixed ``TOKEN_SECRET_KEY``
 
 Integration fixtures create the ``*_test`` database and tables, and skip
-gracefully when MariaDB / Redis are not reachable. Unit tests (``-m unit``)
-run without any external service.
+gracefully when the database / Redis are not reachable. Unit tests
+(``-m unit``) run without any external service.
 """
 
 import os
@@ -37,7 +38,7 @@ _database_url = (
     os.environ.get("TEST_DATABASE_URL") or os.environ.get("DATABASE_URL") or ""
 )
 _test_database_name = ""
-if _database_url.startswith("mysql"):
+if _database_url.startswith(("mysql", "postgresql")):
     _url = make_url(_database_url)
     _db_name = _url.database or "blackpanther"
     if not _db_name.endswith("_test"):
@@ -73,8 +74,9 @@ async def _clean_tables() -> None:
     from app.database.core import engine
 
     async with engine.begin() as conn:
+        quote = conn.dialect.identifier_preparer.quote
         for table in reversed(SQLModel.metadata.sorted_tables):
-            await conn.execute(text(f"DELETE FROM `{table.name}`"))
+            await conn.execute(text(f"DELETE FROM {quote(table.name)}"))
 
 
 @pytest.fixture(scope="session")
@@ -85,36 +87,55 @@ async def _database() -> None:
     from app.database.core import engine
 
     if not _test_database_name:
-        pytest.skip("No MySQL DATABASE_URL configured; integration tests skipped")
+        pytest.skip("No DATABASE_URL configured; integration tests skipped")
 
     async def _create_database() -> None:
-        # Use raw aiomysql: SQLAlchemy's dialect handshake is denied for a
-        # connection without a default database on some MariaDB setups.
+        # Connect with the raw driver: SQLAlchemy's dialect handshake is denied
+        # for a connection without a default database on some MariaDB setups.
         from app.config.settings import settings
 
         server_url = make_url(str(settings.DATABASE_URL))
-        import aiomysql
+        # A Unix-socket URL carries the directory in ?host=load; TCP in .host.
+        host = server_url.host or server_url.query.get("host") or "127.0.0.1"
+        if server_url.get_backend_name() == "mysql":
+            import aiomysql
 
-        conn = await aiomysql.connect(
-            host=server_url.host or "127.0.0.1",
-            port=server_url.port or 3306,
-            user=server_url.username,
-            password=server_url.password,
-        )
-        try:
-            cur = await conn.cursor()
-            await cur.execute(
-                f"CREATE DATABASE IF NOT EXISTS `{_test_database_name}` "
-                "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+            conn = await aiomysql.connect(
+                host=host,
+                port=server_url.port or 3306,
+                user=server_url.username,
+                password=server_url.password,
             )
-            await conn.commit()
-        finally:
-            conn.close()
+            try:
+                cur = await conn.cursor()
+                await cur.execute(
+                    f"CREATE DATABASE IF NOT EXISTS `{_test_database_name}` "
+                    "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+                )
+                await conn.commit()
+            finally:
+                conn.close()
+        else:
+            import asyncpg
+
+            conn = await asyncpg.connect(
+                host=host,
+                port=server_url.port or 5432,
+                user=server_url.username,
+                password=server_url.password,
+                database="postgres",
+            )
+            try:
+                await conn.execute(f'CREATE DATABASE "{_test_database_name}"')
+            except asyncpg.DuplicateDatabaseError:
+                pass
+            finally:
+                await conn.close()
 
     try:
         await _create_database()
     except Exception as exc:
-        pytest.skip(f"MariaDB not reachable; integration tests skipped ({exc})")
+        pytest.skip(f"Database not reachable; integration tests skipped ({exc})")
 
     try:
         import main  # noqa: F401  # registers every model in SQLModel.metadata
@@ -122,7 +143,7 @@ async def _database() -> None:
         async with engine.begin() as conn:
             await conn.run_sync(SQLModel.metadata.create_all)
     except Exception as exc:
-        pytest.skip(f"MariaDB not usable for tests; integration tests skipped ({exc})")
+        pytest.skip(f"Database not usable for tests; integration tests skipped ({exc})")
 
     yield
 

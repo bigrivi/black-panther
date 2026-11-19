@@ -8,9 +8,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Dependencies first: the layer is cached until requirements.txt changes.
-COPY backend/requirements.txt ./requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
+# Dependencies first: the layer is cached until the requirement files change.
+# asyncpg is installed too so the same image serves the postgres compose profile.
+COPY backend/requirements.txt backend/requirements-postgres.txt ./
+RUN pip install --no-cache-dir -r requirements.txt -r requirements-postgres.txt
 
 COPY backend/ ./
 # `app/common/value_types.py` and the frontend both read this file. It lives
