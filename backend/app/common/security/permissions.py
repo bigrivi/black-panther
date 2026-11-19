@@ -19,6 +19,10 @@ CUSTOM_PERMISSIONS: list[tuple[str, str]] = [
     ("attachment_file", "download"),
     ("online_user", "list"),
     ("online_user", "kick"),
+    ("job", "list"),
+    ("job", "update"),
+    ("job", "run"),
+    ("job_log", "list"),
 ]
 
 CUSTOM_PERMISSION_VALUES: frozenset[str] = frozenset(

@@ -6,6 +6,7 @@ import { AttachmentFileList } from "@/pages/attachments";
 import { DashboardPage } from "@/pages/dashboard";
 import { DeptCreate, DeptEdit, DeptList } from "@/pages/departments";
 import { EnumCreate, EnumEdit, EnumList } from "@/pages/enums";
+import { JobList } from "@/pages/jobs";
 import { LoginPage } from "@/pages/login";
 import { AuditLogList, LoginLogList, OperationLogList } from "@/pages/logs";
 import { OnlineUserList } from "@/pages/online-users";
@@ -138,6 +139,8 @@ export const AppRoutes = () => {
                 <Route path="/online-users" element={<OnlineUserList />} />
 
                 <Route path="/attachments" element={<AttachmentFileList />} />
+
+                <Route path="/jobs" element={<JobList />} />
 
                 <Route
                     path="/enums"

@@ -817,3 +817,63 @@ refactor started. Confirmed differences (all verified by reading current code):
     `app/utils/fs.py` have no remaining callers. Removing them is a dependency
     decision that belongs with the other unused-package question.
 
+- **P4-5**: multi-instance safe scheduling plus the job admin page.
+  - **Lock**: every fire takes `SET scheduler_lock:{job_id}:{slot} NX EX
+    settings.SCHEDULER_LOCK_TTL_SECONDS` (default 300). The slot is the fire
+    time APScheduler announces through `EVENT_JOB_SUBMITTED`, formatted in UTC,
+    so every instance computes the same key for the same fire. The key is never
+    released explicitly: it is used by exactly one slot, and a short-lived
+    delete could remove another instance's key after a TTL expiry.
+  - **Calls outside the scheduler** (tests, a direct `execute`) fall back to the
+    current minute as the slot, which two instances still compute identically.
+  - **Registry**: `scheduled_job` now also keeps `trigger_args` — the five
+    crontab fields for `cron`, the decorator kwargs for anything else — and
+    returns the function unchanged (it used to return `None`, i.e. every
+    decorated module attribute was `None`). `second` must be `0`/`00`; a
+    sub-minute cron is refused at import because a crontab cannot express it,
+    and no registered job needs it. `registered_jobs` / `start_tasks` became
+    instance attributes so two service instances (the acceptance scenario) do
+    not share a registry.
+  - **Sync is add-only**: at startup missing rows are inserted with the
+    decorator defaults; existing rows keep `enabled` / `trigger_args`, so an
+    administrator's edit survives any number of restarts. A job removed from
+    code keeps its row and its history but is never scheduled and cannot be
+    reached through the API (`_registered` answers 404).
+  - **Recording**: the wrapper writes `sys_job_log` (`job_id`, `started_at`,
+    `ended_at`, `status`, `error`, `trace_id` from the correlation id) and
+    mirrors `last_run_at` / `last_status` on `sys_job`. An exception is caught,
+    logged and truncated to the 255-char `error` column, so one failing job
+    cannot stop the scheduler; a failure while recording is logged, never
+    raised.
+  - **API**: `GET /api/job`, `PUT /api/job/{job_id}` (`enabled` and/or
+    `crontab`), `POST /api/job/{job_id}/run`, `GET /api/job_log?job_id=&limit=`.
+    A bad crontab is rejected by a pydantic `field_validator` with 422 before
+    anything is stored, and `POST /run` runs the registered callable — a client
+    can never supply a function, command or script. Permissions `job:list`,
+    `job:update`, `job:run`, `job_log:list` are in `CUSTOM_PERMISSIONS`; both
+    features are in `SYSTEM_MODULES` so they never show up as business modules.
+  - **`main.lifespan` now opens Redis before starting the scheduler**, so a job
+    firing in that window still finds its lock store (it used to be the other
+    way round).
+  - **Frontend**: 系统 → 定时任务 (`/jobs`) lists job id, crontab, enable
+    switch, last run and last result; the cron dialog saves through the API
+    (server-side validation is the source of truth), "立即执行" posts and shows
+    the returned status, and the log drawer loads the last 50 runs with
+    `useCustom`. Each control is hidden without `job:update` / `job:run` /
+    `job_log:list`.
+  - **Verified**: `tests/test_jobs.py` (8 cases) covers two instances on one
+    slot (one run, one skip), the switch removing and re-adding the APScheduler
+    entry, run-now writing a log with a trace id, a failing job recorded as
+    `failure` without raising, 422 on a bad crontab, an edit surviving
+    `sync_jobs`, unregistered rows hidden and 404, and the four 403s without
+    permissions. Total 190 passed on MariaDB and 190 passed on PostgreSQL;
+    `alembic upgrade head` + `alembic check` clean on MySQL (`photinia_db_test`)
+    and on a fresh PostgreSQL database (`p45_mig`); `uv run check` clean;
+    `npx tsc --noEmit`, `npm run lint`, `npm test` (21 passed), `npm run build`
+    and `prettier --check` on the new files pass. No browser-level check of the
+    page.
+  - **Deviation**: "立即执行" uses a unique slot (`manual:<uuid>`), so it is not
+    deduplicated against the scheduled run — an explicit admin action should not
+    be silently skipped. Only `cron` jobs can be edited; an `interval` job (none
+    registered today) can only be toggled.
+

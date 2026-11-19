@@ -89,6 +89,36 @@ CREATE TABLE sys_audit_log (
 	PRIMARY KEY (id)
 )
 
+CREATE TABLE sys_job (
+	id BIGSERIAL NOT NULL, 
+	valid_state BOOLEAN DEFAULT true, 
+	created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT now() NOT NULL, 
+	updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT now(), 
+	expiry_at TIMESTAMP WITHOUT TIME ZONE, 
+	job_id VARCHAR NOT NULL, 
+	trigger_type VARCHAR NOT NULL, 
+	trigger_args VARCHAR NOT NULL, 
+	enabled BOOLEAN DEFAULT true NOT NULL, 
+	last_run_at TIMESTAMP WITHOUT TIME ZONE, 
+	last_status VARCHAR, 
+	PRIMARY KEY (id)
+)
+
+CREATE TABLE sys_job_log (
+	id BIGSERIAL NOT NULL, 
+	valid_state BOOLEAN DEFAULT true, 
+	created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT now() NOT NULL, 
+	updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT now(), 
+	expiry_at TIMESTAMP WITHOUT TIME ZONE, 
+	job_id VARCHAR NOT NULL, 
+	started_at TIMESTAMP WITHOUT TIME ZONE NOT NULL, 
+	ended_at TIMESTAMP WITHOUT TIME ZONE, 
+	status VARCHAR NOT NULL, 
+	error VARCHAR, 
+	trace_id VARCHAR, 
+	PRIMARY KEY (id)
+)
+
 CREATE TABLE action (
 	id BIGSERIAL NOT NULL, 
 	valid_state BOOLEAN DEFAULT true, 

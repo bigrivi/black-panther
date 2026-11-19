@@ -28,8 +28,9 @@ async def lifespan(_: FastAPI):
             |__/   |_______/|_______/    |___/  |__/  |__/|__/      |______/
         """)
     )
-    await scheduler_service.start()
+    # Redis first: scheduled jobs use it for their distributed lock.
     await redis_client.open()
+    await scheduler_service.start()
     # Fail fast on a misconfigured storage backend instead of at the first upload.
     get_storage()
     # The schema is owned by Alembic: run ``alembic upgrade head`` before

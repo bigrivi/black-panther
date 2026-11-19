@@ -220,10 +220,17 @@ class Settings(BaseSettings):
         "audit_log",
         "online_user",
         "attachment_file",
+        "job",
+        "job_log",
     ]
 
     # Login and operation logs older than this are deleted by the daily job
     LOG_RETENTION_DAYS: int = 90
+
+    # How long one scheduled run holds its Redis lock. Must exceed the longest
+    # expected run; a run that overruns keeps the slot's key until the TTL ends,
+    # so the next slot is still free.
+    SCHEDULER_LOCK_TTL_SECONDS: int = 300
 
     # Minimum password length, applied to every password write path
     PASSWORD_MIN_LENGTH: int = 8

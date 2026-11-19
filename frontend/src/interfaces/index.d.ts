@@ -199,8 +199,29 @@ export interface ILoginLog {
     status: number;
 }
 
-/** One uploaded file, as listed by the attachment admin page. */
-export interface IAttachmentAuthor {
+/** One scheduled job declared in code, with its persisted settings. */
+export interface IJob {
+    id: number;
+    job_id: string;
+    trigger_type: string;
+    crontab?: string | null;
+    enabled: boolean;
+    last_run_at?: string | null;
+    last_status?: string | null;
+}
+
+/** One recorded run of a scheduled job. */
+export interface IJobLog {
+    id: number;
+    job_id: string;
+    started_at: string;
+    ended_at?: string | null;
+    status: string;
+    error?: string | null;
+    trace_id?: string | null;
+}
+
+/** One uploaded file, as listed by the attachment admin page. */ export interface IAttachmentAuthor {
     id?: number | null;
     user_name?: string | null;
     login_name?: string | null;

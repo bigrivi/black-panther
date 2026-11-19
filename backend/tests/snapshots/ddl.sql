@@ -89,6 +89,36 @@ CREATE TABLE sys_audit_log (
 	PRIMARY KEY (id)
 )
 
+CREATE TABLE sys_job (
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	valid_state BOOL DEFAULT 1, 
+	created_at DATETIME NOT NULL DEFAULT now(), 
+	updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, 
+	expiry_at DATETIME, 
+	job_id VARCHAR(255) NOT NULL, 
+	trigger_type VARCHAR(255) NOT NULL, 
+	trigger_args VARCHAR(255) NOT NULL, 
+	enabled BOOL NOT NULL DEFAULT 1, 
+	last_run_at DATETIME, 
+	last_status VARCHAR(255), 
+	PRIMARY KEY (id)
+)
+
+CREATE TABLE sys_job_log (
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	valid_state BOOL DEFAULT 1, 
+	created_at DATETIME NOT NULL DEFAULT now(), 
+	updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, 
+	expiry_at DATETIME, 
+	job_id VARCHAR(255) NOT NULL, 
+	started_at DATETIME NOT NULL, 
+	ended_at DATETIME, 
+	status VARCHAR(255) NOT NULL, 
+	error VARCHAR(255), 
+	trace_id VARCHAR(255), 
+	PRIMARY KEY (id)
+)
+
 CREATE TABLE action (
 	id BIGINT NOT NULL AUTO_INCREMENT, 
 	valid_state BOOL DEFAULT 1, 

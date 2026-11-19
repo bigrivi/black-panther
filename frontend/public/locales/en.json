@@ -15,7 +15,8 @@
         "system.operationLog": "Operation Log",
         "system.auditLog": "Audit Log",
         "system.onlineUser": "Online Users",
-        "system.attachment": "Files"
+        "system.attachment": "Files",
+        "system.job": "Scheduled Jobs"
     },
     "pages": {
         "login": {
@@ -437,5 +438,38 @@
         "preview": "Preview",
         "download": "Download",
         "downloadFailed": "Download failed"
+    },
+    "jobs": {
+        "fields": {
+            "jobId": "Job",
+            "crontab": "Cron",
+            "enabled": "Enabled",
+            "lastRunAt": "Last Run",
+            "lastStatus": "Last Result"
+        },
+        "status": {
+            "success": "Success",
+            "failure": "Failure",
+            "skipped": "Skipped"
+        },
+        "actions": {
+            "editCron": "Edit",
+            "run": "Run now",
+            "logs": "Run logs"
+        },
+        "cron": {
+            "title": "Edit the cron expression",
+            "help": "Five fields: minute hour day month weekday, e.g. 30 4 * * * is 04:30 daily"
+        },
+        "logs": {
+            "title": "Run logs: {{job}}",
+            "empty": "No runs recorded"
+        },
+        "messages": {
+            "saved": "Job saved",
+            "saveFailed": "Could not save the job",
+            "cronInvalid": "Invalid cron expression",
+            "runFailed": "Could not run the job"
+        }
     }
 }
