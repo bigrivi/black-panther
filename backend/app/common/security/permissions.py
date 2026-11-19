@@ -28,3 +28,24 @@ CUSTOM_PERMISSIONS: list[tuple[str, str]] = [
 CUSTOM_PERMISSION_VALUES: frozenset[str] = frozenset(
     f"{resource}:{action}" for resource, action in CUSTOM_PERMISSIONS
 )
+
+#: Permissions declared by ``module.py`` manifests, filled at startup before any
+#: router is imported (``RequestPermission`` validates in its constructor).
+MODULE_PERMISSIONS: list[tuple[str, str]] = []
+
+
+def register_module_permissions(pairs: tuple[tuple[str, str], ...]) -> None:
+    """Make a module's own permissions declarable by ``RequestPermission``."""
+    for pair in pairs:
+        if pair not in MODULE_PERMISSIONS:
+            MODULE_PERMISSIONS.append(pair)
+
+
+def declared_custom_permissions() -> list[tuple[str, str]]:
+    """Every custom permission: the static list plus the module manifests."""
+    return [*CUSTOM_PERMISSIONS, *MODULE_PERMISSIONS]
+
+
+def declared_custom_permission_values() -> frozenset[str]:
+    """The ``resource:action`` spelling of :func:`declared_custom_permissions`."""
+    return frozenset(f"{r}:{a}" for r, a in declared_custom_permissions())

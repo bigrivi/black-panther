@@ -18,7 +18,7 @@ from fastapi.routing import iter_route_contexts
 from sqlalchemy import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from app.common.security.permissions import CUSTOM_PERMISSIONS
+from app.common.security.permissions import declared_custom_permissions
 from app.database.core import SessionLocal
 from app.extensions import logger
 from app.modules.resource.action.models import Action
@@ -91,7 +91,7 @@ def collect_declared_permissions() -> dict[str, set[str]]:
                 action = _action_name(call)
                 if action:
                     actions.add(action)
-    for resource_key, action_name in CUSTOM_PERMISSIONS:
+    for resource_key, action_name in declared_custom_permissions():
         permissions.setdefault(resource_key, set()).add(action_name)
     return permissions
 

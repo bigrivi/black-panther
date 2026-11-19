@@ -267,6 +267,10 @@ served by `GET /api/schema/{module}`, derived from these fields
 ![Toy List](resources/toy-list.png)
 ![Toy Create](resources/toy-create.png)
 
+A feature can also be shipped as a package: one directory under
+`backend/app/modules/` plus an optional `frontend/src/modules/<name>/`, picked up
+without editing any shared file. See [docs/modules.md](docs/modules.md).
+
 ### Support for relationships
 
 #### 1. One To One

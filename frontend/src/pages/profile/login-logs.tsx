@@ -4,7 +4,7 @@ import { MaterialReactTable } from "material-react-table";
 import { Paper } from "@/components";
 import { useTable } from "@/hooks";
 import { ILoginLog } from "@/interfaces";
-import { loginLogColumns } from "@/pages/logs/login-log-columns";
+import { loginLogColumns } from "@/modules/logs/login-log-columns";
 import { useTranslate } from "@refinedev/core";
 
 /**

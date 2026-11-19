@@ -1,3 +1,5 @@
+import { mergeResources, ModuleEntry } from "@/modules/merge";
+import { appModules } from "@/modules/registry";
 import { Dashboard, Settings } from "@mui/icons-material";
 import { ResourceProps } from "@refinedev/core";
 
@@ -158,28 +160,7 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
     },
 ];
 
-export interface ModuleEntry {
-    module: string;
-    name: string;
-}
-
-/** One backend CRUD module, rendered by the generic `/:resource` pages. */
-const businessResource = ({ module, name }: ModuleEntry, t): ResourceProps => {
-    const labelKey = `${module}.title`;
-    const label = t(labelKey);
-    return {
-        name: module,
-        list: `/${module}`,
-        create: `/${module}/create`,
-        edit: `/${module}/edit/:id`,
-        meta: {
-            canDelete: true,
-            // Fall back to the resource name from the backend when untranslated.
-            label: label === labelKey ? name : label,
-            parent: "business_modules",
-        },
-    };
-};
+export type { ModuleEntry } from "@/modules/merge";
 
 /**
  * Static pages plus the backend modules the current user may list.
@@ -188,7 +169,14 @@ const businessResource = ({ module, name }: ModuleEntry, t): ResourceProps => {
  * routing state on every render.
  */
 export const resources = (t, modules: ModuleEntry[] = []): ResourceProps[] => {
-    const list: ResourceProps[] = [
+    // A frontend module may replace its generated business entry (custom label,
+    // page paths) or add a resource the backend index does not know about.
+    const declared = appModules.flatMap((module) =>
+        typeof module.resources === "function"
+            ? module.resources(t)
+            : module.resources ?? []
+    );
+    const base: ResourceProps[] = [
         {
             name: "dashboard",
             list: "/",
@@ -199,14 +187,5 @@ export const resources = (t, modules: ModuleEntry[] = []): ResourceProps[] => {
         },
         ...SYSTEM_RESOURCES(t),
     ];
-    if (modules.length > 0) {
-        list.push({
-            name: "business_modules",
-            meta: {
-                label: t("menus.business"),
-            },
-        });
-        list.push(...modules.map((module) => businessResource(module, t)));
-    }
-    return list;
+    return mergeResources(t, base, modules, declared);
 };

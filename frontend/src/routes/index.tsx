@@ -2,13 +2,13 @@ import { Outlet, Route, Routes } from "react-router";
 
 import { AppSider, Header, PageLoading } from "@/components";
 import { Create, Edit, List } from "@/components/crud";
+import { appModules } from "@/modules/registry";
 import { AttachmentFileList } from "@/pages/attachments";
 import { DashboardPage } from "@/pages/dashboard";
 import { DeptCreate, DeptEdit, DeptList } from "@/pages/departments";
 import { EnumCreate, EnumEdit, EnumList } from "@/pages/enums";
 import { JobList } from "@/pages/jobs";
 import { LoginPage } from "@/pages/login";
-import { AuditLogList, LoginLogList, OperationLogList } from "@/pages/logs";
 import { OnlineUserList } from "@/pages/online-users";
 import {
     ParameterCreate,
@@ -130,12 +130,6 @@ export const AppRoutes = () => {
 
                 <Route path="/profile" element={<ProfilePage />} />
 
-                <Route path="/login-logs" element={<LoginLogList />} />
-
-                <Route path="/operation-logs" element={<OperationLogList />} />
-
-                <Route path="/audit-logs" element={<AuditLogList />} />
-
                 <Route path="/online-users" element={<OnlineUserList />} />
 
                 <Route path="/attachments" element={<AttachmentFileList />} />
@@ -165,6 +159,16 @@ export const AppRoutes = () => {
                     <Route path="create" element={<ParameterCreate />} />
                     <Route path="edit/:id" element={<ParameterEdit />} />
                 </Route>
+
+                {appModules.flatMap((module) =>
+                    (module.routes ?? []).map((route) => (
+                        <Route
+                            key={route.path}
+                            path={route.path}
+                            element={route.element}
+                        />
+                    ))
+                )}
 
                 <Route
                     path="/:resource"

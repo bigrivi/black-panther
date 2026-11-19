@@ -1,10 +1,12 @@
 import importlib
 import importlib.util
-from pathlib import Path
 
-# Anchored to the package, not the working directory, so the app can be started
-# from anywhere (uvicorn in a container, an IDE, a different cwd).
-MODULES_DIR = Path(__file__).parent / "modules"
+from app.module_spec import (  # noqa: F401 -- MODULES_DIR stays importable here
+    MODULES_DIR,
+    discover_modules,
+    module_names,
+    module_order,
+)
 
 
 def _import_if_exists(module_path: str) -> None:
@@ -17,9 +19,18 @@ def install_router_module():
 
     ``<module>/scheduled.py`` is optional; importing it queues its jobs on
     ``scheduler_service``, which ``main.lifespan`` starts.
+
+    A ``<module>/module.py`` manifest adds permissions (registered before any
+    router, because ``RequestPermission`` validates in its constructor) and an
+    ordering constraint: a module's dependencies are imported first. Modules
+    without a manifest keep the alphabetical order.
     """
-    for module_dir in sorted(MODULES_DIR.iterdir()):
-        if not module_dir.is_dir() or module_dir.name.startswith("__"):
-            continue
-        _import_if_exists(f"app.modules.{module_dir.name}.router")
-        _import_if_exists(f"app.modules.{module_dir.name}.scheduled")
+    from app.common.security.permissions import register_module_permissions
+
+    names = module_names()
+    specs = discover_modules()
+    for spec in specs.values():
+        register_module_permissions(spec.permissions)
+    for name in module_order(specs, names):
+        _import_if_exists(f"app.modules.{name}.router")
+        _import_if_exists(f"app.modules.{name}.scheduled")

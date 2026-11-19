@@ -3,8 +3,9 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 
 import "./i18n";
-// Registers per-module page/field/column overrides before the first render.
-import "./overrides";
+// Applies each module's translations, field types and page overrides before
+// the first render.
+import "./modules/register";
 
 const container = document.getElementById("root") as HTMLElement;
 const root = createRoot(container);

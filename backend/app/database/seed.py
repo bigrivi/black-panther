@@ -174,5 +174,22 @@ async def seed(session: AsyncSession, admin_password: str) -> SeedReport:
     await sync_permissions(session)
     await _grant_all_permissions(session, role, report)
     await _get_or_create_admin_user(session, role, admin_password, report)
+    await _seed_modules(session, report)
     await session.commit()
     return report
+
+
+async def _seed_modules(session: AsyncSession, report: SeedReport) -> None:
+    """Run every manifest's own seed hook, dependencies first.
+
+    A module seed must be idempotent: it runs on every ``seed`` invocation.
+    """
+    from app.module_spec import discover_modules, module_names, module_order
+
+    specs = discover_modules()
+    for name in module_order(specs, module_names()):
+        spec = specs.get(name)
+        if spec is None or spec.seed is None:
+            continue
+        await spec.seed(session)
+        report.add(f"module {name}")

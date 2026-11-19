@@ -877,3 +877,52 @@ refactor started. Confirmed differences (all verified by reading current code):
     be silently skipped. Only `cron` jobs can be edited; an `interval` job (none
     registered today) can only be toggled.
 
+- **P4-10**: module packages (`module.py` + `src/modules/<name>/index.ts`).
+  - **Backend**: `app/module_spec.py` defines `ModuleSpec` and the discovery.
+    `install_router_module` imports every manifest first, registers its
+    permissions, then imports routers and scheduled jobs in dependency order.
+    Modules without a manifest keep the alphabetical order, and a dependency on
+    a directory without a manifest is allowed (only the name must exist).
+  - **Permissions**: `ModuleSpec.permissions` exists because `RequestPermission`
+    validates in its constructor. They are registered before any router is
+    imported and added to both `collect_declared_permissions` and the accepted
+    set. CRUD permissions are still derived from routes and must not be
+    repeated in the manifest.
+  - **Seed**: `seed()` now calls each manifest's `seed` hook after the base
+    rows and the permission sync, dependencies first. Hooks must be idempotent.
+  - **Frontend**: `src/modules/registry.ts` collects `*/*/index.ts(x)` with
+    `import.meta.glob` (eager, so registration stays synchronous);
+    `src/modules/register.ts` applies locales (`addResourceBundle`),
+    `fieldTypes` (P2-3) and `overrides` (P2-5) before the first render. Module
+    `resources` are merged by `src/modules/merge.ts`: a name that matches a
+    backend business module replaces the generated entry, a new name is added,
+    and a name the base already declares is ignored. Menu visibility stays
+    filtered by `resource:list` through `CanAccess`.
+  - **Reference implementation**: `backend/app/modules/toy/module.py` (depends
+    on `department`/`position`) and `frontend/src/modules/toy/index.tsx`
+    (resource, en/zh locales, field/column overrides). The former
+    `src/overrides/index.tsx` was deleted; its content moved into that module.
+  - **P4-1 log pages** moved to `frontend/src/modules/logs/` and now contribute
+    their three routes from the module. Their menu entries stay in
+    `SYSTEM_RESOURCES` (the backend features are system modules with no
+    `module.py`) and their translations stay in the JSON bundles because the
+    shared `audit` keys are also used by `components/change-history`.
+  - **Verified**: `tests/test_module_spec.py` (6 cases) covers dependency
+    ordering, unknown dependency, cycle, discovery of `toy`, manifest
+    permissions reaching `RequestPermission` and `collect_declared_permissions`,
+    and the seed hook order. A throwaway `zz_probe` module directory (manifest +
+    router using a manifest-declared permission) registered its route and
+    permission without touching any other file, and removing the directory
+    restored the previous route table. Total 196 passed on MariaDB;
+    `uv run check` clean. Frontend: `src/modules/merge.spec.ts` (4 cases),
+    `npx tsc --noEmit`, `npm run lint`, `npm test` (25 passed), `npm run build`
+    and `prettier --check` pass. No browser-level check of the moved pages.
+  - **Deviation**: the task asks modules to export `seed`, `permissions` and
+    `depends_on`; `toy` only uses `depends_on`. `permissions` and `seed` are
+    covered by tests and documented in `docs/modules.md` instead, because toy's
+    permissions are route-derived and it has no bootstrap rows worth seeding
+    into a production database.
+  - **Open question (not implemented)**: per-module Alembic `version_locations`
+    is described in `docs/modules.md`; every module still shares the single
+    migration chain.
+
