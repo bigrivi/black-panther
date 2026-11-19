@@ -14,7 +14,8 @@
         "system.loginLog": "登录日志",
         "system.operationLog": "操作日志",
         "system.auditLog": "审计日志",
-        "system.onlineUser": "在线用户"
+        "system.onlineUser": "在线用户",
+        "system.attachment": "文件管理"
     },
     "pages": {
         "login": {
@@ -443,5 +444,20 @@
         "fields": {
             "lastSeen": "最近活动"
         }
+    },
+    "attachments": {
+        "fields": {
+            "name": "文件名",
+            "size": "大小",
+            "type": "类型",
+            "author": "上传人",
+            "status": "状态",
+            "createdAt": "上传时间"
+        },
+        "used": "已使用",
+        "unused": "未使用",
+        "preview": "预览",
+        "download": "下载",
+        "downloadFailed": "下载失败"
     }
 }

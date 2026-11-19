@@ -760,3 +760,60 @@ refactor started. Confirmed differences (all verified by reading current code):
   consistent. `pip-audit` afterwards: 18 advisories left in aiomysql,
   python-multipart and python-dotenv, none in starlette/fastapi. Frontend
   untouched (no rebuild needed).
+
+- **P4-4**: storage abstraction, upload hardening and the file admin page.
+  - **`StorageBackend`** (`save` / `open` / `delete` / `exists`) lives in
+    `app/extensions/file_storage.py` with `LocalStorage` and `S3Storage`;
+    `get_storage()` caches one instance per process and `reset_storage()` drops
+    it (tests). Selecting `STORAGE_BACKEND=s3` without boto3 or `S3_BUCKET`
+    raises a `RuntimeError` at first use, i.e. at startup. boto3 is isolated in
+    `backend/requirements-s3.txt` — not in `pyproject.toml`, so a plain
+    `pip install -r requirements.txt` stays unchanged.
+  - **Keys are server-generated**: `YYYYMMDD/<uuid4hex>.<ext>`, so a client
+    filename never reaches a path. `LocalStorage._resolve` rejects anything that
+    would leave `ATTACHMENT_FILE_FOLDER` (`StorageError`), and uploads from
+    `../../evil.txt` land under the root with the name `evil.txt`.
+  - **`AttachmentFile.path` now holds that logical key. No migration**: the
+    column is still a string and `LocalStorage` also resolves a legacy absolute
+    path when it points inside the storage root, so existing rows keep working
+    (`test_local_backend_still_reads_absolute_paths_inside_the_root`). A legacy
+    absolute path outside the root is treated as missing, which is the same
+    outcome as the old code's 404.
+  - **Upload**: extension + MIME whitelist from
+    `ATTACHMENT_ALLOWED_EXTENSIONS` / `ATTACHMENT_ALLOWED_MIME_TYPES` (both must
+    match), empty files rejected, and the body is read as `limit + 1` bytes so
+    an oversized upload is refused without buffering the whole file.
+  - **Download**: only `application/pdf` and
+    `image/{bmp,gif,jpeg,png,webp}` are served `inline`; everything else —
+    notably `text/html` and `image/svg+xml` — is forced to `attachment`, always
+    with `X-Content-Type-Options: nosniff`. The filename is RFC 5987 encoded and
+    CR/LF are stripped (`content_disposition`).
+  - **CRUD**: `routes={"only": ["get_many", "get_one", "delete_many"]}`; the
+    grouped route covers single deletes too (`DELETE /api/attachment_file/{id}`)
+    and the `delete` permission is derived by the existing `ACTION_MAP`.
+    `on_after_delete` removes the stored object (a failing backend is logged,
+    never blocks the row delete). Note the row itself is still soft-deleted
+    (`expiry_at`) while the bytes are really gone.
+  - **`AttachmentFile.author` needs
+    `foreign_keys="[AttachmentFile.author_id]"`**: `user.avatar_id` (added by
+    P4-2) points at the same table, so the bare relationship raised
+    `AmbiguousForeignKeysError` on every list query.
+  - **Frontend**: 系统 → 文件管理 (`/attachments`); columns are name, size,
+    type (extension + MIME), uploader, status (`is_used`) and upload time;
+    filters cover name, extension, uploader (`author.login_name`, a nested field
+    better_crud resolves) and `is_used`. Preview and download go through
+    `src/hooks/useAttachmentFile` (blob + object URL) because the download
+    endpoint needs the bearer token, same reason as `useAvatarUrl`. Delete
+    reuses the shared `DeleteButton` with an explicit `resource`, and both
+    actions are hidden without `attachment_file:download`.
+  - **Verified**: `tests/test_attachment_storage.py` (28 cases) runs each
+    backend-dependent test twice — `local` and `s3` backed by `moto`; a real
+    MinIO was not available on this machine. Total 182 passed on MariaDB and
+    182 passed on PostgreSQL; `uv run check` clean; `npx tsc --noEmit`,
+    `npm run lint`, `npm test` (21 passed) and `npm run build` pass. No
+    browser-level check of the new page.
+  - **Leftover**: `filestorage` and `aiofiles` are no longer imported by `app/`
+    or `tests/` but are still in `pyproject.toml`; `app/utils/thumbnail.py` and
+    `app/utils/fs.py` have no remaining callers. Removing them is a dependency
+    decision that belongs with the other unused-package question.
+

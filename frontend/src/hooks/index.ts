@@ -1,4 +1,5 @@
 export { refreshAvatars, useAvatarUrl } from "./useAvatarUrl";
+export { downloadAttachment, useAttachmentUrl } from "./useAttachmentFile";
 export { useAccessControlProvider } from "./useAccessControlProvider";
 export { useAuthProvider } from "./useAuthProvider";
 export { useButtonCanAccess } from "./useButtonCanAccess";

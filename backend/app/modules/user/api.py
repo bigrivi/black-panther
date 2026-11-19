@@ -1,8 +1,6 @@
-import os
-
 from better_crud import Page, PageAlways, crud
 from fastapi import APIRouter, Body, Depends, Path, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import StreamingResponse
 from fastapi_pagination import pagination_ctx
 
 from app.common.response import ResponseModel, response_base
@@ -15,7 +13,7 @@ from app.common.security import (
 from app.common.security.jwt import verify_password
 from app.config.settings import settings
 from app.exception import errors
-from app.extensions.file_storage import get_local_attachment_file_path
+from app.extensions.file_storage import get_storage, iter_chunks
 from app.modules.login_log.models import LoginLog, LoginLogPublic
 from app.modules.login_log.service import LoginLogService
 from app.modules.operation_log.decorator import crud_operation_log
@@ -111,7 +109,6 @@ class UserController:
     @router.get(
         "/me/avatar",
         dependencies=[DependsJwtAuth, Depends(AllowAuthenticated()), DependsRBAC],
-        response_class=FileResponse,
     )
     async def my_avatar(self, request: Request):
         """The caller's own avatar image.
@@ -120,12 +117,15 @@ class UserController:
         it for every signed-in user.
         """
         attachment = await self.service.get_avatar(request.user.id)
-        if attachment is None:
+        if attachment is None or not attachment.path:
             raise errors.NotFoundError(msg="No avatar")
-        file_path = get_local_attachment_file_path(attachment.path)
-        if not os.path.isfile(file_path):
+        storage = get_storage()
+        if not storage.exists(attachment.path):
             raise errors.NotFoundError(msg="Avatar file is missing")
-        return FileResponse(file_path, media_type=attachment.mime_type)
+        return StreamingResponse(
+            iter_chunks(storage.open(attachment.path)),
+            media_type=attachment.mime_type,
+        )
 
     @router.post(
         "/reset_password",

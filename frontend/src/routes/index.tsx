@@ -2,6 +2,7 @@ import { Outlet, Route, Routes } from "react-router";
 
 import { AppSider, Header, PageLoading } from "@/components";
 import { Create, Edit, List } from "@/components/crud";
+import { AttachmentFileList } from "@/pages/attachments";
 import { DashboardPage } from "@/pages/dashboard";
 import { DeptCreate, DeptEdit, DeptList } from "@/pages/departments";
 import { EnumCreate, EnumEdit, EnumList } from "@/pages/enums";
@@ -135,6 +136,8 @@ export const AppRoutes = () => {
                 <Route path="/audit-logs" element={<AuditLogList />} />
 
                 <Route path="/online-users" element={<OnlineUserList />} />
+
+                <Route path="/attachments" element={<AttachmentFileList />} />
 
                 <Route
                     path="/enums"

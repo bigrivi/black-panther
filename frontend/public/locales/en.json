@@ -14,7 +14,8 @@
         "system.loginLog": "Login Log",
         "system.operationLog": "Operation Log",
         "system.auditLog": "Audit Log",
-        "system.onlineUser": "Online Users"
+        "system.onlineUser": "Online Users",
+        "system.attachment": "Files"
     },
     "pages": {
         "login": {
@@ -421,5 +422,20 @@
         "fields": {
             "lastSeen": "Last Active"
         }
+    },
+    "attachments": {
+        "fields": {
+            "name": "File",
+            "size": "Size",
+            "type": "Type",
+            "author": "Uploaded By",
+            "status": "Status",
+            "createdAt": "Uploaded At"
+        },
+        "used": "In use",
+        "unused": "Unused",
+        "preview": "Preview",
+        "download": "Download",
+        "downloadFailed": "Download failed"
     }
 }

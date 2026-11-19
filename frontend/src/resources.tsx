@@ -131,6 +131,14 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
         },
     },
     {
+        name: "attachment_file",
+        list: "/attachments",
+        meta: {
+            label: t("menus.system.attachment"),
+            parent: "system_manager",
+        },
+    },
+    {
         // Reached from the header menu; it needs a resource entry so the route
         // resolves, but it is not a sidebar item.
         name: "profile",

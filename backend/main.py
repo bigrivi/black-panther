@@ -10,6 +10,7 @@ from app.common.response import BaseResponse
 from app.common.security.sync import sync_permissions_on_startup
 from app.config.settings import settings
 from app.extensions import logger, redis_client, scheduler_service
+from app.extensions.file_storage import get_storage
 from app.registrar import register_app
 
 
@@ -29,6 +30,8 @@ async def lifespan(_: FastAPI):
     )
     await scheduler_service.start()
     await redis_client.open()
+    # Fail fast on a misconfigured storage backend instead of at the first upload.
+    get_storage()
     # The schema is owned by Alembic: run ``alembic upgrade head`` before
     # starting the server (see README).
     # Routes are registered at import time, so the declared permissions are known.

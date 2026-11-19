@@ -106,11 +106,11 @@ async def test_avatar_endpoint_serves_the_callers_own_avatar(
     client, make_user, login, tmp_path, monkeypatch
 ):
     """The header renders the avatar without ``attachment_file:download``."""
+    from app.config.settings import settings
     from app.database.core import SessionLocal
-    from app.extensions.file_storage import ATTACHMENT_FILE_STORE
     from app.modules.attachment_file.models import AttachmentFile
 
-    monkeypatch.setattr(ATTACHMENT_FILE_STORE.handler, "base_path", str(tmp_path))
+    monkeypatch.setattr(settings, "ATTACHMENT_FILE_FOLDER", str(tmp_path))
     (tmp_path / "avatar.png").write_bytes(b"png")
 
     user = await make_user("avatar-self", "password-123")

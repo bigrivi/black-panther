@@ -199,6 +199,26 @@ export interface ILoginLog {
     status: number;
 }
 
+/** One uploaded file, as listed by the attachment admin page. */
+export interface IAttachmentAuthor {
+    id?: number | null;
+    user_name?: string | null;
+    login_name?: string | null;
+}
+
+export interface IAttachmentFile {
+    id: number;
+    name: string;
+    size?: number | null;
+    extension?: string | null;
+    mime_type?: string | null;
+    path?: string | null;
+    author_id?: number | null;
+    author?: IAttachmentAuthor | null;
+    is_used?: boolean | null;
+    created_at?: string | null;
+}
+
 /** One login session, listed for its owner or for an administrator. */
 export interface ISession {
     sid: string;

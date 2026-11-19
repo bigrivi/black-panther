@@ -52,7 +52,13 @@ def test_declared_permissions_match_the_registered_routes():
     assert {"create-item", "edit-item", "delete-item", "show-item"} <= declared["enum"]
     # Custom (non-CRUD) permissions from permissions.py are merged in.
     assert {"authorize", "add_user", "remove_user"} <= declared["role"]
-    assert declared["attachment_file"] == {"list", "show", "upload", "download"}
+    assert declared["attachment_file"] == {
+        "list",
+        "show",
+        "delete",
+        "upload",
+        "download",
+    }
 
 
 async def test_sync_creates_every_declared_permission(empty_db):

@@ -136,6 +136,57 @@ class Settings(BaseSettings):
         "ATTACHMENT_UPLOAD_FILE_EXPIRED_DAYS", 30
     )
 
+    # Storage backend for attachments: "local" (ATTACHMENT_FILE_FOLDER) or
+    # "s3" (needs requirements-s3.txt plus the S3_* settings below).
+    STORAGE_BACKEND: Literal["local", "s3"] = "local"
+    S3_ENDPOINT_URL: str = ""
+    S3_REGION: str = ""
+    S3_BUCKET: str = ""
+    S3_ACCESS_KEY_ID: str = ""
+    S3_SECRET_ACCESS_KEY: str = ""
+
+    # Upload whitelist. An upload must match both lists: the extension it
+    # declares and the content type it sends.
+    ATTACHMENT_ALLOWED_EXTENSIONS: list[str] = [
+        "bmp",
+        "csv",
+        "doc",
+        "docx",
+        "gif",
+        "jpeg",
+        "jpg",
+        "json",
+        "md",
+        "pdf",
+        "png",
+        "ppt",
+        "pptx",
+        "txt",
+        "webp",
+        "xls",
+        "xlsx",
+        "zip",
+    ]
+    ATTACHMENT_ALLOWED_MIME_TYPES: list[str] = [
+        "application/json",
+        "application/msword",
+        "application/pdf",
+        "application/vnd.ms-excel",
+        "application/vnd.ms-powerpoint",
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/zip",
+        "image/bmp",
+        "image/gif",
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "text/csv",
+        "text/markdown",
+        "text/plain",
+    ]
+
     RUN_LOG_ON: bool = True
     DAILY_TASK_TRIGGER_TIME: str = "00:30:00"
     ATTACHMENT_CLEAR_TRIGGER_TIME: str = "00:40:00"
