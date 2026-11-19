@@ -3,10 +3,11 @@ import time
 from uuid import uuid4
 
 import bcrypt
+import jwt
 from fastapi import Depends, Request
 from fastapi.security import HTTPBearer
 from fastapi.security.utils import get_authorization_scheme_param
-from jose import ExpiredSignatureError, JWTError, jwt
+from jwt import ExpiredSignatureError, InvalidTokenError
 
 from app.config.settings import settings
 from app.exception.errors import AuthorizationError, TokenError
@@ -134,12 +135,12 @@ def jwt_decode(token: str) -> str:
         payload = jwt.decode(
             token, settings.TOKEN_SECRET_KEY, algorithms=[settings.TOKEN_ALGORITHM]
         )
-        user_id = int(payload.get("sub"))
+        user_id = int(payload["sub"])
         if not user_id:
             raise TokenError(msg="Invalid token")
     except ExpiredSignatureError:
         raise TokenError(msg="Token expired")
-    except (JWTError, Exception):
+    except (InvalidTokenError, KeyError, TypeError, ValueError):
         raise TokenError(msg="Invalid token")
     return user_id
 

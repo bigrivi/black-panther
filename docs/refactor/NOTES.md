@@ -411,3 +411,23 @@ refactor started. Confirmed differences (all verified by reading current code):
   into its validation loop. The doc ends with the concrete plan for a follow-up
   PR (override the five BetterCRUD write methods, keep explicit commits for the
   non-request writers, share the request session with the log writers).
+
+- **P3-6**: Dependency audit + JWT library swap. `docs/refactor/dependency-audit.md`
+  records `pip-audit` (28 advisories in 4 packages after the swap) and `npm audit`
+  (44 advisories: 5 critical / 28 high / 8 moderate / 3 low), split into
+  "directly fixable" (python-multipart, aiomysql, python-dotenv, react-router,
+  vitest/vite) and "needs a human call" (starlette 0.52 → 1.x, because FastAPI
+  0.135 has no 1.x-tested release and no 0.x starlette fixes the advisory;
+  @refinedev/simple-rest, which pins query-string 7). **No dependency was
+  upgraded** — the task forbids batch upgrades and each bump needs its own
+  commit. The audit also reports unused dependencies without deleting them
+  (`aiohttp`, `sqlalchemy_utils`; `pandas`/`xlsxwriter` only via the unimported
+  `app/utils/exporter.py`; `pillow` only via the unimported
+  `app/utils/thumbnail.py`) and two undeclared frontend imports (`axios`,
+  `dayjs`), which work only because a transitive dependency hoists them.
+  `python-jose==3.3.0` was replaced by `pyjwt==2.15.1` (greenlet/`uv` removed
+  `python-jose`, `ecdsa`, `rsa`, `six` from the lock). `jwt_decode` keeps the
+  same contract: `ExpiredSignatureError` → "Token expired"; everything else
+  (`InvalidTokenError`, a missing/non-numeric `sub` → `KeyError`/`TypeError`/
+  `ValueError`) → "Invalid token". `tests/test_jwt.py` pins all four cases and
+  the P0-4 refresh/flow tests still pass.
