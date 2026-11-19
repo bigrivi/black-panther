@@ -127,6 +127,51 @@ Frontend:
 Deleting both directories restores the previous app. Rows the module created
 stay in the database; drop them by hand if they are no longer wanted.
 
+## Importing an existing table
+
+```bash
+python -m app.cli import-table legacy_orders [--module legacy_order] [--dry-run]
+```
+
+`app/table_import.py` reflects the table through SQLAlchemy `inspect` on
+`DATABASE_URL` and writes the package described above plus a `module.py`.
+Reflection is read-only; the imported table is never altered. `--dry-run`
+prints the files and writes nothing.
+
+The mapping and its limits:
+
+| Column                       | Generated field                                  |
+| ---------------------------- | ------------------------------------------------ |
+| `Integer` / `Numeric`        | `int` / `float`, `number`                        |
+| `Boolean`                    | `bool`, `switch`                                 |
+| `Date` / `DateTime`          | `date` / `datetime`                              |
+| `String` / `Text`            | `text` / `textarea`                              |
+| `Enum`                       | `select` with the enum values as options         |
+| unknown type                 | `text`, reported as a warning                    |
+| FK to a module's table       | `reference` when that module has `<Stem>Public`  |
+| other FK                     | plain numeric column, reported as a warning      |
+
+- Column comments become the field title (the UI label). A literal server
+  default (`0`, `'draft'`, `true`) becomes the Python default; a SQL function
+  such as `CURRENT_TIMESTAMP` is left to the database and reported, so the form
+  still asks for that value.
+- Only a single-column primary key is supported. A missing or composite key is
+  an error, before anything is written.
+- A table carrying the `BaseMixin` columns (`id`, `valid_state`, `created_at`,
+  `updated_at`, `expiry_at`) reuses `BaseMixin` and keeps soft deletes and the
+  default `updated_at` sort. Any other table gets a plain `SQLModel`, with
+  `soft_delete: False` and `sort: []` in the CRUD options.
+- A foreign key becomes a reference only when its target is a module with a
+  `<Stem>Public` model; the dependency is recorded in the generated
+  `module.py`. Only the first key to a given target becomes a reference,
+  because one relationship name cannot bind two columns.
+- The generator refuses a table another module already maps (explicit
+  `__tablename__` or a `table=True` class whose lowercase name matches), since
+  two models cannot own the same table.
+
+After importing, run `python -m app.cli sync-permissions` and restart; the
+module appears for users holding its `:list` permission.
+
 ## Open question: migrations
 
 Alembic currently has one `version_location` (`backend/migrations/versions`).

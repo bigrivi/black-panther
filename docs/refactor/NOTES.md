@@ -926,3 +926,46 @@ refactor started. Confirmed differences (all verified by reading current code):
     is described in `docs/modules.md`; every module still shares the single
     migration chain.
 
+- **P4-11**: `python -m app.cli import-table <table> [--module] [--dry-run]`.
+  - **Implementation**: `app/table_import.py` reflects with
+    `inspect(connection)` inside `connection.run_sync`, so the async engine
+    works without a second sync URL. It never issues DDL. The renderers reuse
+    `app/scaffold.py`'s service and router templates; `models.py`, `api.py` and
+    `module.py` are generated here.
+  - **Mapping**: `Enum` -> `select` (values as options), `Boolean` -> `switch`,
+    `Integer`/`Numeric`/`Float` -> `number`, `DateTime`/`Date`, `Text` ->
+    `textarea`, `String` -> `text`; an unknown type falls back to `text` with a
+    warning. Column comments become the field title (the UI label).
+  - **Defaults**: literal server defaults are translated to Python defaults
+    (`'draft'`, `0`, `1`, PostgreSQL casts stripped). A function default such
+    as `CURRENT_TIMESTAMP` is left to the database and reported, because a
+    generated form value of `None` would bypass it.
+  - **Keys and mixin**: a missing or composite primary key raises before
+    anything is written. A table carrying all `BaseMixin` columns reuses
+    `BaseMixin`; otherwise the model is a plain `SQLModel` with its own
+    primary-key field, `soft_delete: False` and `sort: []`.
+  - **Foreign keys**: a single-column FK whose target is a module with a
+    `<Stem>Public` model becomes a `reference` and a `module.py` `depends_on`
+    entry. Any other FK stays numeric with a warning. Only the first key to a
+    target becomes a reference, since a relationship name cannot bind two
+    columns.
+  - **Table ownership**: `_owning_module` scans `**/models.py` and refuses a
+    table already mapped by another module, matching both an explicit
+    `__tablename__` and SQLModel's implicit lowercase class name (position and
+    department, for example, do not declare `__tablename__`).
+  - **Verified**: `tests/test_import_table.py` (39 cases) covers the type map,
+    enum options, unknown types, mixin reuse, plain-table rendering, comment
+    titles, literal/unknown defaults, reference vs numeric FK, duplicate
+    targets, unsupported keys, dry-run, overwrite refusal, explicit/implicit/
+    nested ownership, and importing a generated `models.py` against the app
+    package. 235 passed on MariaDB; `uv run check` clean. A dry-run against
+    `position` was rejected as owned, and against `alembic_version` printed a
+    plain-model module; no directory was written. No generated module was
+    started against a real example table, so the acceptance scenario ("appears
+    in the UI and supports CRUD") is not browser-verified.
+  - **Deviation**: the generated `module.py` does not repeat CRUD permissions;
+    P4-10 derives them from the routes. The task's "declare permissions" is
+    therefore satisfied by the same mechanism as `toy`, and the manifest only
+    records `depends_on`. The `--module` name must still be a valid module
+    (lower snake case) and must not already exist.
+

@@ -4,6 +4,7 @@ Commands:
     sync-permissions  Insert resource/action rows for every declared permission.
     seed              Create the base data and the administrator account.
     gen module        Scaffold a dynamic CRUD module from a field spec.
+    import-table      Generate a module from an existing database table.
 """
 
 import argparse
@@ -75,6 +76,36 @@ def _gen_module(name: str, fields: str) -> int:
     return 0
 
 
+async def _import_table(table: str, module: str | None, dry_run: bool) -> int:
+    from app.database.core import engine
+    from app.table_import import reflect_table, render_module, write_module
+
+    try:
+        spec = await reflect_table(table, module)
+        directory = write_module(spec, dry_run=dry_run)
+    except (ValueError, FileExistsError) as exc:
+        logger.error(str(exc))
+        return 1
+    finally:
+        await engine.dispose()
+
+    for warning in spec.warnings:
+        logger.warning(warning)
+    if dry_run:
+        for name, content in render_module(spec).items():
+            print(f"# --- {directory / name}")
+            print(content, end="" if content.endswith("\n") else "\n")
+    else:
+        logger.info(f"Created {directory}")
+        logger.info(
+            "Next steps:\n"
+            f"  1. python -m app.cli sync-permissions   # registers {spec.module}:*\n"
+            f"  2. grant {spec.module}:list/create/edit/delete to the roles that need it\n"
+            "  3. restart the server; the module appears in the sidebar"
+        )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Parse arguments and run the requested command.
 
@@ -97,6 +128,18 @@ def main(argv: list[str] | None = None) -> int:
         required=True,
         help='comma separated fields, e.g. "title:text,done:switch,owner:reference(user)"',
     )
+    import_cmd = commands.add_parser(
+        "import-table", help="generate a module from an existing table"
+    )
+    import_cmd.add_argument("table", help="table to reflect; never altered")
+    import_cmd.add_argument(
+        "--module", help="module name and permission resource; defaults to the table"
+    )
+    import_cmd.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="print the generated files instead of writing them",
+    )
     args = parser.parse_args(argv)
     if args.command == "sync-permissions":
         return asyncio.run(_sync_permissions())
@@ -104,6 +147,8 @@ def main(argv: list[str] | None = None) -> int:
         return asyncio.run(_seed())
     if args.command == "gen" and args.target == "module":
         return _gen_module(args.name, args.fields)
+    if args.command == "import-table":
+        return asyncio.run(_import_table(args.table, args.module, args.dry_run))
     parser.error(f"unknown command {args.command!r}")
     return 2
 
