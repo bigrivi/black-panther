@@ -39,6 +39,16 @@ class Settings(BaseSettings):
     SESSION_INDEX_REDIS_PREFIX: str = "session_index"
     # A session's last_seen is written at most once per this many seconds.
     SESSION_TOUCH_SECONDS: int = 60
+    # Personal access tokens (P4-12). The prefix lets the middleware route a
+    # Bearer value without a database lookup; last_used_at is throttled.
+    PAT_TOKEN_PREFIX: str = "bp_pat_"
+    PAT_TOUCH_SECONDS: int = 60
+
+    # Outgoing webhooks (P4-12): bounded retries, timeouts and response size.
+    WEBHOOK_MAX_ATTEMPTS: int = 3
+    WEBHOOK_TIMEOUT_SECONDS: float = 5.0
+    WEBHOOK_MAX_RESPONSE_BYTES: int = 65536
+    WEBHOOK_RETRY_BASE_SECONDS: float = 1.0
     # Paths that skip JWT authentication entirely (exact match, incl. /api prefix)
     AUTH_PUBLIC_PATHS: list[str] = [
         "/api/auth/login",
@@ -219,6 +229,7 @@ class Settings(BaseSettings):
         "operation_log",
         "audit_log",
         "online_user",
+        "api_token",
         "attachment_file",
         "job",
         "job_log",

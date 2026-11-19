@@ -29,6 +29,9 @@ class AuditLogBase(SQLModel):
     actor_type: str = Field(
         default=ActorType.HUMAN, description="human / agent / system"
     )
+    token_name: str | None = Field(
+        default=None, description="Personal access token name when actor is an agent"
+    )
     changes: list[dict] | None = Field(
         default_factory=list,
         sa_column=Column(

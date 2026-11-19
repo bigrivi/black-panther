@@ -984,3 +984,71 @@ refactor started. Confirmed differences (all verified by reading current code):
   - Lists ten questions for maintainers and an estimated file list per option.
     No implementation was written.
 
+- **P4-12**: personal access tokens and outgoing webhooks.
+  - **PAT storage**: `app/modules/api_token` with `api_token`
+    (`user_id, name, prefix, token_hash, expires_at, last_used_at` + mixin).
+    The token is `bp_pat_` + `secrets.token_urlsafe(32)`; only the SHA-256 hex
+    digest is stored. The plaintext is returned solely by
+    `POST /api/user/me/tokens`; `ApiTokenPublic` has no hash field.
+    `token_hash` and the request-by-request `last_used_at` are excluded from
+    the audit trail; leaking either into an event would be a credential leak.
+  - **Authentication**: `JwtAuthMiddleware` routes a `bp_pat_` Bearer value to
+    `pat_authentication`, which then calls the shared `load_current_user`, so
+    PAT and JWT enforce the same disabled/deleted checks and the same Redis
+    identity cache. Permissions are the user's *current* permissions; no scope
+    is stored. This is a documented limitation: a token cannot be restricted
+    to a subset of its owner's access. `last_used_at` is refreshed at most once
+    per `PAT_TOUCH_SECONDS` in a separate session, so a read-only request that
+    never commits still records usage.
+  - **Actor attribution**: a PAT request sets `request.state.actor_type =
+    "agent"` and `request.state.token_name`; the audit and operation logs now
+    carry `token_name`, and the operation log carries `actor_type`. The audit
+    collector reads `request.scope["user"]` instead of `request.user`, because
+    the PAT usage write happens before Starlette finishes authenticating and
+    `request.user` would raise at that point.
+  - **Endpoints**: self-service `GET/POST/DELETE /api/user/me/tokens` behind
+    `AllowAuthenticated`; administrators get `GET /api/api_token`
+    (`api_token:list`) and `DELETE /api/api_token/{id}` (`api_token:revoke`).
+    Revoking another user's token by id through the self-service route returns
+    404, so ids cannot be probed. `api_token` was added to `SYSTEM_MODULES` and
+    the two actions to `CUSTOM_PERMISSIONS`.
+  - **Frontend**: a fifth "Access Tokens" tab in `/profile`
+    (`src/pages/profile/tokens.tsx`) lists name, prefix, created/expires/last
+    used, creates with an optional expiry and shows the plaintext exactly once
+    in a dialog. Both locales updated.
+  - **Webhook storage**: `app/modules/webhook` with `webhook` (`url, secret,
+    events`) and `webhook_delivery` (`webhook_id, event, status_code, attempt,
+    error, created_at`). Both opt out of the audit trail; otherwise every
+    delivery row would emit another event and loop. No management endpoint was
+    added: the task only specifies the tables and delivery behaviour, and the
+    UI belongs to P4-13. Rows can be seeded by hand or by a future task.
+  - **Event flow**: the audit collector queues `<table>.<created|updated|
+    deleted>` in `session.info` and drains it from `after_commit`, so a
+    rolled-back write notifies nobody and the request never waits. Delivery
+    runs in a background task per subscription. Audit masking already covers
+    the P0-7 key set; `api_token.token_hash` never reaches an event.
+  - **Delivery**: HMAC-SHA256 over `<unix timestamp>.<body>` in
+    `X-BP-Signature: v1=<hex>` with `X-BP-Timestamp`; bounded attempts
+    (`WEBHOOK_MAX_ATTEMPTS`), exponential backoff from
+    `WEBHOOK_RETRY_BASE_SECONDS`, per-attempt `webhook_delivery` row,
+    `WEBHOOK_TIMEOUT_SECONDS`, a response-body cap, and no redirects.
+  - **SSRF guard**: only `http`/`https`; rejects credentials in the URL and any
+    resolved loopback, private, link-local, multicast, reserved or unspecified
+    address, including IPv4-mapped IPv6. `shortcut:` the host is resolved once
+    for the check and aiohttp resolves it again, so a rebinding DNS server
+    could still swap in an internal address; pinning the vetted IP is the
+    upgrade path.
+  - **Migration**: `a1b2c3d4e5f6` adds the three tables and the two log
+    columns; verified `upgrade head`, `downgrade -1`, `upgrade head` on
+    PostgreSQL. `sys_operation_log.actor_type` gets a `'human'` server default
+    so the column can be added to existing rows.
+  - **Verified**: MariaDB 256 passed, PostgreSQL 256 passed; `uv run check`
+    clean; frontend `tsc --noEmit`, `eslint`, 25 vitest tests and
+    `npm run build` pass. Tests cover one-time plaintext, PAT permissions,
+    `actor_type=agent` + token name in the audit row, revocation, cross-user
+    404, disabled-user 401, expiry, admin list/revoke, event emission after
+    commit, hash exclusion, webhook tables not audited, retries recorded,
+    signature verifiable by the receiver, and the SSRF guard.
+  - **Not verified**: no browser-level check of the new tab, and no real
+    external receiver; signature/SSRF are covered by tests only.
+

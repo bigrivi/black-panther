@@ -241,6 +241,21 @@ export interface IAttachmentFile {
 }
 
 /** One login session, listed for its owner or for an administrator. */
+export interface IApiToken {
+    id: number;
+    user_id: number;
+    name: string;
+    prefix: string;
+    expires_at?: string | null;
+    last_used_at?: string | null;
+    valid_state?: boolean | null;
+    created_at?: string | null;
+}
+
+export interface IApiTokenCreated extends IApiToken {
+    token: string;
+}
+
 export interface ISession {
     sid: string;
     user_id: number;

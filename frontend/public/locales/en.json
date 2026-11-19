@@ -344,7 +344,8 @@
             "basic": "Basic Info",
             "password": "Change Password",
             "loginLogs": "Login History",
-            "sessions": "Online Sessions"
+            "sessions": "Online Sessions",
+            "tokens": "Access Tokens"
         },
         "fields": {
             "userName": "User Name",
@@ -364,6 +365,29 @@
             "avatarSaved": "Avatar updated",
             "passwordChanged": "Password changed",
             "passwordFailed": "Could not change the password"
+        },
+        "tokens": {
+            "createTitle": "Create Access Token",
+            "createdTitle": "Token Created",
+            "createdHint": "Copy this token now. It is shown only once and cannot be retrieved again.",
+            "revokeConfirm": "Revoke this token? Programs using it will stop working immediately.",
+            "revoked": "Token revoked",
+            "revokeFailed": "Could not revoke the token",
+            "createFailed": "Could not create the token",
+            "fields": {
+                "name": "Name",
+                "prefix": "Prefix",
+                "createdAt": "Created",
+                "expiresAt": "Expires",
+                "lastUsedAt": "Last Used",
+                "actions": "Actions"
+            },
+            "actions": {
+                "create": "Create",
+                "cancel": "Cancel",
+                "done": "Done",
+                "revoke": "Revoke"
+            }
         }
     },
     "audit": {

@@ -83,6 +83,7 @@ CREATE TABLE sys_audit_log (
 	actor_id BIGINT, 
 	actor_name VARCHAR, 
 	actor_type VARCHAR NOT NULL, 
+	token_name VARCHAR, 
 	changes JSONB, 
 	id BIGSERIAL NOT NULL, 
 	created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT now() NOT NULL, 
@@ -116,6 +117,18 @@ CREATE TABLE sys_job_log (
 	status VARCHAR NOT NULL, 
 	error VARCHAR, 
 	trace_id VARCHAR, 
+	PRIMARY KEY (id)
+)
+
+CREATE TABLE webhook (
+	id BIGSERIAL NOT NULL, 
+	valid_state BOOLEAN DEFAULT true, 
+	created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT now() NOT NULL, 
+	updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT now(), 
+	expiry_at TIMESTAMP WITHOUT TIME ZONE, 
+	url VARCHAR NOT NULL, 
+	secret VARCHAR NOT NULL, 
+	events JSONB, 
 	PRIMARY KEY (id)
 )
 
@@ -163,6 +176,18 @@ CREATE TABLE toy (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(department_id) REFERENCES department (id), 
 	FOREIGN KEY(position_id) REFERENCES position (id)
+)
+
+CREATE TABLE webhook_delivery (
+	webhook_id BIGINT NOT NULL, 
+	event VARCHAR NOT NULL, 
+	status_code INTEGER, 
+	attempt INTEGER NOT NULL, 
+	error VARCHAR, 
+	created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL, 
+	id BIGSERIAL NOT NULL, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(webhook_id) REFERENCES webhook (id)
 )
 
 CREATE TABLE role_action_link (
@@ -225,6 +250,22 @@ CREATE TABLE "user" (
 	FOREIGN KEY(gender_id) REFERENCES enum_item (id)
 )
 
+CREATE TABLE api_token (
+	id BIGSERIAL NOT NULL, 
+	valid_state BOOLEAN DEFAULT true, 
+	created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT now() NOT NULL, 
+	updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT now(), 
+	expiry_at TIMESTAMP WITHOUT TIME ZONE, 
+	user_id BIGINT NOT NULL, 
+	name VARCHAR NOT NULL, 
+	prefix VARCHAR NOT NULL, 
+	token_hash VARCHAR NOT NULL, 
+	expires_at TIMESTAMP WITHOUT TIME ZONE, 
+	last_used_at TIMESTAMP WITHOUT TIME ZONE, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(user_id) REFERENCES "user" (id)
+)
+
 CREATE TABLE attachment_file (
 	id BIGSERIAL NOT NULL, 
 	valid_state BOOLEAN DEFAULT true, 
@@ -272,6 +313,8 @@ CREATE TABLE sys_operation_log (
 	trace_id VARCHAR NOT NULL, 
 	user_name VARCHAR, 
 	user_id BIGINT, 
+	actor_type VARCHAR NOT NULL, 
+	token_name VARCHAR, 
 	method VARCHAR NOT NULL, 
 	title VARCHAR, 
 	path VARCHAR NOT NULL, 

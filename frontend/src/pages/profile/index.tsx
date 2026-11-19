@@ -8,8 +8,9 @@ import { ProfileBasicInfo } from "./basic-info";
 import { ProfileLoginLogs } from "./login-logs";
 import { ProfilePassword } from "./password";
 import { ProfileSessions } from "./sessions";
+import { ProfileTokens } from "./tokens";
 
-const TABS = ["basic", "password", "loginLogs", "sessions"] as const;
+const TABS = ["basic", "password", "loginLogs", "sessions", "tokens"] as const;
 type TabKey = (typeof TABS)[number];
 
 export const ProfilePage = () => {
@@ -36,6 +37,7 @@ export const ProfilePage = () => {
             {tab === "password" && <ProfilePassword />}
             {tab === "loginLogs" && <ProfileLoginLogs />}
             {tab === "sessions" && <ProfileSessions />}
+            {tab === "tokens" && <ProfileTokens />}
         </RefineListView>
     );
 };

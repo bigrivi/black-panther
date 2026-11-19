@@ -83,6 +83,7 @@ CREATE TABLE sys_audit_log (
 	actor_id BIGINT, 
 	actor_name VARCHAR(255), 
 	actor_type VARCHAR(255) NOT NULL, 
+	token_name VARCHAR(255), 
 	changes JSON COMMENT '[{field, old, new}]; sensitive values are masked', 
 	id BIGINT NOT NULL AUTO_INCREMENT, 
 	created_at DATETIME NOT NULL DEFAULT now(), 
@@ -116,6 +117,18 @@ CREATE TABLE sys_job_log (
 	status VARCHAR(255) NOT NULL, 
 	error VARCHAR(255), 
 	trace_id VARCHAR(255), 
+	PRIMARY KEY (id)
+)
+
+CREATE TABLE webhook (
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	valid_state BOOL DEFAULT 1, 
+	created_at DATETIME NOT NULL DEFAULT now(), 
+	updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, 
+	expiry_at DATETIME, 
+	url VARCHAR(255) NOT NULL, 
+	secret VARCHAR(255) NOT NULL, 
+	events JSON, 
 	PRIMARY KEY (id)
 )
 
@@ -163,6 +176,18 @@ CREATE TABLE toy (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(department_id) REFERENCES department (id), 
 	FOREIGN KEY(position_id) REFERENCES position (id)
+)
+
+CREATE TABLE webhook_delivery (
+	webhook_id BIGINT NOT NULL, 
+	event VARCHAR(255) NOT NULL, 
+	status_code INTEGER, 
+	attempt INTEGER NOT NULL, 
+	error VARCHAR(255), 
+	created_at DATETIME NOT NULL, 
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(webhook_id) REFERENCES webhook (id)
 )
 
 CREATE TABLE role_action_link (
@@ -225,6 +250,22 @@ CREATE TABLE user (
 	FOREIGN KEY(gender_id) REFERENCES enum_item (id)
 )
 
+CREATE TABLE api_token (
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	valid_state BOOL DEFAULT 1, 
+	created_at DATETIME NOT NULL DEFAULT now(), 
+	updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, 
+	expiry_at DATETIME, 
+	user_id BIGINT NOT NULL, 
+	name VARCHAR(255) NOT NULL, 
+	prefix VARCHAR(255) NOT NULL, 
+	token_hash VARCHAR(255) NOT NULL, 
+	expires_at DATETIME, 
+	last_used_at DATETIME, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(user_id) REFERENCES user (id)
+)
+
 CREATE TABLE attachment_file (
 	id BIGINT NOT NULL AUTO_INCREMENT, 
 	valid_state BOOL DEFAULT 1, 
@@ -272,6 +313,8 @@ CREATE TABLE sys_operation_log (
 	trace_id VARCHAR(255) NOT NULL, 
 	user_name VARCHAR(255), 
 	user_id BIGINT, 
+	actor_type VARCHAR(255) NOT NULL, 
+	token_name VARCHAR(255), 
 	method VARCHAR(255) NOT NULL, 
 	title VARCHAR(255), 
 	path VARCHAR(255) NOT NULL, 

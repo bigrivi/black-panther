@@ -39,6 +39,26 @@ ALWAYS_EXCLUDED = frozenset({"created_at", "updated_at", "expiry_at"})
 #: Sensitive attribute names, reused from the operation-log masking (P0-7).
 SENSITIVE_FIELDS = frozenset(key.lower() for key in settings.OPERA_LOG_MASK_KEYS)
 
+#: Audit action to the past tense an event name uses (``user.created``).
+WEBHOOK_EVENT_ACTIONS = {
+    AuditAction.CREATE: "created",
+    AuditAction.UPDATE: "updated",
+    AuditAction.DELETE: "deleted",
+}
+
+_EVENT_FIELDS = (
+    "trace_id",
+    "entity",
+    "entity_id",
+    "action",
+    "changes",
+    "actor_id",
+    "actor_name",
+    "actor_type",
+    "token_name",
+    "created_at",
+)
+
 _registered = False
 
 
@@ -127,14 +147,23 @@ def actor_context() -> dict[str, Any]:
     """Identify the writer from the current request, if there is one."""
     request = get_request()
     if request is None:
-        return {"actor_id": None, "actor_name": None, "actor_type": ActorType.SYSTEM}
-    user = getattr(request, "user", None)
+        return {
+            "actor_id": None,
+            "actor_name": None,
+            "actor_type": ActorType.SYSTEM,
+            "token_name": None,
+        }
+    # ``request.scope`` rather than ``request.user``: a session write can happen
+    # while AuthenticationMiddleware is still resolving the user (PAT
+    # ``last_used_at``), where ``request.user`` would raise.
+    user = request.scope.get("user")
     trace_id = get_request_trace_id(request)
     return {
         "trace_id": None if trace_id == "-" else trace_id,
         "actor_id": getattr(user, "id", None),
         "actor_name": getattr(user, "login_name", None),
         "actor_type": getattr(request.state, "actor_type", ActorType.HUMAN),
+        "token_name": getattr(request.state, "token_name", None),
     }
 
 
@@ -212,8 +241,35 @@ def _after_flush(session: SyncSession, _flush_context) -> None:
             if row["entity_id"] is None:
                 row["entity_id"] = getattr(obj, "id", None)
             _insert(session, row)
+            _queue_event(session, row)
     finally:
         session.info.pop("audit_writing", None)
+
+
+def _queue_event(session: SyncSession, row: dict[str, Any]) -> None:
+    """Remember an event to publish once the transaction commits (P4-12)."""
+    action = row["action"]
+    if action not in WEBHOOK_EVENT_ACTIONS:
+        return
+    event = f"{row['entity']}.{WEBHOOK_EVENT_ACTIONS[action]}"
+    payload = {key: row[key] for key in _EVENT_FIELDS if key in row}
+    payload["event"] = event
+    session.info.setdefault("audit_events", []).append(payload)
+
+
+def _after_commit(session: SyncSession) -> None:
+    """Publish queued events only after the business write is durable."""
+    events = session.info.pop("audit_events", None)
+    if not events:
+        return
+    from app.modules.webhook.dispatcher import schedule_events
+
+    schedule_events(events)
+
+
+def _after_rollback(session: SyncSession) -> None:
+    session.info.pop("audit_events", None)
+    session.info.pop("audit_pending", None)
 
 
 async def record_deletes(entities: list[Any] | None) -> None:
@@ -236,6 +292,8 @@ async def record_deletes(entities: list[Any] | None) -> None:
                 await db.session.execute(insert(AuditLog).values(**values))
         except Exception as exc:  # noqa: BLE001 - audit must never break the write
             logger.error(f"Audit row for {values['entity']} not written: {exc}")
+            continue
+        _queue_event(db.session.sync_session, values)
 
 
 def register_audit_listeners() -> None:
@@ -245,4 +303,6 @@ def register_audit_listeners() -> None:
         return
     event.listen(SyncSession, "before_flush", _before_flush)
     event.listen(SyncSession, "after_flush", _after_flush)
+    event.listen(SyncSession, "after_commit", _after_commit)
+    event.listen(SyncSession, "after_rollback", _after_rollback)
     _registered = True

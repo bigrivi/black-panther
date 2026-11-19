@@ -54,6 +54,8 @@ class JwtAuthMiddleware(AuthenticationBackend):
         scheme, token = get_authorization_scheme_param(token)
         if scheme.lower() != "bearer":
             return
+        if token.startswith(settings.PAT_TOKEN_PREFIX):
+            return await self._authenticate_pat(request, token)
         try:
             user = await jwt_authentication(token)
         except TokenError as exc:
@@ -66,4 +68,28 @@ class JwtAuthMiddleware(AuthenticationBackend):
                 code=getattr(e, "code", 500),
                 msg=getattr(e, "msg", "Internal Server Error"),
             )
+        return AuthCredentials(["authenticated"]), user
+
+    @staticmethod
+    async def _authenticate_pat(
+        request: Request, token: str
+    ) -> tuple[AuthCredentials, CurrentUser]:
+        from app.modules.api_token.auth import pat_authentication
+
+        try:
+            user, token_row = await pat_authentication(token)
+        except TokenError as exc:
+            raise _AuthenticationError(
+                code=exc.code, msg=exc.detail, headers=exc.headers
+            )
+        except Exception as e:
+            logger.error(e)
+            raise _AuthenticationError(
+                code=getattr(e, "code", 500),
+                msg=getattr(e, "msg", "Internal Server Error"),
+            )
+        # Audit and operation logs distinguish an agent from a human acting
+        # through the same account.
+        request.state.actor_type = "agent"
+        request.state.token_name = token_row.name
         return AuthCredentials(["authenticated"]), user

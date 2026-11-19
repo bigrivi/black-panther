@@ -15,6 +15,12 @@ class OperationLogBase(SQLModel):
     user_id: int | None = Field(
         default=None, sa_type=BIGINT, foreign_key="user.id", index=True
     )
+    actor_type: str = Field(
+        default="human", description="Who acted: human / agent / system"
+    )
+    token_name: str | None = Field(
+        default=None, description="Personal access token name when actor is an agent"
+    )
     method: str
     title: str | None
     path: str

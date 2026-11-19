@@ -170,9 +170,7 @@ async def jwt_authentication(token: str) -> CurrentUser:
     :param token:
     :return:
     """
-    # Imported here: user.service imports this module for the password helpers.
     from app.common.security.session import session_exists, touch_session
-    from app.modules.user.service import is_inactive_user, user_service
 
     claims = jwt_decode_claims(token)
     user_id = int(claims["sub"])
@@ -186,6 +184,27 @@ async def jwt_authentication(token: str) -> CurrentUser:
     if not sid or not await session_exists(user_id, sid):
         raise TokenError(msg="Token expired")
     await touch_session(user_id, sid)
+    return await load_current_user(user_id)
+
+
+async def load_current_user(user_id: int) -> CurrentUser:
+    """Load an active user, reusing the short-lived Redis identity cache.
+
+    Shared by JWT and personal-access-token authentication (P4-12) so both
+    paths enforce the same disabled/deleted checks.
+
+    Args:
+        user_id: The authenticated user's id.
+
+    Returns:
+        The user with its current permissions.
+
+    Raises:
+        TokenError: The user was deleted or disabled.
+    """
+    # Imported here: user.service imports this module for the password helpers.
+    from app.modules.user.service import is_inactive_user, user_service
+
     cache_key = user_cache_key(user_id)
     cached = await redis_client.get(cache_key)
     if cached:

@@ -135,6 +135,8 @@ class OperationLogMiddleware(BaseHTTPMiddleware):
             trace_id=get_request_trace_id(request),
             user_id=current_user.id if current_user else None,
             user_name=current_user.user_name if current_user else None,
+            actor_type=getattr(request.state, "actor_type", "human"),
+            token_name=getattr(request.state, "token_name", None),
             method=method,
             title=summary,
             path=path,

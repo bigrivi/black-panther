@@ -16,6 +16,12 @@ from app.exception import errors
 from app.extensions.file_storage import get_storage, iter_chunks
 from app.modules.login_log.models import LoginLog, LoginLogPublic
 from app.modules.login_log.service import LoginLogService
+from app.modules.api_token.models import (
+    ApiTokenCreate,
+    ApiTokenCreated,
+    ApiTokenPage,
+)
+from app.modules.api_token.service import api_token_service, to_public
 from app.modules.operation_log.decorator import crud_operation_log
 from app.modules.operation_log.enums import OperationType
 
@@ -83,6 +89,45 @@ class UserController:
     async def update_profile(self, request: Request, payload: UserProfileUpdate):
         profile = await self.service.update_profile(request.user.id, payload)
         return response_base.success(data=profile)
+
+    @router.get(
+        "/me/tokens",
+        dependencies=[DependsJwtAuth, Depends(AllowAuthenticated()), DependsRBAC],
+        response_model=ResponseModel[ApiTokenPage],
+    )
+    async def my_tokens(self, request: Request):
+        """The caller's own live access tokens; the plaintext is never returned."""
+        rows = await api_token_service.list_user_tokens(request.user.id)
+        return response_base.success(
+            data=ApiTokenPage(items=[to_public(row) for row in rows], total=len(rows))
+        )
+
+    @router.post(
+        "/me/tokens",
+        dependencies=[DependsJwtAuth, Depends(AllowAuthenticated()), DependsRBAC],
+        response_model=ResponseModel[ApiTokenCreated],
+    )
+    async def create_my_token(self, request: Request, payload: ApiTokenCreate):
+        """Create a token. This is the only response that contains the token."""
+        token, plaintext = await api_token_service.create_token(
+            request.user.id, payload
+        )
+        return response_base.success(
+            data=ApiTokenCreated(**to_public(token).model_dump(), token=plaintext)
+        )
+
+    @router.delete(
+        "/me/tokens/{token_id}",
+        dependencies=[DependsJwtAuth, Depends(AllowAuthenticated()), DependsRBAC],
+    )
+    async def revoke_my_token(
+        self,
+        request: Request,
+        token_id: int = Path(..., title="The token to revoke"),
+    ):
+        """Revoke one of the caller's own tokens."""
+        await api_token_service.revoke_user_token(request.user.id, token_id)
+        return response_base.success()
 
     @router.get(
         "/me/login_logs",

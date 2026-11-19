@@ -254,6 +254,19 @@
         "title": "Id",
         "type": "integer"
       },
+      "token_name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Personal access token name when actor is an agent",
+        "title": "Token Name"
+      },
       "trace_id": {
         "anyOf": [
           {
@@ -804,6 +817,12 @@
       }
     },
     "properties": {
+      "actor_type": {
+        "default": "human",
+        "description": "Who acted: human / agent / system",
+        "title": "Actor Type",
+        "type": "string"
+      },
       "args": {
         "anyOf": [
           {
@@ -944,6 +963,19 @@
           }
         ],
         "title": "Title"
+      },
+      "token_name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Personal access token name when actor is an agent",
+        "title": "Token Name"
       },
       "trace_id": {
         "title": "Trace Id",

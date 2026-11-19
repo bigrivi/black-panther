@@ -19,6 +19,8 @@ CUSTOM_PERMISSIONS: list[tuple[str, str]] = [
     ("attachment_file", "download"),
     ("online_user", "list"),
     ("online_user", "kick"),
+    ("api_token", "list"),
+    ("api_token", "revoke"),
     ("job", "list"),
     ("job", "update"),
     ("job", "run"),

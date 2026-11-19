@@ -366,7 +366,8 @@
             "basic": "基本资料",
             "password": "修改密码",
             "loginLogs": "登录记录",
-            "sessions": "在线会话"
+            "sessions": "在线会话",
+            "tokens": "访问令牌"
         },
         "fields": {
             "userName": "用户名",
@@ -386,6 +387,29 @@
             "avatarSaved": "头像已更新",
             "passwordChanged": "密码已修改",
             "passwordFailed": "修改密码失败"
+        },
+        "tokens": {
+            "createTitle": "创建访问令牌",
+            "createdTitle": "令牌已创建",
+            "createdHint": "请立即复制。该令牌只显示一次，之后无法再次查看。",
+            "revokeConfirm": "撤销该令牌？使用它的程序会立即失效。",
+            "revoked": "令牌已撤销",
+            "revokeFailed": "撤销令牌失败",
+            "createFailed": "创建令牌失败",
+            "fields": {
+                "name": "名称",
+                "prefix": "前缀",
+                "createdAt": "创建时间",
+                "expiresAt": "过期时间",
+                "lastUsedAt": "最后使用",
+                "actions": "操作"
+            },
+            "actions": {
+                "create": "创建",
+                "cancel": "取消",
+                "done": "完成",
+                "revoke": "撤销"
+            }
         }
     },
     "audit": {
