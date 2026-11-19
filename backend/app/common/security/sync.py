@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from better_crud import BetterCrudGlobalConfig, get_crud_routes
 from better_crud.depends import CrudAction
 from better_crud.enums import RoutesEnum
+from fastapi.routing import iter_route_contexts
 from sqlalchemy import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -71,6 +72,10 @@ def collect_declared_permissions() -> dict[str, set[str]]:
     reflects what the router really serves, including per-route ``action``
     overrides such as ``enum:create-item``.
 
+    ``iter_route_contexts`` flattens nested ``include_router`` calls, which
+    FastAPI >= 0.137 stores as an ``_IncludedRouter`` instead of cloning the
+    child routes into ``router.routes``.
+
     Returns:
         Feature name mapped to the set of action names it requires.
     """
@@ -79,7 +84,7 @@ def collect_declared_permissions() -> dict[str, set[str]]:
         if not options.feature:
             continue
         actions = permissions.setdefault(options.feature, set())
-        for route in router.routes:
+        for route in iter_route_contexts(router.routes):
             for call in _walk_dependencies(route.dependant, set()):
                 if not isinstance(call, CrudAction) or call.feature != options.feature:
                     continue

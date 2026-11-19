@@ -4,7 +4,7 @@ from typing import Any, Generic, TypeVar
 
 from better_crud import Page, QuerySortDict, decide_should_paginate
 from better_crud.service.sqlalchemy import SqlalchemyCrudService
-from fastapi_pagination.ext.sqlalchemy import paginate
+from fastapi_pagination.ext.sqlalchemy import apaginate
 from sqlalchemy import delete, false, func, or_, update
 from sqlalchemy.future import select
 from sqlalchemy.orm import InstrumentedAttribute
@@ -233,7 +233,7 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
         if populate_existing:
             query = query.execution_options(populate_existing=True)
         if decide_should_paginate():
-            return await paginate(db.session, query)
+            return await apaginate(db.session, query)
         result = await db.session.execute(query)
         return result.unique().scalars().all()
 

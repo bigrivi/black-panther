@@ -1,6 +1,7 @@
 """P0-8: every /api route must be public or guarded by JWT + RBAC."""
 
 import pytest
+from fastapi.routing import iter_route_contexts
 
 from app.common.security.jwt import get_credentials
 from app.common.security.rbac import rbac
@@ -27,8 +28,8 @@ def _api_routes():
 
     return [
         route
-        for route in app.routes
-        if getattr(route, "path", "").startswith(settings.FASTAPI_API_PATH)
+        for route in iter_route_contexts(app.routes)
+        if (route.path or "").startswith(settings.FASTAPI_API_PATH)
     ]
 
 

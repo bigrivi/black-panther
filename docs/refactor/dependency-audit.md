@@ -24,7 +24,7 @@ python-jose in this task).
 | `python-multipart` | 0.0.9 | PYSEC-2026-1851/1852, 3036/3037/3038/3039/3040 | 0.0.31 | directly fixable |
 | `aiomysql` | 0.2.0 | PYSEC-2026-1110 | 0.3.0 | directly fixable |
 | `python-dotenv` | 1.0.1 | PYSEC-2026-2270 | 1.2.2 | directly fixable |
-| `starlette` | 0.52.1 | PYSEC-2026-161/248/249/2280/2281 | 1.3.1 | needs evaluation |
+| `starlette` | 0.52.1 | PYSEC-2026-161/248/249/2280/2281 | 1.3.1 | **fixed after this audit**: starlette 1.10.0 shipped with FastAPI 0.154.0 |
 
 Notes:
 
@@ -39,9 +39,10 @@ Notes:
 - `starlette` 0.52.1 is pinned directly in `requirements.txt`, but FastAPI
   0.135.1 declares only `starlette>=0.46.0` — there is **no 0.x version that
   fixes these advisories**, so the fix means moving to the 1.x line, which
-  FastAPI has not been released against. This is the one item that needs a
-  human decision (upgrade FastAPI + starlette together in a dedicated PR, or
-  accept the risk and track it).
+  FastAPI has not been released against. This was the one item that needed a
+  human decision; it was approved and done as its own commit (FastAPI 0.154.0 +
+  starlette 1.10.0, see `NOTES.md`). Re-running `pip-audit` afterwards leaves
+  18 advisories in 3 packages, none of them starlette.
 - `python-dotenv` 1.0.1 → 1.2.2 is a 1.x bump; `load_dotenv` is all we use
   (`app/config/settings.py`, `tests/conftest.py`), so it is a safe patch.
 

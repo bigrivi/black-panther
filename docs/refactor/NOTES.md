@@ -10,9 +10,9 @@ refactor started. Confirmed differences (all verified by reading current code):
 
 | Document assumption | Current reality | Impact |
 |---|---|---|
-| BetterCRUD 0.1.9 | better_crud 0.2.5 | Verify hooks/API against 0.2.5, not 0.1.9 |
+| BetterCRUD 0.1.9 | better_crud 0.2.5 (0.2.6 after the FastAPI upgrade) | Verify hooks/API against 0.2.5+, not 0.1.9 |
 | SQLModel 0.0.22 locked | sqlmodel 0.0.39 | P2-2 `sqlmodel._compat` situation re-checked before touching |
-| FastAPI 0.111 | fastapi 0.135.1 | — |
+| FastAPI 0.111 | fastapi 0.135.1 (0.154.0 after the starlette upgrade) | — |
 | Python ≥3.10 | Python 3.12, managed with `uv`, deps in `backend/pyproject.toml` (requirements.txt kept but secondary) | P0-0 dev deps go to pyproject dependency-groups + requirements-dev.txt |
 | Backend error messages are zh | Backend error messages are English | Keep English (no mass translation either way) |
 | `backend/.env`/`frontend/.env` tracked | Already untracked (commit `7d74776`); `backend/.env.example` exists | P0-1 partially done before start |
@@ -708,3 +708,55 @@ refactor started. Confirmed differences (all verified by reading current code):
   `npm run lint`, `npm test` (18 passed), `npm run build` and
   `prettier --check` on the new files all pass. No browser-level e2e — the repo
   has no browser harness.
+
+- **Dependency upgrade: FastAPI 0.135.1 → 0.154.0, starlette 0.52.1 → 1.10.0**
+  (user-approved exception to the "no dependency upgrades" rule; the starlette
+  0.x line has no fixed release for PYSEC-2026-161/248/249/2280/2281).
+  - **Versions**: fastapi 0.154.0, starlette 1.10.0, fastapi-pagination 0.15.16,
+    better_crud 0.2.6, plus opentelemetry-api 1.45.2 (new hard dependency of
+    fastapi). `pydantic` resolves to 2.14.3, still inside the declared
+    `>=2.12.5,<3`.
+  - **Why not fastapi 0.165.0 (the newest)**: from 0.155.0 FastAPI removed the
+    `**extra` passthrough of `Query()`, so `better_crud/pagination.py`'s
+    `Query(default=None, gte=0)` raises `TypeError` at import. better_crud
+    0.2.6 is the latest release and its `main` branch still uses `gte`, so the
+    fix is upstream-only. 0.154.0 (2026-10-20) is the last release that accepts
+    the legacy spelling and it already accepts starlette 1.x
+    (`starlette>=0.46.0`), so it is the newest version that works without
+    vendoring or patching a third-party package.
+  - **Why not fastapi-pagination 0.16.x**: 0.16 requires `pydantic>=2.13.4` and
+    drops the `paginate()` sync overload our `ServiceBase.get_paginated_list`
+    used. 0.15.16 is the last release with the `paginate` overload; the call was
+    switched to `await apaginate(...)` (the documented replacement) so the
+    deprecation warning is gone. `<0.16` is pinned for the same reason.
+  - **`iter_route_contexts`**: FastAPI 0.137.0 stopped cloning child routes into
+    `router.routes` on `include_router`; it stores an `_IncludedRouter` object
+    instead. `collect_declared_permissions()` (`app/common/security/sync.py`)
+    and `tests/test_route_audit.py` therefore walk
+    `fastapi.routing.iter_route_contexts(...)`, which flattens the nesting and
+    still exposes `path`, `methods` and `dependant`. Without it, permission
+    sync saw zero actions for `enum` and `resource` (their sub-router is
+    included) and the route audit saw zero `/api` routes.
+  - **Starlette 1.x removals**: `on_startup`/`on_shutdown`/`add_event_handler`
+    and `@app.middleware` are gone from `Starlette`, but FastAPI keeps its own
+    copies and re-registers them, and this project only uses `lifespan`, so
+    nothing changed. `root_path` is deprecated in 0.146.0 and unused here.
+  - **Behaviour checked but unchanged**: form `bool` defaults (0.162.0), JSON
+    `null` vs. omitted (0.151.0), native OpenTelemetry (0.143.0 — opt-in, and
+    `app._native_telemetry.enabled()` is `False` for a bare `FastAPI()`).
+  - **Leftover warnings, accepted**: `fastapi/testclient.py` emits
+    `StarletteDeprecationWarning: Using httpx with starlette.testclient is
+    deprecated; install httpx2 instead` on import (tests only, two smoke
+    tests); `main.py:39` still trips `DeprecationWarning: Call to deprecated
+    close` from the redis client, which predates this change.
+
+  Verified: `uv run pytest` 154 passed on MariaDB and 154 passed on PostgreSQL;
+  `uv run check` clean; `uv run python -c "import main"` clean under
+  `-W error::DeprecationWarning`; `app.openapi()` still renders 67 paths;
+  `uv run dev` boots and serves (`/api/schema/modules` answers 401 without a
+  token, i.e. the routes and the JWT dependency are wired);
+  `uv pip install --dry-run -r requirements.txt` resolves to the same versions
+  as `uv.lock`, so the Dockerfile's `pip install -r requirements.txt` stays
+  consistent. `pip-audit` afterwards: 18 advisories left in aiomysql,
+  python-multipart and python-dotenv, none in starlette/fastapi. Frontend
+  untouched (no rebuild needed).
