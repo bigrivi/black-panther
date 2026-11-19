@@ -68,12 +68,35 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
         super().__init__(entity)
         self.primary_key = entity.__mapper__.primary_key[0].name
 
+    def coerce_primary_key(self, value: Any) -> Any:
+        """Convert a path id to the primary key type.
+
+        Path parameters arrive as text. MySQL compares ``'1'`` to a bigint
+        leniently; PostgreSQL raises a driver error, so the detail, update and
+        delete routes failed there. A value that cannot be parsed returns
+        ``None``, which every caller treats as "not found".
+        """
+        if not isinstance(value, str):
+            return value
+        try:
+            python_type = self.entity.__mapper__.primary_key[0].type.python_type
+        except (AttributeError, NotImplementedError):
+            return value
+        if python_type not in (int, float):
+            return value
+        try:
+            return python_type(value)
+        except ValueError:
+            return None
+
     async def get(
         self,
         id: int | str,
         options: Sequence[ORMOption] | None = None,
     ) -> ModelType:
-        return await db.session.get(self.entity, id, options=options)
+        return await db.session.get(
+            self.entity, self.coerce_primary_key(id), options=options
+        )
 
     async def get_by_id(
         self,
@@ -81,6 +104,23 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
         options: Sequence[ORMOption] | None = None,
     ) -> ModelType:
         return await self.get(id, options=options)
+
+    async def _get(
+        self,
+        id: int | str,
+        db_session: Any,
+        options: Sequence[ORMOption] | None = None,
+    ) -> ModelType:
+        """BetterCRUD hook behind get/update/delete; coerces the path id."""
+        return await super()._get(
+            self.coerce_primary_key(id), db_session, options=options
+        )
+
+    async def crud_delete_many(self, request: Any, ids: list, **kwargs: Any) -> list:
+        """BetterCRUD splits comma separated ids into strings; coerce them."""
+        return await super().crud_delete_many(
+            request, [self.coerce_primary_key(id) for id in ids], **kwargs
+        )
 
     def build_query(
         self,
