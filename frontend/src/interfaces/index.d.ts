@@ -80,6 +80,7 @@ interface IUser {
     login_name: string;
     user_name: string;
     created_at: string;
+    last_login_date?: string;
     roles: IRole[];
     positions: IPostion[];
     is_active?: boolean;

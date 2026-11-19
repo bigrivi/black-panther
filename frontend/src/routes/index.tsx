@@ -3,7 +3,6 @@ import { Create, Edit, List } from "@/components/crud";
 import { DashboardPage } from "@/pages/dashboard";
 import { DeptCreate, DeptEdit, DeptList } from "@/pages/departments";
 import { EnumCreate, EnumEdit, EnumList } from "@/pages/enums";
-import { ForgotPassword } from "@/pages/forgotPassword";
 import { LoginPage } from "@/pages/login";
 import {
     ParameterCreate,
@@ -12,7 +11,6 @@ import {
 } from "@/pages/parameter";
 import { PolicyPage } from "@/pages/policy";
 import { PositionCreate, PositionEdit, PositionList } from "@/pages/positions";
-import { Register } from "@/pages/register";
 import { ResourceCreate, ResourceEdit, ResourceList } from "@/pages/resources";
 import { RoleCreate, RoleEdit, RoleList } from "@/pages/roles";
 import { UserCreate, UserEdit, UserList } from "@/pages/users";
@@ -173,8 +171,6 @@ export const AppRoutes = () => {
                 }
             >
                 <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<Register />} />
-                <Route path="/forgot-password" element={<ForgotPassword />} />
             </Route>
         </Routes>
     );

@@ -153,7 +153,12 @@
         "createdAt": "Created At"
     },
     "dashboard": {
-        "title": "Dashboard"
+        "title": "Dashboard",
+        "welcome": "Welcome, {{name}}",
+        "roles": "Roles",
+        "lastLogin": "Last login",
+        "never": "Never",
+        "none": "None"
     },
     "common": {
         "deleteConfirm": {

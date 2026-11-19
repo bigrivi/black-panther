@@ -167,7 +167,12 @@
         }
     },
     "dashboard": {
-        "title": "工作台"
+        "title": "工作台",
+        "welcome": "欢迎，{{name}}",
+        "roles": "角色",
+        "lastLogin": "上次登录",
+        "never": "从未登录",
+        "none": "无"
     },
     "common": {
         "deleteConfirm": {

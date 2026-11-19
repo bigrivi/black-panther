@@ -100,6 +100,7 @@ class CurrentUser(UserBase):
     id: int
     valid_state: bool | None = None
     expiry_at: datetime | None = None
+    last_login_date: datetime | None = None
     roles: list[RolePublicWithoutActions] = None
     positions: list[PositionPublic] = None
     permissions: list[str] = None

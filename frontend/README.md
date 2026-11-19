@@ -9,11 +9,7 @@ The project is built using a refine framework that fully adheres to their develo
 1. Install dependencies
 
 ```bash
-# If using npm
 npm install
-
-# If using yarn
-yarn install
 ```
 
 2. Change the VITE_API_URL variable in the .env file to point to your backend server address
@@ -23,19 +19,19 @@ yarn install
 ### Running the development server.
 
 ```bash
-yarn dev
+npm run dev
 ```
 
 ### Building for production.
 
 ```bash
-yarn build
+npm run build
 ```
 
 ### Running the production server.
 
 ```bash
-yarn start
+npm run start
 ```
 
 ## Custom field types

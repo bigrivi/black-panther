@@ -18,6 +18,8 @@ async def test_login_and_me(client, make_user, login):
     me = me_response.json()["data"]
     assert me["login_name"] == "alice"
     assert "toy:list" in me["permissions"]
+    # The dashboard shows this, so /user/me must carry it (set during login).
+    assert me["last_login_date"] is not None
 
 
 async def test_wrong_password_rejected(client, make_user, login):

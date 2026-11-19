@@ -345,3 +345,24 @@ refactor started. Confirmed differences (all verified by reading current code):
   as intended, `frontend/nginx.conf` passes `nginx -t`, `npm ci` resolves against
   `package-lock.json`, `npm run build` succeeds with `VITE_API_URL=/api` (the bundle
   contains `/api` and no `localhost:8000`), and the app imports with a foreign cwd.
+
+- **P3-4**: Frontend tests and cleanup. Vitest runs through `vite.config.ts` (added a
+  `test` block: `globals: true`, `environment: "jsdom"`), so the two pre-existing
+  specs that used bare `describe` now run; `npm test` is `vitest run`. New
+  `src/libs/axios.spec.ts` covers the P0-5 interceptor with a stubbed axios adapter:
+  two concurrent 401s share one `/auth/token/new` call (verified by temporarily
+  breaking the single-flight guard: the test then fails with "called 2 times"), and
+  a 403 surfaces as an `HttpError` without touching the stored tokens. The P2-3
+  registry test (`registry.spec.ts`) already covered register/lookup/unknown type.
+  `yarn.lock` is gone (npm is the only package manager) and the package is renamed
+  `black-panther-frontend` in `package.json` and `package-lock.json`.
+  **Register/ForgotPassword: option A** — the routes, the two page files and the
+  "Forgot password?" link on the login page are removed, because the backend has no
+  endpoint for either. Their unused i18n keys are left in place. The dashboard is now
+  a placeholder card (name, roles, last login) instead of returning `null`; that
+  needs `last_login_date` on `CurrentUser`, so `app/modules/user/models.py` exposes it
+  (additive; it is not part of the CRUD DTO snapshots because `user` is a handwritten
+  module) and `tests/test_auth_flow.py` asserts `/api/user/me` returns it after login.
+  The three tracked `.DS_Store` files were untracked (`git rm --cached`); the root
+  `.gitignore` already ignored `.DS_Store`, and the files stay on disk so Finder does
+  not have to recreate them.
