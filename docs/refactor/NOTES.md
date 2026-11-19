@@ -1052,3 +1052,29 @@ refactor started. Confirmed differences (all verified by reading current code):
   - **Not verified**: no browser-level check of the new tab, and no real
     external receiver; signature/SSRF are covered by tests only.
 
+- **P4-16**: Refine v5 / React 19 migration assessment.
+  - **Scope**: read-only. No dependency, lock file, config or source file was
+    changed. The output is `docs/refactor/refine-v5-migration.md`.
+  - **Sources**: the official 4x-to-5x guide plus the published `.d.ts` files of
+    `@refinedev/core@5.0.12`, `@refinedev/mui@8.0.2`,
+    `@refinedev/react-hook-form@5.0.4`, `@refinedev/simple-rest@6.0.1` and
+    `@refinedev/ui-types` (versions read from npm on 2026-11-20). SDK/API claims
+    are checked against those types, not against memory.
+  - **Verdict**: do not migrate now. The migration touches roughly 25 frontend
+    files and has two silent-regression hazards that `tsc` cannot catch: the
+    data provider reads `pagination.current` (v5 sends `currentPage`, so every
+    list would silently stay on page 1), and the sider renders
+    `menuItem.meta?.label` (v5 puts `label` at the top level, so the menu would
+    render empty). Neither is covered by an e2e test.
+  - **Version decision to make later**: `@refinedev/mui` latest is 8.0.2 while
+    the migration guide documents 7.x. Both need `@refinedev/core ^5`; 8.x adds
+    a required `@mui/x-data-grid ^8.24.0` peer that this repository never uses.
+    The document recommends 8.x for longevity and lists the 7.0.1 alternative.
+  - **Unchanged APIs**: `useCan`, `useGetIdentity`, `useInvalidate`,
+    `useAutocomplete` (`autocompleteProps`/`onSearch`), `useForm`'s
+    `refineCore.formLoading`/`onFinish`/`saveButtonProps` and
+    `useHandleNotification` all survive v5, so those call sites are not part of
+    the work.
+  - **Not verified**: nothing was installed or executed, so the reported
+    ~40-60 type errors and the effort estimate are derived from the type
+    surface, not from a real upgrade run.
