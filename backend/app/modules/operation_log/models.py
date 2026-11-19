@@ -11,7 +11,9 @@ from .enums import OperationType
 class OperationLogBase(SQLModel):
     trace_id: str
     user_name: str | None = None
-    user_id: int | None = Field(default=None, sa_type=BIGINT, foreign_key="user.id")
+    user_id: int | None = Field(
+        default=None, sa_type=BIGINT, foreign_key="user.id", index=True
+    )
     method: str
     title: str | None
     path: str
@@ -43,8 +45,8 @@ class OperationLogBase(SQLModel):
     code: str
     msg: str | None = None
     cost_time: float
-    operation_time: datetime
-    status: int = Field(default=1)
+    operation_time: datetime = Field(index=True)
+    status: int = Field(default=1, index=True)
 
 
 class OperationLog(OperationLogBase, BaseMixin, table=True):

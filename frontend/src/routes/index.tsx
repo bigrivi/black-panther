@@ -6,6 +6,7 @@ import { DashboardPage } from "@/pages/dashboard";
 import { DeptCreate, DeptEdit, DeptList } from "@/pages/departments";
 import { EnumCreate, EnumEdit, EnumList } from "@/pages/enums";
 import { LoginPage } from "@/pages/login";
+import { LoginLogList, OperationLogList } from "@/pages/logs";
 import {
     ParameterCreate,
     ParameterEdit,
@@ -122,6 +123,10 @@ export const AppRoutes = () => {
                 </Route>
 
                 <Route path="/policy" element={<PolicyPage />} />
+
+                <Route path="/login-logs" element={<LoginLogList />} />
+
+                <Route path="/operation-logs" element={<OperationLogList />} />
 
                 <Route
                     path="/enums"

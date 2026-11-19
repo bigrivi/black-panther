@@ -182,6 +182,45 @@ export interface UiSchema {
     fields: UiField[];
 }
 
+export interface ILoginLog {
+    id: number;
+    trace_id: string;
+    user_name?: string | null;
+    user_id?: number | null;
+    ip: string;
+    user_agent: string;
+    os?: string | null;
+    browser?: string | null;
+    device?: string | null;
+    msg?: string | null;
+    login_time: string;
+    status: number;
+}
+
+export interface IOperationLog {
+    id: number;
+    trace_id: string;
+    user_name?: string | null;
+    user_id?: number | null;
+    method: string;
+    title?: string | null;
+    path: string;
+    ip: string;
+    user_agent: string;
+    os?: string | null;
+    browser?: string | null;
+    device?: string | null;
+    operation_desc?: string | null;
+    operation_type?: number | null;
+    target?: string | null;
+    args?: Record<string, unknown> | null;
+    code: string;
+    msg?: string | null;
+    cost_time: number;
+    operation_time: string;
+    status: number;
+}
+
 /** Legacy pydantic JSON Schema, still served with `format=jsonschema`. */
 interface IFieldSchema {
     name: string;

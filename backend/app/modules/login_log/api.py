@@ -14,6 +14,8 @@ router = APIRouter()
         "only": ["get_many"],
     },
     serialize={"base": LoginLogPublic},
+    # Newest first unless the client asks for another order.
+    query={"sort": [{"field": "login_time", "sort": "DESC"}]},
 )
 class LoginLogController:
     service: LoginLogService = Depends(LoginLogService)

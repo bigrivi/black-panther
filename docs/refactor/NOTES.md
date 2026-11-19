@@ -483,3 +483,33 @@ refactor started. Confirmed differences (all verified by reading current code):
   database; MySQL DDL snapshot diff against the previous commit is empty.
   `docker compose config` could not be run (no Docker daemon on this machine),
   so the compose change is validated by YAML parsing only.
+
+- **P4-1**: log pages. Backend: `login_time` / `operation_time` / `status` /
+  `user_id` on both log tables are now indexed (migration `dbf02553e950`), and
+  both CRUD controllers pass `query={"sort": [...DESC]}` so a plain `GET` is
+  newest-first. `settings.LOG_RETENTION_DAYS` (default 90) feeds
+  `app/modules/operation_log/scheduled.py::purge_expired_logs`, a hard `DELETE`
+  registered as a 03:00 cron job; it takes an injectable `now` and is idempotent.
+  Frontend: `src/pages/logs/` holds two read-only lists (no create/edit/delete
+  buttons), the operation log opens a detail drawer with the masked `args` as
+  formatted JSON.
+
+  - **Scheduled jobs were never registered.** `install_router_module` imported
+    only `app.modules.*.router`, so `attachment_file/scheduled.py` (the
+    pre-existing attachment cleanup job) had never been imported and its cron
+    entry was never queued — `scheduler_service.registered_jobs` was empty at
+    startup. `app/__init__.py` now also imports `app.modules.*.scheduled` when
+    the file exists. This is a behaviour change for the attachment cleanup job:
+    it starts running for the first time.
+  - **Default sort location**: `prepare_order` produces an empty `order_by()`
+    when no `sorts` arrive, so the default had to live in the CRUD options
+    (`query={"sort": ...}`), not in the model. `GetQuerySorts` prefers the
+    request's `sort` parameter, so a client-side sort still wins.
+  - **Indexes are not in the DDL snapshot**: `tests/snapshots/ddl.sql` is
+    rendered with `CreateTable` only, so `create_index` statements never appear
+    there and the snapshot is unchanged by this task.
+  - **Frontend filters**: the log pages reuse `useTable`, so filters go through
+    the existing `s` payload (`$between` for the datetime range, `$eq` for
+    status). `tests/test_log_pages.py` pins that exact payload shape because the
+    pages are the first callers of a datetime-range filter on a non-`created_at`
+    column.

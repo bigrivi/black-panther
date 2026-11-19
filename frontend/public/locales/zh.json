@@ -10,7 +10,9 @@
         "system.policy": "政策",
         "system.enum": "枚举值",
         "system.parameterSetting": "参数设置",
-        "business": "业务模块"
+        "business": "业务模块",
+        "system.loginLog": "登录日志",
+        "system.operationLog": "操作日志"
     },
     "pages": {
         "login": {
@@ -343,6 +345,32 @@
             "department": "部门",
             "details": "明细",
             "created_at": "创建时间"
+        }
+    },
+    "logs": {
+        "fields": {
+            "loginTime": "登录时间",
+            "operationTime": "操作时间",
+            "userName": "用户",
+            "ip": "IP",
+            "browser": "浏览器",
+            "os": "操作系统",
+            "device": "设备",
+            "status": "状态",
+            "msg": "提示信息",
+            "method": "方法",
+            "path": "路径",
+            "title": "标题",
+            "code": "状态码",
+            "costTime": "耗时",
+            "args": "请求参数"
+        },
+        "status": {
+            "success": "成功",
+            "failure": "失败"
+        },
+        "detail": {
+            "title": "操作日志详情"
         }
     }
 }

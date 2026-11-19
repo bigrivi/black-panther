@@ -98,6 +98,22 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
             parent: "system_manager",
         },
     },
+    {
+        name: "login_log",
+        list: "/login-logs",
+        meta: {
+            label: t("menus.system.loginLog"),
+            parent: "system_manager",
+        },
+    },
+    {
+        name: "operation_log",
+        list: "/operation-logs",
+        meta: {
+            label: t("menus.system.operationLog"),
+            parent: "system_manager",
+        },
+    },
 ];
 
 export interface ModuleEntry {

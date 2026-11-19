@@ -163,6 +163,9 @@ class Settings(BaseSettings):
         "attachment_file",
     ]
 
+    # Login and operation logs older than this are deleted by the daily job
+    LOG_RETENTION_DAYS: int = 90
+
     # Minimum password length, applied to every password write path
     PASSWORD_MIN_LENGTH: int = 8
 

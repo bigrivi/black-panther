@@ -10,7 +10,9 @@
         "system.policy": "Policy",
         "system.enum": "Enum",
         "system.parameterSetting": "Parameter Setting",
-        "business": "Business Modules"
+        "business": "Business Modules",
+        "system.loginLog": "Login Log",
+        "system.operationLog": "Operation Log"
     },
     "pages": {
         "login": {
@@ -321,6 +323,32 @@
             "department": "Department",
             "details": "Details",
             "created_at": "Created At"
+        }
+    },
+    "logs": {
+        "fields": {
+            "loginTime": "Login Time",
+            "operationTime": "Operation Time",
+            "userName": "User",
+            "ip": "IP",
+            "browser": "Browser",
+            "os": "OS",
+            "device": "Device",
+            "status": "Status",
+            "msg": "Message",
+            "method": "Method",
+            "path": "Path",
+            "title": "Title",
+            "code": "Code",
+            "costTime": "Cost",
+            "args": "Arguments"
+        },
+        "status": {
+            "success": "Success",
+            "failure": "Failure"
+        },
+        "detail": {
+            "title": "Operation Log Detail"
         }
     }
 }
