@@ -1,10 +1,12 @@
-import { BooleanField } from "@refinedev/mui";
 import {
     CheckboxElement,
     PasswordElement,
     TextareaAutosizeElement,
     TextFieldElement,
 } from "react-hook-form-mui";
+
+import { BooleanField } from "@refinedev/mui";
+
 import { FieldTypeDef, FormFieldProps, helperTextOf } from "../registry";
 
 const text: FieldTypeDef = {

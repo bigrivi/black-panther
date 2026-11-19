@@ -1,3 +1,5 @@
+import { useContext } from "react";
+
 import { ColorModeContext } from "@/contexts";
 import i18n from "@/i18n";
 import { IUser } from "@/interfaces";
@@ -22,7 +24,6 @@ import {
     HamburgerMenu,
     type RefineThemedLayoutV2HeaderProps,
 } from "@refinedev/mui";
-import { useContext } from "react";
 
 export const Header: React.FC<RefineThemedLayoutV2HeaderProps> = () => {
     const { mode, setMode } = useContext(ColorModeContext);

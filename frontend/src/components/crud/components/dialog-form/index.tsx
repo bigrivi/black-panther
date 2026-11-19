@@ -1,3 +1,5 @@
+import { FC } from "react";
+
 import { SchemaForm } from "@/components";
 import CloseIcon from "@mui/icons-material/Close";
 import {
@@ -10,7 +12,7 @@ import {
     Stack,
 } from "@mui/material";
 import { BaseKey, useTranslate } from "@refinedev/core";
-import { FC } from "react";
+
 import { useModuleForm } from "../../hooks/useModuleForm";
 
 type Props = {

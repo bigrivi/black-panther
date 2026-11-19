@@ -1,8 +1,12 @@
-import { Box, Typography } from "@mui/material";
 import { TextFieldElement } from "react-hook-form-mui";
+
+import { Box, Typography } from "@mui/material";
+
 import { fieldTypeFor } from "../crud/overrides";
-import "./field-types";
+
 import { FormFieldProps, helperTextOf } from "./registry";
+
+import "./field-types";
 
 const MissingType = ({ type }: { type: string }) => (
     <Box

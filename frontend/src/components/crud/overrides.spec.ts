@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
-import type { UiField } from "@/interfaces";
 import type { MRT_ColumnDef } from "material-react-table";
+import { describe, expect, it } from "vitest";
+
 import { registerFieldType } from "@/components/schema-form/registry";
+import type { UiField } from "@/interfaces";
+
 import {
     applyColumnOverride,
     fieldTypeFor,

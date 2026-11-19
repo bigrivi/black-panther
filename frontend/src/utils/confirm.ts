@@ -1,11 +1,11 @@
-import { Confirmation } from "@/components/confirm";
-
 import {
     confirmable as baseConfirmable,
     createConfirmationCreater,
     createMountPoint,
     createReactTreeMounter,
 } from "react-confirm";
+
+import { Confirmation } from "@/components/confirm";
 
 const mounter = createReactTreeMounter();
 

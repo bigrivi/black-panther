@@ -1,6 +1,7 @@
+import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
+
 import { API_URL, REFRESH_TOKEN_KEY, TOKEN_KEY } from "@/constants";
 import { HttpError } from "@refinedev/core";
-import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 
 const axiosInstance = axios.create();
 

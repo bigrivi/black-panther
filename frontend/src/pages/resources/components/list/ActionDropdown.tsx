@@ -1,3 +1,6 @@
+import { FC } from "react";
+import PopupState, { bindMenu, bindTrigger } from "material-ui-popup-state";
+
 import { IAction } from "@/interfaces";
 import { Delete, Edit, MoreHorizOutlined } from "@mui/icons-material";
 import {
@@ -9,8 +12,6 @@ import {
     MenuItem,
 } from "@mui/material";
 import { useCan, useTranslate } from "@refinedev/core";
-import PopupState, { bindMenu, bindTrigger } from "material-ui-popup-state";
-import { FC } from "react";
 
 type ActionDropdownProps = {
     action: IAction;

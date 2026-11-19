@@ -1,11 +1,14 @@
-import { DataProvider } from "@refinedev/core";
-import restDataProvider from "@refinedev/simple-rest";
 import { AxiosInstance } from "axios";
 import { stringify } from "query-string";
+
+import { DataProvider } from "@refinedev/core";
+import restDataProvider from "@refinedev/simple-rest";
+
 import { API_URL } from "../../constants";
+
+import { transformHttpError } from "./utils/transformHttpError";
 import { BetterCRUDQuery } from "./types";
 import { handleFilter, handlePagination, handleSort } from "./utils";
-import { transformHttpError } from "./utils/transformHttpError";
 
 export const dataProvider = (axios: AxiosInstance): DataProvider => {
     return {

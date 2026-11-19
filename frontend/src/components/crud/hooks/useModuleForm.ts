@@ -1,3 +1,8 @@
+import { useEffect, useMemo } from "react";
+import { UseFormReturn } from "react-hook-form";
+import { useSearchParams } from "react-router";
+
+import { defaultValueOf } from "@/components/schema-form/registry";
 import { Nullable, UiSchema } from "@/interfaces";
 import { confirm } from "@/utils/confirm";
 import {
@@ -10,13 +15,10 @@ import {
     useWarnAboutChange,
 } from "@refinedev/core";
 import { useForm } from "@refinedev/react-hook-form";
-import { useEffect, useMemo } from "react";
-import { UseFormReturn } from "react-hook-form";
-import { useSearchParams } from "react-router";
+
 // Side effect: registers the built-in field types, so defaultValueOf works
 // even when this hook is used without rendering a SchemaForm first.
 import "@/components/schema-form/field-types";
-import { defaultValueOf } from "@/components/schema-form/registry";
 
 interface UseModuleFormHookResult {
     schema?: UiSchema;

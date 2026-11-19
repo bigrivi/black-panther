@@ -1,7 +1,8 @@
+import { ComponentType } from "react";
+import { MRT_ColumnDef } from "material-react-table";
+
 import { FieldTypeDef, getFieldType } from "@/components/schema-form/registry";
 import { UiField } from "@/interfaces";
-import { MRT_ColumnDef } from "material-react-table";
-import { ComponentType } from "react";
 
 /**
  * Per-module escape hatch for the generated pages.

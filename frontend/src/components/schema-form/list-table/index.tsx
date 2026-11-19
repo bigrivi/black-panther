@@ -1,8 +1,4 @@
-import { ConfirmButton, Paper } from "@/components";
-import { IEnumOption, UiField } from "@/interfaces";
-import { Add, Delete, Help } from "@mui/icons-material";
-import { FormHelperText, IconButton, Tooltip } from "@mui/material";
-import { useGetLocale, useTranslate } from "@refinedev/core";
+import { FC, useMemo } from "react";
 import {
     MaterialReactTable,
     MRT_ColumnDef,
@@ -10,8 +6,14 @@ import {
 } from "material-react-table";
 import { MRT_Localization_EN } from "material-react-table/locales/en";
 import { MRT_Localization_ZH_HANS } from "material-react-table/locales/zh-Hans";
-import { FC, useMemo } from "react";
 import { useFieldArray, useFormContext } from "react-hook-form";
+
+import { ConfirmButton, Paper } from "@/components";
+import { IEnumOption, UiField } from "@/interfaces";
+import { Add, Delete, Help } from "@mui/icons-material";
+import { FormHelperText, IconButton, Tooltip } from "@mui/material";
+import { useGetLocale, useTranslate } from "@refinedev/core";
+
 import { fieldFactory } from "../field-factory";
 import { labelOf } from "../registry";
 interface ListTableProps {

@@ -1,9 +1,10 @@
+import match from "autosuggest-highlight/match";
+import parse from "autosuggest-highlight/parse";
+
 import { hasChildren } from "@/utils/tree";
 import Box from "@mui/material/Box";
 import { SimpleTreeView } from "@mui/x-tree-view/SimpleTreeView";
 import { TreeItem } from "@mui/x-tree-view/TreeItem";
-import match from "autosuggest-highlight/match";
-import parse from "autosuggest-highlight/parse";
 
 export type TreeNode = {
     disabled?: boolean;

@@ -1,5 +1,5 @@
-import type { Column } from "@tanstack/react-table";
 import type { SchemaValueType } from "@/constants/value-types";
+import type { Column } from "@tanstack/react-table";
 
 export type Nullable<T> = {
     [P in keyof T]: T[P] | null;

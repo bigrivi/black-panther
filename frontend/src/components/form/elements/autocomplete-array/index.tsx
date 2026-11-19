@@ -1,5 +1,7 @@
-import { BaseRecord } from "@refinedev/core";
 import { FieldPath, FieldValues } from "react-hook-form";
+
+import { BaseRecord } from "@refinedev/core";
+
 import AutocompleteElement, { AutocompleteElementProps } from "../autocomplete";
 
 export type AutocompleteArrayElementProps<

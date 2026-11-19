@@ -1,3 +1,7 @@
+import { FC, useState } from "react";
+import PopupState, { bindMenu, bindTrigger } from "material-ui-popup-state";
+import { useLocation } from "react-router";
+
 import { ConfirmDialog } from "@/components";
 import { IResource } from "@/interfaces";
 import { Delete, Edit, MoreHorizOutlined } from "@mui/icons-material";
@@ -16,9 +20,6 @@ import {
     useNavigation,
     useTranslate,
 } from "@refinedev/core";
-import PopupState, { bindMenu, bindTrigger } from "material-ui-popup-state";
-import { FC, useState } from "react";
-import { useLocation } from "react-router";
 
 type ResourceDropdownProps = {
     resource: IResource;

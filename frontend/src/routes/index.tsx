@@ -1,3 +1,5 @@
+import { Outlet, Route, Routes } from "react-router";
+
 import { AppSider, Header, PageLoading } from "@/components";
 import { Create, Edit, List } from "@/components/crud";
 import { DashboardPage } from "@/pages/dashboard";
@@ -17,7 +19,6 @@ import { UserCreate, UserEdit, UserList } from "@/pages/users";
 import { Authenticated, CanAccess } from "@refinedev/core";
 import { ErrorComponent, ThemedLayoutV2 } from "@refinedev/mui";
 import { CatchAllNavigate, NavigateToResource } from "@refinedev/react-router";
-import { Outlet, Route, Routes } from "react-router";
 
 export const AppRoutes = () => {
     return (

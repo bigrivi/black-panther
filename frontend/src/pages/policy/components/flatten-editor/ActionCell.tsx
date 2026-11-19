@@ -1,7 +1,9 @@
+import { FC } from "react";
+
 import { BorderedCell } from "@/components";
 import { IAction } from "@/interfaces";
 import { Checkbox, FormControlLabel } from "@mui/material";
-import { FC } from "react";
+
 import { usePolicyProviderContext } from "../../context";
 
 type ActionCellProps = {

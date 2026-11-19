@@ -60,8 +60,9 @@
         "dev": "refine dev",
         "build": "tsc && refine build",
         "start": "refine start",
-        "refine": "refine",
-        "test": "vitest run"
+        "lint": "eslint src --ext .ts,.tsx",
+        "test": "vitest run",
+        "refine": "refine"
     },
     "browserslist": {
         "production": [

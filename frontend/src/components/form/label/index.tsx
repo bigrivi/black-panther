@@ -1,9 +1,10 @@
+import { FC, PropsWithChildren } from "react";
+
 import {
-    InputLabelProps,
     InputLabel as MUIInputLabel,
+    InputLabelProps,
     styled,
 } from "@mui/material";
-import { FC, PropsWithChildren } from "react";
 
 const InputLabel = styled(MUIInputLabel)(({ theme }) => ({
     "&.MuiFormLabel-root": {

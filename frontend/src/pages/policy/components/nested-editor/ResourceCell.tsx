@@ -1,9 +1,12 @@
+import { FC } from "react";
+import classNames from "classnames";
+
 import { BorderedCell } from "@/components";
 import { IAction, IResource, IRole } from "@/interfaces";
 import { Checkbox } from "@mui/material";
-import classNames from "classnames";
-import { FC } from "react";
+
 import { usePolicyProviderContext } from "../../context";
+
 import { useHighLightRowColumnContext } from "./context";
 type ResourceCellProps = {
     resource: IResource;

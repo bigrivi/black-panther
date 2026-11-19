@@ -1,3 +1,5 @@
+import { FC, PropsWithChildren, SyntheticEvent, useState } from "react";
+
 import CloseIcon from "@mui/icons-material/Close";
 import WarningIcon from "@mui/icons-material/Warning";
 import {
@@ -9,7 +11,6 @@ import {
     IconButton,
     Stack,
 } from "@mui/material";
-import { FC, PropsWithChildren, SyntheticEvent, useState } from "react";
 
 interface ConfirmDialogProps {
     loading?: boolean;

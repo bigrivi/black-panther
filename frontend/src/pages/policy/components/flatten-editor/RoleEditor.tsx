@@ -1,3 +1,5 @@
+import { FC, PropsWithChildren, useMemo, useState } from "react";
+
 import { BorderedCell } from "@/components";
 import { IResource, IRole } from "@/interfaces";
 import { zip } from "@/utils/zip";
@@ -5,7 +7,9 @@ import { CheckBoxOutlineBlank, LibraryAddCheck } from "@mui/icons-material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import {
     alpha,
+    Card as MCard,
     CardContent,
+    CardHeader as MCardHeader,
     CardHeaderProps,
     CardProps,
     darken,
@@ -14,8 +18,6 @@ import {
     lighten,
     ListItemIcon,
     ListItemText,
-    Card as MCard,
-    CardHeader as MCardHeader,
     Menu,
     MenuItem,
     styled,
@@ -28,8 +30,9 @@ import {
 } from "@mui/material";
 import { cardClasses } from "@mui/material/Card";
 import { cardHeaderClasses } from "@mui/material/CardHeader";
-import { FC, PropsWithChildren, useMemo, useState } from "react";
+
 import { usePolicyProviderContext } from "../../context";
+
 import { ActionCell } from "./ActionCell";
 
 type RoleEditorProps = {

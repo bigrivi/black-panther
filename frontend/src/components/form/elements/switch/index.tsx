@@ -1,11 +1,3 @@
-import {
-    FormControlLabel,
-    FormControlLabelProps,
-    FormHelperText,
-    Switch,
-    SwitchProps,
-    useForkRef,
-} from "@mui/material";
 import { ChangeEvent, forwardRef, Ref, RefAttributes } from "react";
 import {
     Control,
@@ -15,6 +7,15 @@ import {
     useController,
 } from "react-hook-form";
 import { useTransform } from "react-hook-form-mui";
+
+import {
+    FormControlLabel,
+    FormControlLabelProps,
+    FormHelperText,
+    Switch,
+    SwitchProps,
+    useForkRef,
+} from "@mui/material";
 
 export type SwitchElementProps<
     TFieldValues extends FieldValues = FieldValues,

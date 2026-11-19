@@ -1,9 +1,10 @@
+import { FC } from "react";
+import { MRT_Header, MRT_RowData } from "material-react-table";
+
 import { propertyExists } from "@/utils/common";
 import { Autocomplete, TextField } from "@mui/material";
 import { BaseKey } from "@refinedev/core";
 import { useAutocomplete } from "@refinedev/mui";
-import { MRT_Header, MRT_RowData } from "material-react-table";
-import { FC } from "react";
 
 export type ReferenceFilterProps<TData extends MRT_RowData> = {
     header: MRT_Header<TData>;

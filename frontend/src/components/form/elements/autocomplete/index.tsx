@@ -1,7 +1,5 @@
-import { BaseRecord } from "@refinedev/core";
-import isEqual from "lodash/isEqual";
 import { useEffect, useRef } from "react";
-
+import isEqual from "lodash/isEqual";
 import {
     FieldPath,
     FieldValues,
@@ -13,6 +11,8 @@ import {
     AutocompleteElement as RHFAutocompleteElement,
     AutocompleteElementProps as RHFAutocompleteElementProps,
 } from "react-hook-form-mui";
+
+import { BaseRecord } from "@refinedev/core";
 
 export type AutocompleteElementProps<
     TFieldValues extends FieldValues = FieldValues,

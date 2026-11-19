@@ -1,6 +1,8 @@
-import type { ModuleEntry } from "@/resources";
-import { AxiosInstance } from "axios";
 import { useEffect, useState } from "react";
+import { AxiosInstance } from "axios";
+
+import type { ModuleEntry } from "@/resources";
+
 import { API_URL } from "../../constants";
 
 /**

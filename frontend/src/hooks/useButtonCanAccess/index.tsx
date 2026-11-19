@@ -1,3 +1,5 @@
+import React from "react";
+
 import {
     AccessControlContext,
     Action,
@@ -7,7 +9,6 @@ import {
     useCan,
     useTranslate,
 } from "@refinedev/core";
-import React from "react";
 
 type ButtonCanAccessProps = {
     action: Action | "delete";

@@ -1,12 +1,14 @@
+import { CheckboxButtonGroup, SelectElement } from "react-hook-form-mui";
+
 import {
     MultiSelectElement,
     ReferenceElement,
     SwitchElement,
 } from "@/components/form/elements";
-import { BooleanField } from "@refinedev/mui";
 import { Box, Chip } from "@mui/material";
 import { useTranslate } from "@refinedev/core";
-import { CheckboxButtonGroup, SelectElement } from "react-hook-form-mui";
+import { BooleanField } from "@refinedev/mui";
+
 import {
     FieldTypeDef,
     FormFieldProps,

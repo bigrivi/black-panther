@@ -1,9 +1,10 @@
+import { PropsWithChildren } from "react";
+
 import {
     FormControl as MuiFormControl,
     FormControlProps as MuiFormControlProps,
     styled,
 } from "@mui/material";
-import { PropsWithChildren } from "react";
 
 type FormControlProps = {} & MuiFormControlProps;
 export const FormControl = styled(

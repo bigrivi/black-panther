@@ -1,3 +1,7 @@
+import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { BrowserRouter } from "react-router";
+
 import { useAccessControlProvider } from "@/hooks/useAccessControlProvider";
 import { useAuthProvider } from "@/hooks/useAuthProvider";
 import { useModuleIndex } from "@/hooks/useModuleIndex";
@@ -16,14 +20,13 @@ import routerBindings, {
     DocumentTitleHandler,
     UnsavedChangesNotifier,
 } from "@refinedev/react-router";
-import { useMemo } from "react";
-import { useTranslation } from "react-i18next";
-import { BrowserRouter } from "react-router";
-import "./App.css";
-import { ColorModeContextProvider } from "./contexts";
+
 import axiosInstance from "./libs/axios";
-import { AppRoutes } from "./routes";
 import { MountPoint } from "./utils/confirm";
+import { ColorModeContextProvider } from "./contexts";
+import { AppRoutes } from "./routes";
+
+import "./App.css";
 
 const App: React.FC = () => {
     const { t, i18n } = useTranslation();

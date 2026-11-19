@@ -1,6 +1,7 @@
-import { REFRESH_TOKEN_KEY, TOKEN_KEY } from "@/constants";
 import axios, { InternalAxiosRequestConfig } from "axios";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { REFRESH_TOKEN_KEY, TOKEN_KEY } from "@/constants";
 
 import axiosInstance from "./axios";
 

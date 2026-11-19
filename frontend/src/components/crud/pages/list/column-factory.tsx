@@ -1,10 +1,12 @@
-import { UiField } from "@/interfaces";
 import { MRT_ColumnDef } from "material-react-table";
+
 import {
     getFieldType,
     labelOf,
     Translate,
 } from "@/components/schema-form/registry";
+import { UiField } from "@/interfaces";
+
 import "@/components/schema-form/field-types";
 
 /** Build a list column for a field, delegating the type-specific parts. */

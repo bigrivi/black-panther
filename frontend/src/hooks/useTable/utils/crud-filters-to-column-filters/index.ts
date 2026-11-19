@@ -1,6 +1,7 @@
+import { MRT_ColumnDef } from "material-react-table";
+
 import type { CrudFilter, LogicalFilter } from "@refinedev/core";
 import type { ColumnFilter } from "@tanstack/react-table";
-import { MRT_ColumnDef } from "material-react-table";
 
 type Params = {
     columns: MRT_ColumnDef<any, any>[];

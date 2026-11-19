@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 
 import App from "./App";
+
 import "./i18n";
 // Registers per-module page/field/column overrides before the first render.
 import "./overrides";

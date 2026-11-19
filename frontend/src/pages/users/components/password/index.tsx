@@ -1,3 +1,6 @@
+import { FC } from "react";
+import { PasswordElement, SubmitHandler } from "react-hook-form-mui";
+
 import { Form, FormItem } from "@/components";
 import { Drawer, DrawerContent, DrawerFooter } from "@/components/drawer";
 import { IUser, Nullable } from "@/interfaces";
@@ -10,8 +13,6 @@ import {
     useTranslate,
 } from "@refinedev/core";
 import { useForm } from "@refinedev/react-hook-form";
-import { FC } from "react";
-import { PasswordElement, SubmitHandler } from "react-hook-form-mui";
 
 type Props = {
     id?: BaseKey;

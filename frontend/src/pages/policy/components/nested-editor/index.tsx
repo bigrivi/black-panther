@@ -6,8 +6,9 @@ import {
     useMemo,
     useState,
 } from "react";
+
+import { Paper as MUIPaper, Paper } from "@/components";
 import { IResource } from "@/interfaces";
-import { usePolicyProviderContext } from "../../context";
 import {
     paperClasses,
     PaperProps,
@@ -17,11 +18,13 @@ import {
     TableContainer,
     TableHead,
 } from "@mui/material";
+
+import { usePolicyProviderContext } from "../../context";
+
 import { ActionRows } from "./ActionRows";
-import { ResourceRow } from "./ResourceRow";
-import { Paper as MUIPaper, Paper } from "@/components";
 import { HighLightRowColumnContext } from "./context";
 import { Header } from "./Header";
+import { ResourceRow } from "./ResourceRow";
 
 type NestedEditorProps = {};
 

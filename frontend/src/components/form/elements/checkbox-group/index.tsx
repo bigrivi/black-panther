@@ -1,4 +1,3 @@
-import { BaseRecord } from "@refinedev/core";
 import { useEffect } from "react";
 import {
     FieldPath,
@@ -10,6 +9,8 @@ import {
     CheckboxButtonGroup,
     CheckboxButtonGroupProps,
 } from "react-hook-form-mui";
+
+import { BaseRecord } from "@refinedev/core";
 
 export type CheckboxGroupElementProps<
     TFieldValues extends FieldValues = FieldValues,

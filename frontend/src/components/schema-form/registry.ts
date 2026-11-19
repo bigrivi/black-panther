@@ -1,6 +1,7 @@
-import type { UiField } from "@/interfaces";
 import type { MRT_ColumnDef } from "material-react-table";
 import type { ComponentType } from "react";
+
+import type { UiField } from "@/interfaces";
 
 /** Props handed to every field type's form component. */
 export interface FormFieldProps {

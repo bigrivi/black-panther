@@ -1,3 +1,6 @@
+import { FC, useState } from "react";
+import classNames from "classnames";
+
 import { BorderedCell } from "@/components";
 import { IResource } from "@/interfaces";
 import {
@@ -13,13 +16,13 @@ import {
     ListItemText,
     Menu,
     MenuItem,
-    TableRow as MUITableRow,
     styled,
+    TableRow as MUITableRow,
     TableRowProps,
 } from "@mui/material";
-import classNames from "classnames";
-import { FC, useState } from "react";
+
 import { usePolicyProviderContext } from "../../context";
+
 import { useHighLightRowColumnContext } from "./context";
 import { ResourceCell } from "./ResourceCell";
 import { StickColumn } from "./StickColumn";

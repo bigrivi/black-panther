@@ -1,3 +1,6 @@
+import { useState } from "react";
+import classNames from "classnames";
+
 import { BorderedCell } from "@/components";
 import { IAction, IRole } from "@/interfaces";
 import { CheckBoxOutlineBlank, LibraryAddCheck } from "@mui/icons-material";
@@ -10,9 +13,9 @@ import {
     TableRow,
 } from "@mui/material";
 import { useTranslate } from "@refinedev/core";
-import classNames from "classnames";
-import { useState } from "react";
+
 import { usePolicyProviderContext } from "../../context";
+
 import { useHighLightRowColumnContext } from "./context";
 import { StickColumn } from "./StickColumn";
 

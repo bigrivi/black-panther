@@ -1,6 +1,8 @@
-import type { AuthProvider } from "@refinedev/core";
-import { AxiosInstance } from "axios";
 import { useCallback, useState } from "react";
+import { AxiosInstance } from "axios";
+
+import type { AuthProvider } from "@refinedev/core";
+
 import { API_URL, REFRESH_TOKEN_KEY, TOKEN_KEY } from "../../constants";
 
 interface AuthProviderHookResult {

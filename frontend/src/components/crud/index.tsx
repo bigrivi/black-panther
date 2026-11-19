@@ -1,9 +1,11 @@
-import { useResource } from "@refinedev/core";
 import { PropsWithChildren } from "react";
-import { getModuleOverride } from "./overrides";
+
+import { useResource } from "@refinedev/core";
+
 import { Create as GeneratedCreate } from "./pages/create";
 import { Edit as GeneratedEdit } from "./pages/edit";
 import { List as GeneratedList } from "./pages/list";
+import { getModuleOverride } from "./overrides";
 
 /** The generated list page, unless the module replaces the whole page. */
 export const List = ({ children }: PropsWithChildren) => {

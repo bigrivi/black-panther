@@ -366,3 +366,30 @@ refactor started. Confirmed differences (all verified by reading current code):
   The three tracked `.DS_Store` files were untracked (`git rm --cached`); the root
   `.gitignore` already ignored `.DS_Store`, and the files stay on disk so Finder does
   not have to recreate them.
+
+- **P3-3**: CI. `.github/workflows/test.yml` (the old two-step job) became
+  `ci.yml` with three jobs: **backend** (Python 3.12, mariadb 10.11 + redis 7
+  services, `pip install -r requirements*.txt`, `ruff check .`, `ruff format
+  --check .`, `pytest -q`), **frontend** (Node 20, `npm ci`, `tsc --noEmit`,
+  `npm run lint`, `npm test`, `npm run build`) and **docker** (builds both images,
+  no push). Two documented deviations:
+  - Python **3.12**, not 3.11: `requires-python = ">=3.12"` in `pyproject.toml`
+    and the dev venv are 3.12, so 3.11 would not install.
+  - No new `ruff.toml`: `pyproject.toml` already carries a rule set
+    (`E4,E7,E9,F` + the formatter) that passes on the current tree, and a
+    `ruff.toml` would *override* it with the weaker `E9,F63,F7,F82` baseline.
+    The intent (a ruff gate that is green today) is met, and the rules can be
+    widened in place later.
+  A `..._test` database is created by `tests/conftest.py`, so the service runs as
+  root (`MARIADB_ROOT_HOST=%`) instead of the restricted `MARIADB_USER`.
+  `ruff>=0.8` was added to `requirements-dev.txt` so the CI install matches
+  `uv run check`, and `frontend/package.json` gained `"lint":
+  "eslint src --ext .ts,.tsx"`. That surfaced two real problems in
+  `.eslintrc.json`: it had no `@typescript-eslint/parser`, so eslint could not
+  parse a single `.ts` file, and once the parser was in, 112 files failed
+  `simple-import-sort/imports`. Both were fixed (`--fix` reorders import blocks
+  only; `tsc`, `vitest` and `npm run build` still pass). `.pre-commit-config.yaml`
+  adds ruff (+format) for `backend/`, the eslint script for `frontend/src`, plus
+  `end-of-file-fixer`, `check-added-large-files`, `check-merge-conflict` and a
+  hook that refuses `.env*` files (`.env.example` excluded). README now shows the
+  CI and MIT badges.
