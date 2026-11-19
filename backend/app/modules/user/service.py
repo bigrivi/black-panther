@@ -3,6 +3,7 @@ from datetime import datetime
 from sqlalchemy.orm import joinedload
 
 from app.common.security.jwt import get_hashed_password
+from app.common.security.session import delete_all_sessions
 from app.common.security.user_cache import clear_user_cache
 from app.common.service.base import ServiceBase
 from app.config.settings import settings
@@ -67,7 +68,8 @@ class UserService(ServiceBase[User]):
 
     @staticmethod
     async def revoke_all_tokens(user_id: int) -> None:
-        """Revoke every access / refresh token issued for a user."""
+        """Revoke every token of a user by dropping all of its sessions."""
+        await delete_all_sessions(user_id)
         for prefix in (
             settings.TOKEN_REDIS_PREFIX,
             settings.TOKEN_REFRESH_REDIS_PREFIX,

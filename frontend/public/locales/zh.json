@@ -13,7 +13,8 @@
         "business": "业务模块",
         "system.loginLog": "登录日志",
         "system.operationLog": "操作日志",
-        "system.auditLog": "审计日志"
+        "system.auditLog": "审计日志",
+        "system.onlineUser": "在线用户"
     },
     "pages": {
         "login": {
@@ -381,7 +382,8 @@
         "tabs": {
             "basic": "基本资料",
             "password": "修改密码",
-            "loginLogs": "登录记录"
+            "loginLogs": "登录记录",
+            "sessions": "在线会话"
         },
         "fields": {
             "userName": "用户名",
@@ -430,6 +432,16 @@
             "human": "用户",
             "agent": "代理",
             "system": "系统"
+        }
+    },
+    "sessions": {
+        "current": "当前设备",
+        "kick": "下线该设备",
+        "kickConfirm": "确定下线该设备吗？它将需要重新登录。",
+        "kicked": "会话已下线",
+        "kickFailed": "下线会话失败",
+        "fields": {
+            "lastSeen": "最近活动"
         }
     }
 }

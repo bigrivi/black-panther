@@ -199,6 +199,22 @@ export interface ILoginLog {
     status: number;
 }
 
+/** One login session, listed for its owner or for an administrator. */
+export interface ISession {
+    sid: string;
+    user_id: number;
+    user_name?: string | null;
+    login_name?: string | null;
+    ip: string;
+    user_agent: string;
+    os?: string | null;
+    browser?: string | null;
+    device?: string | null;
+    login_time: string;
+    last_seen: string;
+    current: boolean;
+}
+
 export interface IOperationLog {
     id: number;
     trace_id: string;

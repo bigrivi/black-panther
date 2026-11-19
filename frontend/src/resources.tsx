@@ -123,6 +123,14 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
         },
     },
     {
+        name: "online_user",
+        list: "/online-users",
+        meta: {
+            label: t("menus.system.onlineUser"),
+            parent: "system_manager",
+        },
+    },
+    {
         // Reached from the header menu; it needs a resource entry so the route
         // resolves, but it is not a sidebar item.
         name: "profile",

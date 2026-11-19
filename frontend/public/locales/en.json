@@ -13,7 +13,8 @@
         "business": "Business Modules",
         "system.loginLog": "Login Log",
         "system.operationLog": "Operation Log",
-        "system.auditLog": "Audit Log"
+        "system.auditLog": "Audit Log",
+        "system.onlineUser": "Online Users"
     },
     "pages": {
         "login": {
@@ -359,7 +360,8 @@
         "tabs": {
             "basic": "Basic Info",
             "password": "Change Password",
-            "loginLogs": "Login History"
+            "loginLogs": "Login History",
+            "sessions": "Online Sessions"
         },
         "fields": {
             "userName": "User Name",
@@ -408,6 +410,16 @@
             "human": "User",
             "agent": "Agent",
             "system": "System"
+        }
+    },
+    "sessions": {
+        "current": "This device",
+        "kick": "Log this device out",
+        "kickConfirm": "Log this device out? It will have to sign in again.",
+        "kicked": "Session revoked",
+        "kickFailed": "Could not revoke the session",
+        "fields": {
+            "lastSeen": "Last Active"
         }
     }
 }

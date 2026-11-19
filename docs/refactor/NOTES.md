@@ -647,3 +647,64 @@ refactor started. Confirmed differences (all verified by reading current code):
   `npx tsc --noEmit`, `npm run lint`, `npm test` (18 passed), `npm run build`
   and `prettier --check` on the new files all pass. Browser-level e2e of the
   history drawer was not run — no browser harness in this repo.
+
+- **P4-3**: sessions per device, plus the online-user page. A login now mints a
+  `sid` (`uuid4().hex`) that travels in the `sid` claim of both the access and
+  the refresh token; `create_new_token` takes it as a parameter, so a refresh
+  keeps the device on the same session. `app/common/security/session.py` owns
+  the Redis layout:
+
+  | Key | Type | Contents |
+  |---|---|---|
+  | `session:{user_id}:{sid}` | hash | identity snapshot, ip, user agent, os, browser, device, `login_time`, `last_seen` |
+  | `session_owner:{sid}` | string | owning user id, so an admin can kick by `sid` alone |
+  | `session_index:{user_id}` | zset | the user's sids, scored by `last_seen` |
+  | `session_index` | zset | `{user_id}:{sid}` for every session, scored by `last_seen` |
+
+  All four share the `session` prefix so one `delete_prefix` (test cleanup,
+  `revoke_all_tokens`) clears them. TTLs follow
+  `TOKEN_REFRESH_EXPIRE_SECONDS`, i.e. a session cannot outlive the refresh
+  token that anchors it.
+  - **`jwt_decode_claims` split out of `jwt_decode`**: authentication needs the
+    `sid` as well as the subject. `jwt_decode` keeps returning `int` so the
+    existing callers (`get_current_user`, the refresh path) are untouched.
+  - **`jwt_authentication` checks the session, then touches it**: a deleted
+    session means 401 even though the token key in Redis has not expired yet,
+    which is what makes a kick immediate. `last_seen` is written at most once
+    per `SESSION_TOUCH_SECONDS` (60) so a busy client does not write Redis on
+    every request; the throttle is a read of the hash, not a separate key.
+  - **`revoke_all_tokens` deletes the sessions first** and then clears the
+    token keys by prefix. Either half alone is enough to lock a user out, but
+    both are needed to leave no live session for the online-user page to show.
+  - **The two self-service routes live in `auth`**, not in `user`:
+    `GET /api/auth/sessions` returns a **flat array** (the data provider accepts
+    an array as a list response, so the profile tab needs no page wrapper), and
+    `DELETE /api/auth/sessions/{sid}` answers 404 for a sid that is not the
+    caller's own — an outsider cannot tell "someone else's" from "gone".
+  - **`online_user` is a module without `models.py`**: it only lists and revokes
+    sessions, so it registers `GET /api/online_user` and
+    `DELETE /api/online_user/{sid}` behind `online_user:list` /
+    `online_user:kick` (both added to `CUSTOM_PERMISSIONS`, and the feature to
+    `SYSTEM_MODULES` so it never shows up as a business module). Its paths are
+    `""` and `"/{sid}"` because `register_router` already prefixes them.
+  - **`SessionPublic` / `SessionPage` live in `app/modules/auth/models.py`**:
+    `import main` registers every `models.py` table, so giving `online_user` its
+    own `models.py` with no table in it would just add an import cycle for a
+    schema the auth module already owns.
+  - **Frontend**: the profile gained a fourth tab (在线会话) and the system menu
+    gained 在线用户. Both pages share `src/pages/online-users/session-columns.tsx`
+    (`sessionColumns(t, {showUser, onKick})`, with the current session shown as
+    a chip instead of a kick button) and the `useKickSession(resource, url)`
+    hook, which confirms, deletes and invalidates the list. `url` must be a
+    module-level function: an inline arrow would make the memoized column
+    definitions change on every render.
+
+  Verified: `pytest` 154 passed on MariaDB and 154 passed on PostgreSQL (the
+  8 new cases in `tests/test_sessions.py` cover two logins = two sessions, a
+  kick that 401s one device and leaves the other alive, refresh keeping the
+  session, a user unable to kick someone else's session, password change
+  dropping every session, logout ending only its own, the admin list + kick, and
+  the 403s without the permissions); `uv run check` clean; `npx tsc --noEmit`,
+  `npm run lint`, `npm test` (18 passed), `npm run build` and
+  `prettier --check` on the new files all pass. No browser-level e2e — the repo
+  has no browser harness.

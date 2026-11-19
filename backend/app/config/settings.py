@@ -33,6 +33,12 @@ class Settings(BaseSettings):
     TOKEN_REFRESH_EXPIRE_SECONDS: int = 60 * 60 * 24 * 7
     TOKEN_REDIS_PREFIX: str = "black_panther_token"
     TOKEN_REFRESH_REDIS_PREFIX: str = "black_panther_refresh_token"
+    # Login sessions (P4-3). All three keys share the "session" prefix.
+    SESSION_REDIS_PREFIX: str = "session"
+    SESSION_OWNER_REDIS_PREFIX: str = "session_owner"
+    SESSION_INDEX_REDIS_PREFIX: str = "session_index"
+    # A session's last_seen is written at most once per this many seconds.
+    SESSION_TOUCH_SECONDS: int = 60
     # Paths that skip JWT authentication entirely (exact match, incl. /api prefix)
     AUTH_PUBLIC_PATHS: list[str] = [
         "/api/auth/login",
@@ -161,6 +167,7 @@ class Settings(BaseSettings):
         "login_log",
         "operation_log",
         "audit_log",
+        "online_user",
         "attachment_file",
     ]
 

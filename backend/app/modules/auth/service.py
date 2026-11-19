@@ -9,8 +9,13 @@ from app.common.security.jwt import (
     create_refresh_token,
     get_hashed_password,
     get_token,
-    jwt_decode,
+    jwt_decode_claims,
     verify_password,
+)
+from app.common.security.session import (
+    create_session,
+    delete_session,
+    session_exists,
 )
 from app.common.security.user_cache import clear_user_cache
 from app.config.settings import settings
@@ -125,11 +130,12 @@ class AuthService:
         db.session.add(user)
         await clear_user_cache([user.id])
         await db.session.commit()
+        sid = await create_session(request=request, user=user)
         access_token, access_token_expire_time = await create_access_token(
-            sub=str(user.id)
+            sub=str(user.id), sid=sid
         )
         refresh_token, refresh_token_expire_time = await create_refresh_token(
-            sub=str(user.id)
+            sub=str(user.id), sid=sid
         )
         # success
         background_tasks.add_task(
@@ -159,14 +165,22 @@ class AuthService:
             await redis_client.delete(
                 f"{settings.TOKEN_REFRESH_REDIS_PREFIX}:{user_id}:{refresh_token}"
             )
+        # Dropping the session is what makes every token of this device fail.
+        sid = jwt_decode_claims(token).get("sid")
+        if sid:
+            await delete_session(user_id, sid)
 
     @staticmethod
     async def new_token(
         refresh_token: str, access_token: str | None = None
     ) -> TokenModel:
         try:
-            user_id = jwt_decode(refresh_token)
+            claims = jwt_decode_claims(refresh_token)
         except TokenError:
+            raise TokenError(msg="Refresh Token is invalid")
+        user_id = int(claims["sub"])
+        sid = claims.get("sid")
+        if not sid or not await session_exists(user_id, sid):
             raise TokenError(msg="Refresh Token is invalid")
         current_user = await user_service.get_by_id(user_id)
         if not current_user:
@@ -182,6 +196,7 @@ class AuthService:
             refresh_token_expire_time,
         ) = await create_new_token(
             sub=str(current_user.id),
+            sid=sid,
             old_refresh_token=refresh_token,
             old_access_token=access_token,
         )

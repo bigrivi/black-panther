@@ -52,12 +52,13 @@ def get_hashed_password(password: str) -> str:
     ).decode("utf-8")
 
 
-async def create_access_token(sub: str):
+async def create_access_token(sub: str, sid: str):
     expiry_at = int(time.time()) + settings.TOKEN_EXPIRE_SECONDS
     # iat/jti keep tokens unique even for identical claims within one second.
     to_encode = {
         "exp": expiry_at,
         "sub": sub,
+        "sid": sid,
         "iat": int(time.time()),
         "jti": uuid4().hex,
     }
@@ -69,11 +70,12 @@ async def create_access_token(sub: str):
     return encoded_jwt, expiry_at
 
 
-async def create_refresh_token(sub: str):
+async def create_refresh_token(sub: str, sid: str):
     expiry_at = int(time.time()) + settings.TOKEN_REFRESH_EXPIRE_SECONDS
     to_encode = {
         "exp": expiry_at,
         "sub": sub,
+        "sid": sid,
         "iat": int(time.time()),
         "jti": uuid4().hex,
     }
@@ -86,13 +88,14 @@ async def create_refresh_token(sub: str):
 
 
 async def create_new_token(
-    sub: str, old_refresh_token: str, old_access_token: str | None = None
+    sub: str, sid: str, old_refresh_token: str, old_access_token: str | None = None
 ):
     """
     Rotate a token pair: revoke the old refresh (and access, if given) first,
-    then issue and store a new pair.
+    then issue and store a new pair under the same session.
 
     :param sub: user id as string
+    :param sid: session id, kept unchanged so the device stays one session
     :param old_refresh_token: the refresh token to verify and revoke
     :param old_access_token: optional access token to revoke as well
     :return: (access_token, access_expiry, refresh_token, refresh_expiry)
@@ -114,8 +117,8 @@ async def create_new_token(
             f"{settings.TOKEN_REDIS_PREFIX}:{sub}:{old_access_token}"
         )
 
-    access_token, access_token_expire_time = await create_access_token(sub)
-    refresh_token, refresh_token_expire_time = await create_refresh_token(sub)
+    access_token, access_token_expire_time = await create_access_token(sub, sid)
+    refresh_token, refresh_token_expire_time = await create_refresh_token(sub, sid)
     return (
         access_token,
         access_token_expire_time,
@@ -124,12 +127,17 @@ async def create_new_token(
     )
 
 
-def jwt_decode(token: str) -> str:
-    """
-    Decode token
+def jwt_decode_claims(token: str) -> dict:
+    """Decode and validate a token, returning its whole payload.
 
-    :param token:
-    :return:
+    Args:
+        token: The encoded JWT.
+
+    Returns:
+        The verified claims.
+
+    Raises:
+        TokenError: The token is expired, malformed, or has no valid subject.
     """
     try:
         payload = jwt.decode(
@@ -142,7 +150,17 @@ def jwt_decode(token: str) -> str:
         raise TokenError(msg="Token expired")
     except (InvalidTokenError, KeyError, TypeError, ValueError):
         raise TokenError(msg="Invalid token")
-    return user_id
+    return payload
+
+
+def jwt_decode(token: str) -> int:
+    """
+    Decode token
+
+    :param token:
+    :return: the user id
+    """
+    return int(jwt_decode_claims(token)["sub"])
 
 
 async def jwt_authentication(token: str) -> CurrentUser:
@@ -153,13 +171,21 @@ async def jwt_authentication(token: str) -> CurrentUser:
     :return:
     """
     # Imported here: user.service imports this module for the password helpers.
+    from app.common.security.session import session_exists, touch_session
     from app.modules.user.service import is_inactive_user, user_service
 
-    user_id = jwt_decode(token)
+    claims = jwt_decode_claims(token)
+    user_id = int(claims["sub"])
+    sid = claims.get("sid")
     key = f"{settings.TOKEN_REDIS_PREFIX}:{user_id}:{token}"
     token_verify = await redis_client.get(key)
     if not token_verify:
         raise TokenError(msg="Token expired")
+    # A deleted session invalidates its tokens immediately, even when the token
+    # key itself has not expired yet.
+    if not sid or not await session_exists(user_id, sid):
+        raise TokenError(msg="Token expired")
+    await touch_session(user_id, sid)
     cache_key = user_cache_key(user_id)
     cached = await redis_client.get(cache_key)
     if cached:

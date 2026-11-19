@@ -55,6 +55,8 @@ REDIS_TEST_KEY_PREFIXES = (
     "app:user",
     "login_captcha",
     "rate_limit",
+    # Also covers session_owner / session_index.
+    "session",
 )
 
 TEST_CAPTCHA_UUID = "test-captcha-uuid"
