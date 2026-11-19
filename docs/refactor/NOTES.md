@@ -969,3 +969,18 @@ refactor started. Confirmed differences (all verified by reading current code):
     records `depends_on`. The `--module` name must still be a valid module
     (lower snake case) and must not already exist.
 
+- **P4-6**: menu management design only, in `docs/design/menu-management.md`.
+  - Compares A (frontend-defined, current), B (menu metadata on `Resource`,
+    `/user/me/menus`) and C (static system pages + backend-driven business
+    modules), with permission model, dynamic modules, i18n, icons, route
+    components, migration cost and management capability for each.
+  - Records the verified constraints: `Resource` is a permission grouping
+    created by `sync_permissions`; `useMenu` derives the tree from
+    `meta.parent/label/icon/hide`; route components cannot come from the
+    database; `business_modules` is special-cased but `system_manager` and
+    `dashboard` have no `:list` rows in a fresh database.
+  - Recommends A unless checkable menu configuration is required, then C as the
+    cheap increment; B only when non-developers must edit menus.
+  - Lists ten questions for maintainers and an estimated file list per option.
+    No implementation was written.
+
