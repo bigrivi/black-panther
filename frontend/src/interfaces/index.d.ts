@@ -86,6 +86,8 @@ interface IUser {
     is_active?: boolean;
     is_superuser?: boolean;
     email?: string;
+    phone?: string;
+    avatar_id?: number;
     department_id?: number;
     department?: IDepartment;
     gender_id?: number;

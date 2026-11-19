@@ -114,6 +114,16 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
             parent: "system_manager",
         },
     },
+    {
+        // Reached from the header menu; it needs a resource entry so the route
+        // resolves, but it is not a sidebar item.
+        name: "profile",
+        list: "/profile",
+        meta: {
+            label: t("profile.title"),
+            hide: true,
+        },
+    },
 ];
 
 export interface ModuleEntry {

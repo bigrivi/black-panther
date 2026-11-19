@@ -75,6 +75,13 @@ async def _clean_tables() -> None:
 
     async with engine.begin() as conn:
         quote = conn.dialect.identifier_preparer.quote
+        # user.avatar_id -> attachment_file.id is declared use_alter, so
+        # sorted_tables cannot order those two tables; break the reference first.
+        user_table = SQLModel.metadata.tables["user"]
+        if "avatar_id" in user_table.c:
+            await conn.execute(
+                text(f"UPDATE {quote('user')} SET {quote('avatar_id')} = NULL")
+            )
         for table in reversed(SQLModel.metadata.sorted_tables):
             await conn.execute(text(f"DELETE FROM {quote(table.name)}"))
 

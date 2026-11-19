@@ -202,7 +202,9 @@
             "department": "部门",
             "roles": "角色",
             "positions": "岗位",
-            "gender": "性别"
+            "gender": "性别",
+            "phone": "手机号",
+            "avatar": "头像"
         },
         "actions": {
             "add": "创建用户",
@@ -371,6 +373,33 @@
         },
         "detail": {
             "title": "操作日志详情"
+        }
+    },
+    "profile": {
+        "title": "个人中心",
+        "tabs": {
+            "basic": "基本资料",
+            "password": "修改密码",
+            "loginLogs": "登录记录"
+        },
+        "fields": {
+            "userName": "用户名",
+            "email": "邮箱地址",
+            "phone": "手机号",
+            "gender": "性别",
+            "oldPassword": "当前密码",
+            "newPassword": "新密码",
+            "confirmPassword": "确认新密码"
+        },
+        "actions": {
+            "uploadAvatar": "上传头像"
+        },
+        "messages": {
+            "saved": "资料已保存",
+            "saveFailed": "保存资料失败",
+            "avatarSaved": "头像已更新",
+            "passwordChanged": "密码已修改",
+            "passwordFailed": "修改密码失败"
         }
     }
 }

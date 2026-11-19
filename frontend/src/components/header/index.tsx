@@ -1,14 +1,20 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
+import { useNavigate } from "react-router";
 
 import { ColorModeContext } from "@/contexts";
+import { useAvatarUrl } from "@/hooks";
 import i18n from "@/i18n";
 import { IUser } from "@/interfaces";
 import Brightness4Icon from "@mui/icons-material/Brightness4";
 import BrightnessHighIcon from "@mui/icons-material/BrightnessHigh";
+import Logout from "@mui/icons-material/Logout";
+import PersonOutline from "@mui/icons-material/PersonOutline";
 import AppBar from "@mui/material/AppBar";
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
@@ -17,6 +23,7 @@ import Typography from "@mui/material/Typography";
 import {
     useGetIdentity,
     useGetLocale,
+    useLogout,
     useSetLocale,
     useTranslate,
 } from "@refinedev/core";
@@ -32,8 +39,14 @@ export const Header: React.FC<RefineThemedLayoutV2HeaderProps> = () => {
     const locale = useGetLocale();
     const currentLocale = locale();
     const { data: user } = useGetIdentity<IUser | null>();
+    const avatarUrl = useAvatarUrl();
+    const navigate = useNavigate();
+    const { mutate: logout } = useLogout();
+    const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
     const t = useTranslate();
+
+    const closeMenu = () => setMenuAnchor(null);
 
     return (
         <AppBar
@@ -175,6 +188,10 @@ export const Header: React.FC<RefineThemedLayoutV2HeaderProps> = () => {
                             }}
                             alignItems="center"
                             justifyContent="center"
+                            onClick={(event) =>
+                                setMenuAnchor(event.currentTarget)
+                            }
+                            sx={{ cursor: "pointer" }}
                         >
                             <Typography
                                 fontSize={{
@@ -185,8 +202,49 @@ export const Header: React.FC<RefineThemedLayoutV2HeaderProps> = () => {
                             >
                                 {user?.user_name}
                             </Typography>
-                            <Avatar alt={user?.user_name} />
+                            <Avatar
+                                src={avatarUrl ?? undefined}
+                                alt={user?.user_name}
+                            >
+                                {user?.user_name?.[0]}
+                            </Avatar>
                         </Stack>
+                        <Menu
+                            anchorEl={menuAnchor}
+                            open={!!menuAnchor}
+                            onClose={closeMenu}
+                            anchorOrigin={{
+                                vertical: "bottom",
+                                horizontal: "right",
+                            }}
+                            transformOrigin={{
+                                vertical: "top",
+                                horizontal: "right",
+                            }}
+                        >
+                            <MenuItem
+                                onClick={() => {
+                                    closeMenu();
+                                    navigate("/profile");
+                                }}
+                            >
+                                <ListItemIcon>
+                                    <PersonOutline fontSize="small" />
+                                </ListItemIcon>
+                                {t("profile.title")}
+                            </MenuItem>
+                            <MenuItem
+                                onClick={() => {
+                                    closeMenu();
+                                    logout();
+                                }}
+                            >
+                                <ListItemIcon>
+                                    <Logout fontSize="small" />
+                                </ListItemIcon>
+                                {t("buttons.logout")}
+                            </MenuItem>
+                        </Menu>
                     </Stack>
                 </Stack>
             </Toolbar>

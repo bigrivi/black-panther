@@ -1,5 +1,9 @@
-from better_crud import crud
+import os
+
+from better_crud import Page, PageAlways, crud
 from fastapi import APIRouter, Body, Depends, Path, Request
+from fastapi.responses import FileResponse
+from fastapi_pagination import pagination_ctx
 
 from app.common.response import ResponseModel, response_base
 from app.common.security import (
@@ -11,10 +15,20 @@ from app.common.security import (
 from app.common.security.jwt import verify_password
 from app.config.settings import settings
 from app.exception import errors
+from app.extensions.file_storage import get_local_attachment_file_path
+from app.modules.login_log.models import LoginLog, LoginLogPublic
+from app.modules.login_log.service import LoginLogService
 from app.modules.operation_log.decorator import crud_operation_log
 from app.modules.operation_log.enums import OperationType
 
-from .models import CurrentUser, UserCreate, UserPublic, UserUpdate
+from .models import (
+    CurrentUser,
+    UserCreate,
+    UserProfile,
+    UserProfileUpdate,
+    UserPublic,
+    UserUpdate,
+)
 from .service import User, UserService
 
 router = APIRouter()
@@ -53,6 +67,65 @@ class UserController:
     )
     async def info(self, request: Request):
         return response_base.success(data=self.service.get_current_user())
+
+    @router.get(
+        "/profile",
+        dependencies=[DependsJwtAuth, Depends(AllowAuthenticated()), DependsRBAC],
+        response_model=ResponseModel[UserProfile],
+    )
+    async def get_profile(self, request: Request):
+        profile = await self.service.get_profile(request.user.id)
+        return response_base.success(data=profile)
+
+    @router.put(
+        "/profile",
+        dependencies=[DependsJwtAuth, Depends(AllowAuthenticated()), DependsRBAC],
+        response_model=ResponseModel[UserProfile],
+    )
+    async def update_profile(self, request: Request, payload: UserProfileUpdate):
+        profile = await self.service.update_profile(request.user.id, payload)
+        return response_base.success(data=profile)
+
+    @router.get(
+        "/me/login_logs",
+        dependencies=[
+            DependsJwtAuth,
+            Depends(AllowAuthenticated()),
+            DependsRBAC,
+            Depends(pagination_ctx(PageAlways)),
+        ],
+        response_model=ResponseModel[Page[LoginLogPublic]],
+    )
+    async def my_login_logs(
+        self,
+        request: Request,
+        login_log_service: LoginLogService = Depends(LoginLogService),
+    ):
+        """The caller's own login history, newest first."""
+        page = await login_log_service.get_paginated_list(
+            [LoginLog.user_id == request.user.id],
+            sorts=[{"field": "login_time", "sort": "DESC"}],
+        )
+        return response_base.success(data=page)
+
+    @router.get(
+        "/me/avatar",
+        dependencies=[DependsJwtAuth, Depends(AllowAuthenticated()), DependsRBAC],
+        response_class=FileResponse,
+    )
+    async def my_avatar(self, request: Request):
+        """The caller's own avatar image.
+
+        Readable without ``attachment_file:download`` so the header can render
+        it for every signed-in user.
+        """
+        attachment = await self.service.get_avatar(request.user.id)
+        if attachment is None:
+            raise errors.NotFoundError(msg="No avatar")
+        file_path = get_local_attachment_file_path(attachment.path)
+        if not os.path.isfile(file_path):
+            raise errors.NotFoundError(msg="Avatar file is missing")
+        return FileResponse(file_path, media_type=attachment.mime_type)
 
     @router.post(
         "/reset_password",

@@ -166,6 +166,8 @@ CREATE TABLE "user" (
 	login_name VARCHAR NOT NULL, 
 	user_name VARCHAR NOT NULL, 
 	email VARCHAR, 
+	phone VARCHAR, 
+	avatar_id BIGINT, 
 	department_id BIGINT, 
 	gender_id BIGINT, 
 	password VARCHAR NOT NULL, 

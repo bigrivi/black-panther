@@ -2599,6 +2599,18 @@
   },
   "user.create": {
     "properties": {
+      "avatar_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Avatar Id"
+      },
       "department_id": {
         "anyOf": [
           {
@@ -2667,6 +2679,18 @@
         "minLength": 8,
         "title": "Password",
         "type": "string"
+      },
+      "phone": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Phone"
       },
       "positions": {
         "anyOf": [
@@ -3097,6 +3121,18 @@
       }
     },
     "properties": {
+      "avatar_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Avatar Id"
+      },
       "created_at": {
         "anyOf": [
           {
@@ -3200,6 +3236,18 @@
         "title": "Login Name",
         "type": "string"
       },
+      "phone": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Phone"
+      },
       "positions": {
         "default": null,
         "items": {
@@ -3231,6 +3279,18 @@
   },
   "user.update": {
     "properties": {
+      "avatar_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Avatar Id"
+      },
       "department_id": {
         "anyOf": [
           {
@@ -3294,6 +3354,18 @@
       "login_name": {
         "title": "Login Name",
         "type": "string"
+      },
+      "phone": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Phone"
       },
       "positions": {
         "anyOf": [

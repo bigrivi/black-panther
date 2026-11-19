@@ -513,3 +513,66 @@ refactor started. Confirmed differences (all verified by reading current code):
     status). `tests/test_log_pages.py` pins that exact payload shape because the
     pages are the first callers of a datetime-range filter on a non-`created_at`
     column.
+
+- **P4-2**: self-service profile. `User` gained `phone` and `avatar_id`
+  (migration `a3c9f1d2b7e4`, down_revision `b7d1e4c8a2f6`). `GET`/`PUT
+  `/api/user/profile` are guarded by `AllowAuthenticated` and write only
+  `PROFILE_EDITABLE_FIELDS` (`user_name`, `email`, `phone`, `gender_id`,
+  `avatar_id`); `UserProfileUpdate` is a separate whitelist model, so
+  `is_superuser`, `is_active`, `roles`, `positions`, `department_id` and
+  `valid_state` are dropped by pydantic before the service sees them.
+  `GET /api/user/me/login_logs` pages the caller's own rows through
+  `LoginLogService.get_paginated_list` + `pagination_ctx(PageAlways)`.
+  `GET /api/user/me/avatar` streams the caller's avatar. Frontend `/profile`
+  has three tabs (basic info / password / login history), reached from the
+  header user menu, which also renders the avatar.
+
+  - **The `user` ↔ `attachment_file` foreign key cycle**: `avatar_id` is
+    declared `use_alter=True`, so `sorted_tables` still orders the tables and
+    `create_all` keeps working; the constraint is created explicitly in the
+    migration. The DDL snapshots do not contain it (they render `CreateTable`
+    only), which is why `ddl.sql` / `ddl_postgres.sql` only gained the two
+    columns. Test teardown therefore has to break the reference by hand before
+    the reverse-order `DELETE` loop — `conftest._clean_tables` now nulls
+    `user.avatar_id` first.
+  - **Avatar read path bypasses `attachment_file:download`** on purpose: the
+    header renders the avatar for every signed-in user, and a regular account
+    has no attachment permissions. `GET /api/user/me/avatar` reads
+    `request.user.avatar_id` itself, so it can only ever return the caller's own
+    file. `FileResponse` is used rather than `StreamingResponse` because the file
+    lives outside `/static` (`ATTACHMENT_FILE_STORE` base path) and `FileResponse`
+    handles range requests and `Content-Length` for free. A missing row is a 404
+    `No avatar`; a row whose file disappeared from disk is a 404
+    `Avatar file is missing`, so a stale reference degrades to the initial-letter
+    fallback instead of a 500.
+  - **Avatar ownership check**: `_claim_avatar` requires
+    `author_id == caller`, a `mime_type` starting with `image/`, and marks
+    `is_used` so the attachment cleanup job will not delete it. Upload itself
+    still goes through `POST /attachment_file/upload`, which needs
+    `attachment_file:upload`; the profile page hides the upload button when
+    `useCan({resource: "attachment_file", action: "upload"})` is false.
+  - **Identity cache**: `update_profile` calls `clear_user_cache`, because
+    `phone` and `avatar_id` are part of `CurrentUser` and would otherwise stay
+    stale for the cache TTL.
+  - **Frontend data access**: the profile page uses `useCustom` /
+    `useCustomMutation` rather than the data provider's `getList`, because
+    `user/profile` and `user/me/login_logs` are not CRUD resources. The avatar
+    hook is the one place that calls `axiosInstance` directly — it needs
+    `responseType: "blob"`, which the data provider cannot express. The blob is
+    turned into an object URL and broadcast through a module-level listener set
+    (`refreshAvatars()`) so the header and the profile tab update together.
+  - **`profile` is a hidden resource**: `src/resources.tsx` registers it with
+    `meta.hide: true` so `useResource`/`useMenu` can resolve the `/profile`
+    route without adding a sidebar item.
+  - **`login-log-columns.tsx`** was extracted from `login-log-list.tsx` so the
+    admin page and the profile tab share one column definition. The file must
+    stay `.tsx` (it renders `DateField`); a `.ts` extension fails the build.
+  - **Optional controls degrade instead of 403ing**: `EnumSelectElement` fetches
+    `enum:list`, which a regular account does not have, so the gender select and
+    the avatar upload button are wrapped in `useCan` and simply disappear.
+  - The "online sessions" tab is still missing — it belongs to P4-3.
+
+  Verified: `pytest` 135 passed on MariaDB and 135 passed on PostgreSQL,
+  `uv run check` clean; `alembic upgrade head` + `alembic check` on a fresh
+  database for both backends; `npx tsc --noEmit`, `npm run lint`,
+  `npm test` (18 passed) and `npm run build` all pass.

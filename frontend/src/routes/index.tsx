@@ -14,6 +14,7 @@ import {
 } from "@/pages/parameter";
 import { PolicyPage } from "@/pages/policy";
 import { PositionCreate, PositionEdit, PositionList } from "@/pages/positions";
+import { ProfilePage } from "@/pages/profile";
 import { ResourceCreate, ResourceEdit, ResourceList } from "@/pages/resources";
 import { RoleCreate, RoleEdit, RoleList } from "@/pages/roles";
 import { UserCreate, UserEdit, UserList } from "@/pages/users";
@@ -123,6 +124,8 @@ export const AppRoutes = () => {
                 </Route>
 
                 <Route path="/policy" element={<PolicyPage />} />
+
+                <Route path="/profile" element={<ProfilePage />} />
 
                 <Route path="/login-logs" element={<LoginLogList />} />
 

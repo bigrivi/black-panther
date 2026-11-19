@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from sqlalchemy import ForeignKey
 from sqlmodel import BIGINT, Column, DateTime, Field, Relationship, SQLModel
 
 from app.common.model import BaseMixin
@@ -43,6 +44,17 @@ class UserBase(SQLModel):
     login_name: str
     user_name: str
     email: str | None = None
+    phone: str | None = None
+    # use_alter breaks the user <-> attachment_file cycle, so create_all can
+    # still order the tables.
+    avatar_id: int | None = Field(
+        default=None,
+        sa_column=Column(
+            BIGINT,
+            ForeignKey("attachment_file.id", use_alter=True, name="fk_user_avatar_id"),
+            nullable=True,
+        ),
+    )
     department_id: int | None = Field(
         default=None, sa_type=BIGINT, foreign_key="department.id"
     )
@@ -104,6 +116,27 @@ class CurrentUser(UserBase):
     roles: list[RolePublicWithoutActions] = None
     positions: list[PositionPublic] = None
     permissions: list[str] = None
+
+
+class UserProfile(UserBase):
+    """What a user may read and change about their own account."""
+
+    id: int
+
+
+class UserProfileUpdate(SQLModel):
+    """Whitelist of self-service profile fields.
+
+    Everything else (``is_active``, ``is_superuser``, ``roles``, ``positions``,
+    ``department_id``, ``valid_state``) is silently dropped by pydantic, so a
+    crafted body cannot escalate privileges.
+    """
+
+    user_name: str | None = None
+    email: str | None = None
+    phone: str | None = None
+    gender_id: int | None = None
+    avatar_id: int | None = None
 
 
 class UserCreate(UserBase):

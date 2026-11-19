@@ -180,7 +180,9 @@
             "department": "Department",
             "roles": "Roles",
             "positions": "Positions",
-            "gender": "Gender"
+            "gender": "Gender",
+            "phone": "Phone",
+            "avatar": "Avatar"
         },
         "actions": {
             "add": "Create User",
@@ -349,6 +351,33 @@
         },
         "detail": {
             "title": "Operation Log Detail"
+        }
+    },
+    "profile": {
+        "title": "My Profile",
+        "tabs": {
+            "basic": "Basic Info",
+            "password": "Change Password",
+            "loginLogs": "Login History"
+        },
+        "fields": {
+            "userName": "User Name",
+            "email": "Email",
+            "phone": "Phone",
+            "gender": "Gender",
+            "oldPassword": "Current Password",
+            "newPassword": "New Password",
+            "confirmPassword": "Confirm Password"
+        },
+        "actions": {
+            "uploadAvatar": "Upload Avatar"
+        },
+        "messages": {
+            "saved": "Profile saved",
+            "saveFailed": "Could not save the profile",
+            "avatarSaved": "Avatar updated",
+            "passwordChanged": "Password changed",
+            "passwordFailed": "Could not change the password"
         }
     }
 }
