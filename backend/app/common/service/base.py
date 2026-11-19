@@ -320,6 +320,17 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
         executed_res = await db.session.execute(query)
         return executed_res.scalar()
 
+    async def on_before_delete(self, entities: list[ModelType], **kwargs) -> None:
+        """Record deletions that bypass the ORM unit of work (P4-8).
+
+        BetterCRUD deletes with a Core ``DELETE``/``UPDATE``, which no session
+        event sees, so the audit rows are written here instead — still inside
+        the same transaction.
+        """
+        from app.modules.audit_log.collector import record_deletes
+
+        await record_deletes(entities)
+
     async def delete(self, entity) -> None:
         await db.session.delete(entity)
         await db.session.flush()

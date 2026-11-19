@@ -576,3 +576,74 @@ refactor started. Confirmed differences (all verified by reading current code):
   `uv run check` clean; `alembic upgrade head` + `alembic check` on a fresh
   database for both backends; `npx tsc --noEmit`, `npm run lint`,
   `npm test` (18 passed) and `npm run build` all pass.
+
+- **P4-8**: field-level change history. New table `sys_audit_log` (migration
+  `c4f7a1e93b58`, down_revision `a3c9f1d2b7e4`) with `trace_id`, `entity`,
+  `entity_id`, `action`, `actor_id`, `actor_name`, `actor_type`, `changes`
+  (JSON `[{field, old, new}]`) and `created_at`; indexes on `(entity,
+  entity_id)` and `created_at`. The list endpoint is read-only
+  (`routes={"only": ["get_many"]}`) and guarded by `audit_log:list`, which
+  `collect_declared_permissions()` derives from the CRUD dependency like any
+  other module.
+  - **Collection is session-event based, with one documented deviation.**
+    `app/modules/audit_log/collector.py` listens on the synchronous
+    `sqlalchemy.orm.Session` (`before_flush` builds the rows,
+    `after_flush` writes them), so it sees the generated CRUD routes *and* the
+    handwritten services, the seed and the CLI — all of which write through the
+    session. `event.listen` on the async `sessionmaker` raises
+    `InvalidRequestError`, hence the sync class.
+  - **Why the flush is split in two**: a `before_flush` hook cannot know the
+    primary key of a row it is about to insert. The intent is captured in
+    `before_flush` (`session.info["audit_pending"]`) and the audit rows are
+    inserted in `after_flush`, where `entity_id` is populated. A re-entrancy flag
+    (`session.info["audit_writing"]`) stops the audit insert from being audited
+    itself.
+  - **Deletes bypass the unit of work — the one deviation from the document.**
+    BetterCRUD deletes with a Core `DELETE` (`_batch_delete`) or a Core `UPDATE`
+    of `expiry_at` (`_soft_delete`), so `session.deleted` stays empty and no
+    session event fires. Deletions are therefore recorded from
+    `ServiceBase.on_before_delete`, which BetterCRUD calls immediately before
+    the statement, in the same transaction. The `session.deleted` branch is kept
+    because plain ORM deletes (the seed, tests) still hit it.
+  - **Rollback safety**: audit rows go through the same session, so a rolled
+    back business write takes its audit row with it
+    (`test_rollback_discards_the_audit_row`). Each insert runs inside its own
+    `begin_nested()` savepoint and swallows the error, so a broken audit table
+    degrades to a log line instead of failing the user's request
+    (`test_failed_audit_write_does_not_fail_the_request`).
+  - **Opt-out**: `BaseMixin` gained `__audit_exclude__` (whole model) and
+    `__audit_exclude_fields__` (columns). The collector also skips every `sys_*`
+    table and every `*_link` association table, and always skips `created_at`,
+    `updated_at` and `expiry_at` — otherwise a soft delete would produce two
+    entries for one click and every write would log a timestamp change.
+  - **Masking** reuses `settings.OPERA_LOG_MASK_KEYS` (P0-7) and stores `"***"`
+    for both `old` and `new`, so a changed password is visible as a change but
+    never as a value. Free-form values are truncated at 2000 characters and
+    non-JSON types (datetime, Decimal, Enum, bytes) are stringified.
+  - **`actor_name` is a snapshot**, not a join: users get renamed and soft
+    deleted, and the trail must stay readable. `actor_type` defaults to `human`
+    and falls back to `system` when there is no request (seed, CLI).
+  - **Frontend**: the audit list is a hand-written page like the other two log
+    pages (`/audit-logs`, system menu). The per-record history is
+    `ChangeHistoryButton` in `src/components/change-history`, inserted into the
+    dynamic module dialog and the seven hand-written drawer forms, rendered only
+    for `action === "edit"` and only when
+    `useCan({resource: "audit_log", action: "list"})` allows it. Field names are
+    translated through the namespace of the owning module
+    (`FIELD_NAMESPACES` + camelCase), falling back to `entity.field`.
+  - **Also fixed here (found by running the suite on PostgreSQL)**: path ids
+    arrive as text, and BetterCRUD handed `'1'` to `Session.get` and to
+    `id IN (...)`. MySQL coerces it, asyncpg raises
+    `'str' object cannot be interpreted as an integer`, so detail, update and
+    delete all failed on PostgreSQL. `ServiceBase.coerce_primary_key` converts
+    the value to the primary key's Python type (returning `None`, i.e. "not
+    found", when it cannot), and is applied in `get`, `_get` (the hook behind
+    get/update/delete) and `crud_delete_many`. `tests/test_crud_id_coercion.py`
+    pins the behaviour on both dialects.
+
+  Verified: `pytest` 146 passed on MariaDB and 146 passed on PostgreSQL;
+  `alembic upgrade head` + `alembic check` with no pending operations on
+  `photinia_db_test` (MySQL) and `p49_mig` (PostgreSQL); `uv run check` clean;
+  `npx tsc --noEmit`, `npm run lint`, `npm test` (18 passed), `npm run build`
+  and `prettier --check` on the new files all pass. Browser-level e2e of the
+  history drawer was not run — no browser harness in this repo.

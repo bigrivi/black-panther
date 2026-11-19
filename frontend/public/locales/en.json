@@ -12,7 +12,8 @@
         "system.parameterSetting": "Parameter Setting",
         "business": "Business Modules",
         "system.loginLog": "Login Log",
-        "system.operationLog": "Operation Log"
+        "system.operationLog": "Operation Log",
+        "system.auditLog": "Audit Log"
     },
     "pages": {
         "login": {
@@ -378,6 +379,35 @@
             "avatarSaved": "Avatar updated",
             "passwordChanged": "Password changed",
             "passwordFailed": "Could not change the password"
+        }
+    },
+    "audit": {
+        "history": {
+            "button": "Change History",
+            "title": "Change History",
+            "empty": "No changes recorded"
+        },
+        "detail": {
+            "title": "Audit Log Detail"
+        },
+        "fields": {
+            "createdAt": "Time",
+            "entity": "Entity",
+            "entityId": "Record ID",
+            "action": "Action",
+            "actor": "Actor",
+            "traceId": "Trace ID",
+            "changes": "Changes"
+        },
+        "actions": {
+            "create": "Create",
+            "update": "Update",
+            "delete": "Delete"
+        },
+        "actors": {
+            "human": "User",
+            "agent": "Agent",
+            "system": "System"
         }
     }
 }

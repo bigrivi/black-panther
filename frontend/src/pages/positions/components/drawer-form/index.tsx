@@ -6,6 +6,7 @@ import {
 } from "react-hook-form-mui";
 
 import { Form, FormItem } from "@/components";
+import { ChangeHistoryButton } from "@/components/change-history";
 import { Drawer, DrawerContent, DrawerFooter } from "@/components/drawer";
 import { useEditForm } from "@/hooks";
 import { IPostion, Nullable } from "@/interfaces";
@@ -82,6 +83,7 @@ export const PositionDrawerForm: FC<Props> = ({ action }) => {
             </DrawerContent>
             <DrawerFooter>
                 <Stack direction="row">
+                    {action === "edit" && <ChangeHistoryButton />}
                     <Button onClick={close}>{t("buttons.cancel")}</Button>
                     <Button
                         {...saveButtonProps}

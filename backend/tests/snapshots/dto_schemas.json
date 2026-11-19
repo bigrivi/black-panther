@@ -96,6 +96,115 @@
     "title": "AttachmentFilePublic",
     "type": "object"
   },
+  "audit_log.public": {
+    "properties": {
+      "action": {
+        "description": "create / update / delete",
+        "title": "Action",
+        "type": "string"
+      },
+      "actor_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Actor Id"
+      },
+      "actor_name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Actor Name"
+      },
+      "actor_type": {
+        "default": "human",
+        "description": "human / agent / system",
+        "title": "Actor Type",
+        "type": "string"
+      },
+      "changes": {
+        "anyOf": [
+          {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Changes"
+      },
+      "created_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Created At"
+      },
+      "entity": {
+        "description": "Table name of the changed record",
+        "title": "Entity",
+        "type": "string"
+      },
+      "entity_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Primary key of the changed record",
+        "title": "Entity Id"
+      },
+      "id": {
+        "title": "Id",
+        "type": "integer"
+      },
+      "trace_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Request id, so a row links back to the log page",
+        "title": "Trace Id"
+      }
+    },
+    "required": [
+      "entity",
+      "action",
+      "id"
+    ],
+    "title": "AuditLogPublic",
+    "type": "object"
+  },
   "department.create": {
     "properties": {
       "leader": {

@@ -160,6 +160,7 @@ class Settings(BaseSettings):
         "parameter",
         "login_log",
         "operation_log",
+        "audit_log",
         "attachment_file",
     ]
 

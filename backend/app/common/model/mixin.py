@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import ClassVar
 
 from sqlalchemy.sql import func
 from sqlmodel import BIGINT, DateTime, Field, SQLModel
@@ -7,6 +8,11 @@ from app.common.model.types import BoolDefault, UpdatedAtDefault
 
 
 class BaseMixin(SQLModel):
+    #: Set ``True`` on a model to keep it out of the audit trail (P4-8).
+    __audit_exclude__: ClassVar[bool] = False
+    #: Column names the audit trail must not record, e.g. large blobs.
+    __audit_exclude_fields__: ClassVar[tuple[str, ...]] = ()
+
     id: int = Field(
         sa_type=BIGINT,
         primary_key=True,

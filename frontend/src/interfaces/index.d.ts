@@ -223,6 +223,25 @@ export interface IOperationLog {
     status: number;
 }
 
+export interface IAuditChange {
+    field: string;
+    old: unknown;
+    new: unknown;
+}
+
+export interface IAuditLog {
+    id: number;
+    trace_id?: string | null;
+    entity: string;
+    entity_id?: number | null;
+    action: string;
+    actor_id?: number | null;
+    actor_name?: string | null;
+    actor_type: string;
+    changes?: IAuditChange[] | null;
+    created_at: string;
+}
+
 /** Legacy pydantic JSON Schema, still served with `format=jsonschema`. */
 interface IFieldSchema {
     name: string;

@@ -15,6 +15,7 @@ from app.middleware.fastapi_sqlalchemy import SQLAlchemyMiddleware
 from app.middleware.jwt_auth_middleware import JwtAuthMiddleware
 from app.middleware.operation_log import OperationLogMiddleware
 from app.middleware.request_context import RequestContextMiddleware
+from app.modules.audit_log.collector import register_audit_listeners
 
 registered_routers: list[tuple[str, list[str], APIRouter]] = []
 
@@ -68,6 +69,7 @@ def setup_router(app: FastAPI):
 
 def register_app(app: FastAPI):
     register_crud()
+    register_audit_listeners()
     register_middleware(app)
     register_exception(app)
     setup_router(app)

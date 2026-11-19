@@ -1,6 +1,7 @@
 import { FC } from "react";
 
 import { SchemaForm } from "@/components";
+import { ChangeHistoryButton } from "@/components/change-history";
 import CloseIcon from "@mui/icons-material/Close";
 import {
     Button,
@@ -52,7 +53,8 @@ export const CrudDialogForm: FC<Props> = ({ action }) => {
                 {schema && <SchemaForm schema={schema} formContext={methods} />}
             </DialogContent>
             <DialogActions>
-                <Stack direction="row">
+                <Stack direction="row" spacing={1}>
+                    {action === "edit" && <ChangeHistoryButton />}
                     <Button onClick={onClose}>{t("buttons.cancel")}</Button>
                     <Button
                         {...saveButtonProps}

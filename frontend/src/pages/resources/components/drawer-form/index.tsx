@@ -2,6 +2,7 @@ import { FC } from "react";
 import { AutocompleteElement, TextFieldElement } from "react-hook-form-mui";
 
 import { Form, FormItem } from "@/components";
+import { ChangeHistoryButton } from "@/components/change-history";
 import { DrawerContent, DrawerFooter } from "@/components/drawer";
 import { Drawer } from "@/components/drawer/drawer";
 import { useEditForm } from "@/hooks";
@@ -111,6 +112,7 @@ export const ResourceDrawerForm: FC<Props> = ({ action }) => {
             </DrawerContent>
             <DrawerFooter>
                 <Stack direction="row">
+                    {action === "edit" && <ChangeHistoryButton />}
                     <Button onClick={close}>{t("buttons.cancel")}</Button>
                     <Button
                         {...saveButtonProps}

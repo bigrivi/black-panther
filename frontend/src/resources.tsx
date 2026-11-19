@@ -115,6 +115,14 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
         },
     },
     {
+        name: "audit_log",
+        list: "/audit-logs",
+        meta: {
+            label: t("menus.system.auditLog"),
+            parent: "system_manager",
+        },
+    },
+    {
         // Reached from the header menu; it needs a resource entry so the route
         // resolves, but it is not a sidebar item.
         name: "profile",

@@ -1,0 +1,248 @@
+"""Capture field-level changes for the audit trail.
+
+Why session events instead of the service hooks: BetterCRUD's ``on_*`` hooks
+only fire for the generated CRUD routes, while the handwritten services
+(``UserService.update_password``, ``RoleService``, the seed, the CLI) write
+through the session directly. A session event sees all of them, and because the
+rows go into the *same* transaction a rollback takes the audit row with it.
+
+Deletes are the exception: BetterCRUD deletes with a Core ``DELETE``/``UPDATE``
+statement (``_batch_delete`` / ``_soft_delete``), which bypasses the unit of
+work entirely. Those are recorded from ``ServiceBase.on_before_delete``, which
+runs inside the same transaction.
+"""
+
+import json
+from datetime import date, datetime, time
+from decimal import Decimal
+from enum import Enum
+from typing import Any
+
+from sqlalchemy import event, insert, inspect
+from sqlalchemy.orm import Session as SyncSession
+
+from app.config.settings import settings
+from app.extensions import logger
+from app.middleware.request_context import get_request
+from app.utils.trace_id import get_request_trace_id
+
+from .enums import ActorType, AuditAction
+from .models import AuditLog
+
+MASK = "***"
+MAX_VALUE_LENGTH = 2000
+
+#: Bookkeeping columns: ``updated_at`` moves on every write, so auditing it
+#: would add a second, meaningless entry to every change.
+ALWAYS_EXCLUDED = frozenset({"created_at", "updated_at", "expiry_at"})
+
+#: Sensitive attribute names, reused from the operation-log masking (P0-7).
+SENSITIVE_FIELDS = frozenset(key.lower() for key in settings.OPERA_LOG_MASK_KEYS)
+
+_registered = False
+
+
+def _jsonable(value: Any) -> Any:
+    """Coerce a column value into something ``json.dumps`` accepts."""
+    if value is None or isinstance(value, bool | int | float):
+        return value
+    if isinstance(value, str):
+        return value[:MAX_VALUE_LENGTH]
+    if isinstance(value, datetime | date | time):
+        return value.isoformat()
+    if isinstance(value, Decimal):
+        return str(value)
+    if isinstance(value, Enum):
+        return value.value
+    if isinstance(value, bytes):
+        return f"<{len(value)} bytes>"
+    try:
+        text = json.dumps(value, ensure_ascii=False, default=str)
+    except (TypeError, ValueError):
+        return str(value)[:MAX_VALUE_LENGTH]
+    return text[:MAX_VALUE_LENGTH]
+
+
+def _audited_attributes(model: Any) -> list[str]:
+    """Column names of ``model`` that participate in the audit trail."""
+    excluded = ALWAYS_EXCLUDED | set(getattr(model, "__audit_exclude_fields__", ()))
+    return [
+        attr.key
+        for attr in inspect(model).mapper.column_attrs
+        if attr.key not in excluded
+    ]
+
+
+def is_audited(obj: Any) -> bool:
+    """Whether writes to ``obj`` are recorded.
+
+    Excluded: models that opt out with ``__audit_exclude__``, the ``sys_*``
+    tables (the audit table itself plus the two log tables, which are logs
+    rather than business data), and the ``*_link`` association tables.
+    """
+    if getattr(type(obj), "__audit_exclude__", False):
+        return False
+    table = getattr(obj, "__tablename__", "")
+    return not (table.startswith("sys_") or table.endswith("_link"))
+
+
+def _value(obj: Any, field: str) -> Any:
+    if field.lower() in SENSITIVE_FIELDS:
+        return MASK
+    return _jsonable(getattr(obj, field, None))
+
+
+def _changes_for_new(obj: Any) -> list[dict]:
+    return [
+        {"field": field, "old": None, "new": _value(obj, field)}
+        for field in _audited_attributes(obj)
+    ]
+
+
+def _changes_for_dirty(obj: Any) -> list[dict]:
+    state = inspect(obj)
+    changes = []
+    for field in _audited_attributes(obj):
+        history = state.attrs[field].history
+        if not history.has_changes():
+            continue
+        if field.lower() in SENSITIVE_FIELDS:
+            changes.append({"field": field, "old": MASK, "new": MASK})
+            continue
+        old = history.deleted[0] if history.deleted else None
+        new = history.added[0] if history.added else None
+        changes.append({"field": field, "old": _jsonable(old), "new": _jsonable(new)})
+    return changes
+
+
+def _changes_for_deleted(obj: Any) -> list[dict]:
+    """The values a deleted record held, as ``old`` entries."""
+    return [
+        {"field": field, "old": _value(obj, field), "new": None}
+        for field in _audited_attributes(obj)
+    ]
+
+
+def actor_context() -> dict[str, Any]:
+    """Identify the writer from the current request, if there is one."""
+    request = get_request()
+    if request is None:
+        return {"actor_id": None, "actor_name": None, "actor_type": ActorType.SYSTEM}
+    user = getattr(request, "user", None)
+    trace_id = get_request_trace_id(request)
+    return {
+        "trace_id": None if trace_id == "-" else trace_id,
+        "actor_id": getattr(user, "id", None),
+        "actor_name": getattr(user, "login_name", None),
+        "actor_type": getattr(request.state, "actor_type", ActorType.HUMAN),
+    }
+
+
+def _row(action: str, obj: Any, changes: list[dict]) -> dict:
+    return {
+        **actor_context(),
+        "action": action,
+        "entity": obj.__tablename__,
+        "entity_id": getattr(obj, "id", None),
+        "changes": changes,
+        "created_at": datetime.now(),
+    }
+
+
+def _rows_for_flush(session: SyncSession) -> list[dict]:
+    """Build the audit rows a flush implies, before the unit of work runs.
+
+    The ORM object is carried alongside the values because a freshly inserted
+    row has no primary key yet; it is read again after the flush.
+    """
+    rows: list[dict] = []
+    for obj in session.new:
+        if is_audited(obj):
+            row = _row(AuditAction.CREATE, obj, _changes_for_new(obj))
+            # Not generated yet: read back after the insert.
+            row["entity_id"] = None
+            rows.append({"obj": obj, **row})
+    for obj in session.dirty:
+        if not is_audited(obj) or not session.is_modified(
+            obj, include_collections=False
+        ):
+            continue
+        changes = _changes_for_dirty(obj)
+        # A write that only moved ``updated_at`` is not a business change.
+        if changes:
+            rows.append({"obj": obj, **_row(AuditAction.UPDATE, obj, changes)})
+    for obj in session.deleted:
+        if is_audited(obj):
+            rows.append(
+                {"obj": obj, **_row(AuditAction.DELETE, obj, _changes_for_deleted(obj))}
+            )
+    return rows
+
+
+def _insert(session: SyncSession, values: dict) -> None:
+    """Insert one row in its own savepoint, never failing the caller.
+
+    A failed audit insert must not fail the business write: the savepoint is
+    rolled back, the error is logged, and the request continues. Losing an
+    audit row is bad; losing a committed business change is worse.
+    """
+    try:
+        with session.begin_nested():
+            session.execute(insert(AuditLog).values(**values))
+    except Exception as exc:  # noqa: BLE001 - audit must never break the write
+        logger.error(f"Audit row for {values['entity']} not written: {exc}")
+
+
+def _before_flush(session: SyncSession, _flush_context, _instances) -> None:
+    # Re-entered by the audit insert itself; the pending rows are already built.
+    if session.info.get("audit_writing"):
+        return
+    # Overwritten on every flush so a failed flush cannot replay stale rows.
+    session.info["audit_pending"] = _rows_for_flush(session)
+
+
+def _after_flush(session: SyncSession, _flush_context) -> None:
+    rows = session.info.pop("audit_pending", None)
+    if not rows:
+        return
+    session.info["audit_writing"] = True
+    try:
+        for row in rows:
+            obj = row.pop("obj")
+            if row["entity_id"] is None:
+                row["entity_id"] = getattr(obj, "id", None)
+            _insert(session, row)
+    finally:
+        session.info.pop("audit_writing", None)
+
+
+async def record_deletes(entities: list[Any] | None) -> None:
+    """Record records deleted through a Core statement, in the same transaction.
+
+    Called from ``ServiceBase.on_before_delete``, which BetterCRUD runs right
+    before its bulk ``DELETE``/``UPDATE``.
+    """
+    from app.middleware.fastapi_sqlalchemy import db
+
+    for obj in entities or []:
+        if not is_audited(obj):
+            continue
+        values = {
+            **_row(AuditAction.DELETE, obj, _changes_for_deleted(obj)),
+            "entity_id": getattr(obj, "id", None),
+        }
+        try:
+            async with db.session.begin_nested():
+                await db.session.execute(insert(AuditLog).values(**values))
+        except Exception as exc:  # noqa: BLE001 - audit must never break the write
+            logger.error(f"Audit row for {values['entity']} not written: {exc}")
+
+
+def register_audit_listeners() -> None:
+    """Attach the session events once per process."""
+    global _registered
+    if _registered:
+        return
+    event.listen(SyncSession, "before_flush", _before_flush)
+    event.listen(SyncSession, "after_flush", _after_flush)
+    _registered = True

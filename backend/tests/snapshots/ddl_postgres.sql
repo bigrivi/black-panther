@@ -75,6 +75,20 @@ CREATE TABLE role (
 	PRIMARY KEY (id)
 )
 
+CREATE TABLE sys_audit_log (
+	trace_id VARCHAR, 
+	entity VARCHAR NOT NULL, 
+	entity_id BIGINT, 
+	action VARCHAR NOT NULL, 
+	actor_id BIGINT, 
+	actor_name VARCHAR, 
+	actor_type VARCHAR NOT NULL, 
+	changes JSONB, 
+	id BIGSERIAL NOT NULL, 
+	created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT now() NOT NULL, 
+	PRIMARY KEY (id)
+)
+
 CREATE TABLE action (
 	id BIGSERIAL NOT NULL, 
 	valid_state BOOLEAN DEFAULT true, 

@@ -75,6 +75,20 @@ CREATE TABLE `role` (
 	PRIMARY KEY (id)
 )
 
+CREATE TABLE sys_audit_log (
+	trace_id VARCHAR(255), 
+	entity VARCHAR(255) NOT NULL, 
+	entity_id BIGINT, 
+	action VARCHAR(255) NOT NULL, 
+	actor_id BIGINT, 
+	actor_name VARCHAR(255), 
+	actor_type VARCHAR(255) NOT NULL, 
+	changes JSON COMMENT '[{field, old, new}]; sensitive values are masked', 
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	created_at DATETIME NOT NULL DEFAULT now(), 
+	PRIMARY KEY (id)
+)
+
 CREATE TABLE action (
 	id BIGINT NOT NULL AUTO_INCREMENT, 
 	valid_state BOOL DEFAULT 1, 
