@@ -393,3 +393,21 @@ refactor started. Confirmed differences (all verified by reading current code):
   `end-of-file-fixer`, `check-added-large-files`, `check-merge-conflict` and a
   hook that refuses `.env*` files (`.env.example` excluded). README now shows the
   CI and MIT badges.
+
+- **P3-5**: Request-scoped transactions — **inventory only, no behaviour change**,
+  using the §P3-5.5 escape hatch. `docs/refactor/transactions.md` lists every
+  `commit()`/`flush()` call site with its business flow. Findings: (a) BetterCRUD
+  commits inside `crud_create_one`/`crud_update_one`/`_batch_delete`/
+  `_soft_delete`/`crud_recover_one` and exposes no switch to disable it, so a
+  middleware-level commit/rollback would be decorative for every CRUD route; (b)
+  the scheduler cleanup, the login/operation-log writers, the startup permission
+  sync and the CLI seed all write outside a request, so removing the commits from
+  `ServiceBase` would silently lose those writes (the attachment cleanup would
+  delete files without marking the rows); (c) `crud_update_one` commits *before*
+  `on_after_update`, so `DepartmentService`'s tree update is already a second
+  transaction. `update_role_actions` turned out to be atomic already (validate
+  everything, then one commit), so instead of a change it got a regression test
+  (`tests/test_transactions.py`) — verified to fail when a commit is inserted
+  into its validation loop. The doc ends with the concrete plan for a follow-up
+  PR (override the five BetterCRUD write methods, keep explicit commits for the
+  non-request writers, share the request session with the log writers).
