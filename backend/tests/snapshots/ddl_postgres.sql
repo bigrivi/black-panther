@@ -237,7 +237,7 @@ CREATE TABLE sys_operation_log (
 	operation_desc VARCHAR(255), 
 	operation_type SMALLINT, 
 	target VARCHAR(255), 
-	args JSON, 
+	args JSONB, 
 	code VARCHAR NOT NULL, 
 	msg VARCHAR, 
 	cost_time FLOAT NOT NULL, 

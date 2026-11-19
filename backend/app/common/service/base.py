@@ -1,11 +1,11 @@
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import datetime
 from typing import Any, Generic, TypeVar
 
 from better_crud import Page, QuerySortDict, decide_should_paginate
 from better_crud.service.sqlalchemy import SqlalchemyCrudService
 from fastapi_pagination.ext.sqlalchemy import paginate
-from sqlalchemy import delete, func, or_, update
+from sqlalchemy import delete, false, func, or_, update
 from sqlalchemy.future import select
 from sqlalchemy.orm import InstrumentedAttribute
 from sqlalchemy.orm.interfaces import ORMOption
@@ -29,6 +29,35 @@ DISTINCTS_KEY = "distincts"
 INCLUDE_EXPIRY_KEY = "include_expiry"
 
 SOFT_DELETED_FIELD_KEY = "expiry_at"
+
+#: Query parameters always arrive as strings. MySQL compares them leniently,
+#: PostgreSQL rejects e.g. ``timestamp >= varchar``, so cast before comparing.
+_SCALAR_COMPARISONS = frozenset({"$eq", "$ne", "$gt", "$gte", "$lt", "$lte"})
+_RANGE_COMPARISONS = frozenset({"$between", "$notbetween"})
+_SET_COMPARISONS = frozenset({"$in", "$notin"})
+
+
+def _to_datetime(value: str) -> datetime:
+    return datetime.fromisoformat(value)
+
+
+def _to_bool(value: str) -> bool:
+    return value.strip().lower() in {"1", "true", "yes"}
+
+
+def _caster_for(field) -> Callable[[str], Any] | None:
+    """Return a string caster for the column behind ``field``, or ``None``."""
+    try:
+        python_type = field.type.python_type
+    except (AttributeError, NotImplementedError):
+        return None
+    if python_type is datetime:
+        return _to_datetime
+    if python_type is bool:
+        return _to_bool
+    if python_type in (int, float):
+        return python_type
+    return None
 
 
 class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
@@ -88,6 +117,34 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
         stmt = stmt.where(*conds)
         stmt = self.prepare_order(stmt, sorts)
         return stmt
+
+    def build_query_expression(self, field, operator, value):
+        """Coerce query-string values to the column type before comparing.
+
+        Every value arrives as text. MySQL compares leniently; PostgreSQL
+        rejects e.g. ``timestamp >= varchar``. ``$between`` and ``$in`` carry
+        comma separated values, so they are built here rather than delegated.
+        """
+        caster = _caster_for(field)
+        if caster is None or not isinstance(value, str):
+            return super().build_query_expression(field, operator, value)
+        try:
+            if operator in _RANGE_COMPARISONS:
+                low, high = (caster(part) for part in value.split(","))
+                expr = field.between(low, high)
+                return ~expr if operator == "$notbetween" else expr
+            if operator in _SET_COMPARISONS:
+                values = [caster(part) for part in value.split(",")]
+                if operator == "$in":
+                    return field.in_(values)
+                return field.notin_(values)
+            if operator in _SCALAR_COMPARISONS:
+                return super().build_query_expression(field, operator, caster(value))
+        except ValueError:
+            # An unparsable filter matches nothing, instead of surfacing a
+            # driver error the client cannot act on.
+            return false()
+        return super().build_query_expression(field, operator, value)
 
     async def get_list(
         self,

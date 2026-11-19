@@ -1,8 +1,9 @@
 from datetime import datetime
 
-from sqlmodel import BIGINT, JSON, Column, Field, SQLModel, String
+from sqlmodel import BIGINT, Column, Field, SQLModel, String
 
 from app.common.model import BaseMixin
+from app.common.model.types import JSON_TYPE
 from app.enums import IntEnumField
 
 from .enums import OperationType
@@ -41,7 +42,7 @@ class OperationLogBase(SQLModel):
             comment="Business object identifier; see args for the full payload",
         ),
     )
-    args: dict | None = Field(default_factory=dict, sa_column=Column(JSON))
+    args: dict | None = Field(default_factory=dict, sa_column=Column(JSON_TYPE))
     code: str
     msg: str | None = None
     cost_time: float

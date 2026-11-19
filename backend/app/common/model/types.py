@@ -5,11 +5,15 @@ DDL serves both MySQL/MariaDB and PostgreSQL.
 """
 
 import sqlalchemy as sa
-from sqlalchemy.dialects import mysql
+from sqlalchemy.dialects import mysql, postgresql
 from sqlalchemy.ext.compiler import compiles
 
 #: One-byte integer on MySQL (``TINYINT``), ``SMALLINT`` everywhere else.
 TINY_INT = sa.SmallInteger().with_variant(mysql.TINYINT(), "mysql")
+
+#: ``JSONB`` on PostgreSQL: plain ``json`` has no equality operator, so any
+#: ``SELECT DISTINCT`` over a table carrying one fails there.
+JSON_TYPE = sa.JSON().with_variant(postgresql.JSONB(), "postgresql")
 
 
 class BoolDefault(sa.sql.expression.ClauseElement):
