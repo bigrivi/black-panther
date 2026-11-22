@@ -120,6 +120,27 @@ async def test_export_respects_max_rows(_database, monkeypatch):
     assert "EXPORT_MAX_ROWS" in (task.error or "")
 
 
+async def test_export_streams_keyset_batches(_database):
+    from app.modules.import_export.columns import export_columns, module_info
+    from app.modules.import_export.models import ExportTaskParams
+    from app.modules.import_export.tasks import _iter_batches
+
+    await _seed_parameters(*(f"batch-{index}" for index in range(1001)))
+    info = module_info("parameter")
+    columns = export_columns("parameter")
+    params = ExportTaskParams(module="parameter", format="csv")
+
+    async with SessionLocal() as session:
+        sizes = [
+            len(batch) async for batch in _iter_batches(session, info, params, columns)
+        ]
+
+    assert sizes == [1000, 1]
+    async with SessionLocal() as session:
+        await session.execute(delete(Parameter).where(Parameter.name.like("batch-%")))
+        await session.commit()
+
+
 async def test_export_requires_module_permission(client, make_user, login):
     _, denied = await _user(make_user, login, "ie-denied")
     denied_response = await client.post(

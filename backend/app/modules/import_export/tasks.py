@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import AsyncIterator
 from typing import Any
 
 from better_crud.helper import parse_query_search, parse_query_sort
@@ -18,7 +19,7 @@ from app.modules.task_queue.context import TaskContext
 from app.modules.task_queue.registry import task
 
 from .columns import display_value, export_columns, module_info
-from .exporters import write_csv, write_xlsx
+from .exporters import CsvExporter, XlsxExporter
 from .models import ExportTaskParams
 
 
@@ -30,10 +31,10 @@ def _search(raw: str | None) -> dict | None:
     return parse_query_search(search_spec=json.loads(raw)) if raw else None
 
 
-async def _collect(
+async def _iter_batches(
     session, info, params: ExportTaskParams, columns: list[dict[str, Any]]
-) -> list[list[Any]]:
-    """Read row values in chunks of 1000 (keyset or offset pagination)."""
+) -> AsyncIterator[list[list[Any]]]:
+    """Yield row values in chunks of 1000 (keyset or offset pagination)."""
     primary_key = getattr(info.entity, info.service.primary_key)
     criterion = []
     if params.ids:
@@ -55,7 +56,6 @@ async def _collect(
             *[selectinload(getattr(info.entity, name)) for name in sorted(references)]
         )
 
-    rows: list[list[Any]] = []
     last_id = None
     offset = 0
     while True:
@@ -69,12 +69,15 @@ async def _collect(
             page = page.order_by(primary_key).limit(1000)
         batch = list(await session.scalars(page))
         if not batch:
-            return rows
-        for row in batch:
-            last_id = getattr(row, info.service.primary_key, None)
-            rows.append([display_value(row, column) for column in columns])
-        if len(batch) < 1000:
-            return rows
+            return
+        yield [[display_value(row, column) for column in columns] for row in batch]
+        if params.sort:
+            if len(batch) < 1000:
+                return
+        else:
+            last_id = getattr(batch[-1], info.service.primary_key, None)
+            if len(batch) < 1000:
+                return
 
 
 @task("export.module", params_model=ExportTaskParams, timeout=1800)
@@ -105,14 +108,18 @@ async def export_module(ctx: TaskContext, params: ExportTaskParams) -> dict:
                 f"EXPORT_MAX_ROWS={settings.EXPORT_MAX_ROWS}; narrow the filter"
             )
 
+        exporter = (
+            XlsxExporter(headers) if params.format == "xlsx" else CsvExporter(headers)
+        )
         await ctx.progress(20, "querying")
         with use_request(scoped) if scoped else _nullcontext():
-            rows = await _collect(session, info, params, columns)
-        data = (
-            write_xlsx(headers, rows)
-            if params.format == "xlsx"
-            else write_csv(headers, rows)
-        )
+            async for batch in _iter_batches(session, info, params, columns):
+                if ctx.cancel_requested():
+                    from app.modules.task_queue.context import TaskCanceled
+
+                    raise TaskCanceled()
+                exporter.add(batch)
+        data = exporter.finish()
         await publish(
             f"{params.module}.exported",
             entity=info.entity.__tablename__,
