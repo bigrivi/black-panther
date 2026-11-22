@@ -29,10 +29,11 @@ render the text, a delivery ledger keeps at-least-once delivery idempotent.
 
 `ensure_defaults` runs as a scheduler start task and inserts (idempotently):
 
-| Template | Rule | Recipients | Mandatory |
-|---|---|---|---|
-| `task_done` | `task.succeeded` / `task.failed` | the event actor | no |
-| `password_changed` | `auth.password_changed` | `recipient_id` from the payload | yes |
+| Template | Rule | Recipients | Channels | Mandatory |
+|---|---|---|---|---|
+| `task_done` | `task.succeeded` / `task.failed` | the event actor | in-app | no |
+| `password_changed` | `auth.password_changed` | `recipient_id` from the payload | in-app + email | yes |
+| `comment_mention` | `comment.mentioned` | the `recipients` list from the payload | in-app | no |
 
 `UserService.update_password` publishes `auth.password_changed` (same
 transaction) for both self-service and admin resets.
@@ -80,14 +81,16 @@ key contains `password`, `secret`, `token` or `key` are Fernet-encrypted with
 `GET /api/notification/stream` (authenticated) subscribes to Redis
 `notify:user:{id}`, emits heartbeats every 15 s, sets `X-Accel-Buffering: no`
 and limits concurrent streams per user with `NOTIFY_MAX_STREAMS_PER_USER`.
-Notification creation publishes a small JSON payload after commit. The
-frontend does **not** consume the stream yet; polling remains the fallback.
+Over the limit the oldest stream is closed through `notify:control:{id}`
+instead of rejecting the new one. Each heartbeat revalidates the token (or PAT)
+and the account state, so an expired session or disabled user ends the stream.
+Notification creation publishes a small JSON payload after commit, which also
+reaches other instances through Redis. The frontend consumes the stream with
+1s→30s backoff and keeps a 30 s poll as a fallback.
 
 ## Not implemented (follow-up)
 
-1. Token-expiry stream closure and closing the oldest stream over the limit
-   (new streams still get 429); the Redis fan-out across processes is untested.
-2. Localized templates (only `en` is seeded; the renderer always picks `en`).
+1. Localized templates (only `en` is seeded; the renderer always picks `en`).
 
 The browser bell consumes the SSE stream with 1s→30s backoff and keeps the 30s
 poll as a fallback. `notification.purge` runs daily at 04:30: it deletes rows

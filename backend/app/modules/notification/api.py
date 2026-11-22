@@ -354,35 +354,77 @@ async def test_channel(request: Request, channel_id: int = Path(...)):
 async def notification_stream(request: Request):
     """Server-sent events; polling remains the fallback in the UI."""
 
+    import time
+    from uuid import uuid4
+
     from fastapi.responses import StreamingResponse
 
     from app.extensions import redis_client
 
+    from .streams import (
+        claim_stream,
+        control_channel,
+        is_closed,
+        release_stream,
+        stream_limit,
+    )
+
     user_id = request.user.id
-    counter = f"notify:streams:{user_id}"
-    active = await redis_client.incr(counter)
-    await redis_client.expire(counter, 3600)
-    if active > settings.NOTIFY_MAX_STREAMS_PER_USER:
-        await redis_client.decr(counter)
+    stream_id = uuid4().hex
+    if not await claim_stream(user_id, stream_id, stream_limit()):
         raise errors.TooManyRequestsError(msg="too many notification streams")
+
+    from fastapi.security.utils import get_authorization_scheme_param
+
+    _scheme, token = get_authorization_scheme_param(
+        request.headers.get("Authorization", "")
+    )
+    channel = control_channel(user_id)
+
+    async def _still_valid() -> bool:
+        from app.common.security.jwt import jwt_authentication
+        from app.exception.errors import TokenError
+        from app.modules.api_token.auth import pat_authentication
+
+        try:
+            if token.startswith(settings.PAT_TOKEN_PREFIX):
+                await pat_authentication(token)
+            else:
+                await jwt_authentication(token)
+        except TokenError:
+            return False
+        return True
 
     async def events():
         pubsub = redis_client.pubsub()
-        await pubsub.subscribe(f"notify:user:{user_id}")
+        await pubsub.subscribe(f"notify:user:{user_id}", channel)
+        checked = time.monotonic()
         try:
+            if await is_closed(stream_id):
+                return
             yield ": connected\n\n"
             while True:
                 message = await pubsub.get_message(
                     ignore_subscribe_messages=True, timeout=15
                 )
                 if message and message.get("data"):
-                    yield f"data: {message['data']}\n\n"
-                else:
+                    if message.get("channel") == channel:
+                        if message["data"] == stream_id:
+                            return
+                    else:
+                        yield f"data: {message['data']}\n\n"
+                        continue
+                if time.monotonic() - checked >= 15:
+                    checked = time.monotonic()
+                    # Tokens expire and accounts get disabled between frames.
+                    if not await _still_valid() or await is_closed(stream_id):
+                        return
+                if not message:
                     yield ": ping\n\n"
         finally:
-            await pubsub.unsubscribe(f"notify:user:{user_id}")
+            await pubsub.unsubscribe(f"notify:user:{user_id}", channel)
             await pubsub.aclose()
-            await redis_client.decr(counter)
+            await release_stream(user_id, stream_id)
 
     return StreamingResponse(
         events(),

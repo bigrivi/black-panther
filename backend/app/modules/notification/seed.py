@@ -17,6 +17,11 @@ TEMPLATES = [
         "subject": "Your password was changed",
         "body": "If this was not you, contact an administrator immediately.",
     },
+    {
+        "key": "comment_mention",
+        "subject": "You were mentioned",
+        "body": "You were mentioned on {{ entity }} #{{ entity_id }}.",
+    },
 ]
 
 RULES = [
@@ -41,8 +46,16 @@ RULES = [
         "event_type": "auth.password_changed",
         "recipients": {"dynamic": ["recipient_id"]},
         "template_key": "password_changed",
-        "channels": [CHANNEL_INAPP],
+        "channels": [CHANNEL_INAPP, "email"],
         "mandatory": True,
+    },
+    {
+        "name": "Comment mention",
+        "event_type": "comment.mentioned",
+        "recipients": {"dynamic": ["recipients"]},
+        "template_key": "comment_mention",
+        "channels": [CHANNEL_INAPP],
+        "mandatory": False,
     },
 ]
 

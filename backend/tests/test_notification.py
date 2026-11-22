@@ -366,3 +366,42 @@ async def test_retention_drops_expired_rows_and_caps_each_user(
     assert removed == 2
     assert sorted(remaining) == ["keep-0", "keep-2"]
     assert other_titles == ["other"]
+
+
+async def test_stream_limit_closes_the_oldest():
+    from app.extensions import redis_client
+    from app.modules.notification import streams
+
+    user_id = 987654321
+    ids = ["stream-a", "stream-b", "stream-c"]
+    try:
+        assert await streams.claim_stream(user_id, ids[0], 2)
+        assert await streams.claim_stream(user_id, ids[1], 2)
+        assert await streams.claim_stream(user_id, ids[2], 2)
+        assert await streams.is_closed(ids[0])
+        assert not await streams.is_closed(ids[1])
+        assert await redis_client.zcard(f"notify:streams:{user_id}") == 2
+
+        await streams.release_stream(user_id, ids[2])
+        assert await redis_client.zcard(f"notify:streams:{user_id}") == 1
+    finally:
+        await redis_client.delete(
+            f"notify:streams:{user_id}",
+            *[f"notify:closed:{stream_id}" for stream_id in ids],
+        )
+
+
+async def test_default_rules_cover_mentions_and_password_email(client):
+    from app.modules.notification.seed import ensure_defaults
+
+    async with SessionLocal() as session:
+        await ensure_defaults(session)
+
+    async with SessionLocal() as session:
+        rules = {
+            rule.event_type: rule
+            for rule in await session.scalars(select(NotificationRule))
+        }
+    assert "comment.mentioned" in rules
+    assert rules["comment.mentioned"].recipients == {"dynamic": ["recipients"]}
+    assert "email" in rules["auth.password_changed"].channels

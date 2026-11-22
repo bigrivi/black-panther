@@ -62,6 +62,8 @@ async def _recipients(session, rule: NotificationRule, event: Event) -> set[int]
             value = event.payload.get(name)
             if isinstance(value, int):
                 users.add(value)
+            elif isinstance(value, list):
+                users.update(int(item) for item in value if item)
     return {user for user in users if user is not None}
 
 
