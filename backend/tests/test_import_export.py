@@ -1,0 +1,310 @@
+"""P5-5: export rows/sanitization and import preview/commit."""
+
+import io
+import json
+
+import pytest
+from openpyxl import load_workbook
+from sqlalchemy import delete, select
+
+from app.config.settings import settings
+from app.database.core import SessionLocal
+from app.extensions.file_storage import get_storage, reset_storage
+from app.modules.import_export.tasks import export_module  # noqa: F401
+from app.modules.parameter.models import Parameter
+from app.modules.task_queue.models import Task
+from app.modules.task_queue.service import TaskService
+from app.modules.task_queue.worker import TaskWorker
+
+pytestmark = pytest.mark.integration
+
+PERMS = [
+    "parameter:list",
+    "parameter:export",
+    "parameter:import",
+    "parameter:create",
+    "task:list",
+]
+
+
+async def _user(make_user, login, name="ie-user"):
+    user = await make_user(name, f"{name}-pass", PERMS)
+    response, headers = await login(name, f"{name}-pass")
+    assert response.status_code == 200, response.text
+    return user, headers
+
+
+async def _seed_parameters(*names: str) -> None:
+    async with SessionLocal() as session:
+        for name in names:
+            session.add(Parameter(name=name, key=name, value=name))
+        await session.commit()
+
+
+async def _export(module: str, fmt: str = "xlsx", **overrides):
+    service = TaskService()
+    params = {
+        "module": module,
+        "format": fmt,
+        "s": None,
+        "sort": None,
+        "ids": None,
+        "columns": None,
+    }
+    params.update(overrides)
+    task = await service.enqueue("export.module", params, created_by=1)
+    await TaskWorker().run_once()
+    async with SessionLocal() as session:
+        return await session.get(Task, task.id)
+
+
+async def _task_file(task: Task) -> bytes:
+    assert task.result is not None, task.error
+    key = task.result["file_key"]
+    with get_storage().open(key) as stream:
+        return stream.read()
+
+
+@pytest.fixture(autouse=True)
+def _isolated_storage(tmp_path, monkeypatch):
+    monkeypatch.setattr(settings, "ATTACHMENT_FILE_FOLDER", str(tmp_path))
+    reset_storage()
+    yield
+    reset_storage()
+
+
+@pytest.fixture(autouse=True)
+async def _clean(_database):
+    from app.modules.toy.models import Toy
+
+    async with SessionLocal() as session:
+        await session.execute(delete(Task))
+        await session.execute(delete(Toy))
+        await session.execute(delete(Parameter))
+        await session.commit()
+    yield
+
+
+async def test_export_matches_the_filtered_rows(_database):
+    await _seed_parameters("alpha", "beta", "gamma")
+
+    task = await _export(
+        "parameter",
+        s=json.dumps({"$and": [{"key": {"$eq": "beta"}}]}),
+    )
+    assert task.status == "succeeded"
+
+    workbook = load_workbook(io.BytesIO(await _task_file(task)))
+    sheet = workbook[workbook.sheetnames[0]]
+    values = list(sheet.iter_rows(min_row=2, values_only=True))
+    assert len(values) == 1
+    assert "beta" in values[0]
+
+
+async def test_csv_export_neutralises_formulas(_database):
+    await _seed_parameters("=cmd|calc", "+1+1", "plain")
+
+    task = await _export("parameter", fmt="csv")
+    text = (await _task_file(task)).decode("utf-8-sig")
+    assert "'=cmd|calc" in text
+    assert "'+1+1" in text
+    assert "\nplain" in text or ",plain" in text
+
+
+async def test_export_respects_max_rows(_database, monkeypatch):
+    monkeypatch.setattr(settings, "EXPORT_MAX_ROWS", 1)
+    await _seed_parameters("one", "two")
+
+    task = await _export("parameter")
+    assert task.status == "failed"
+    assert "EXPORT_MAX_ROWS" in (task.error or "")
+
+
+async def test_export_requires_module_permission(client, make_user, login):
+    _, denied = await _user(make_user, login, "ie-denied")
+    denied_response = await client.post(
+        "/api/export/toy", headers=denied, json={"format": "csv"}
+    )
+    assert denied_response.status_code == 403, denied_response.text
+
+    _, allowed = await _user(make_user, login, "ie-allowed")
+    response = await client.post(
+        "/api/export/parameter", headers=allowed, json={"format": "csv"}
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["data"]["task_id"]
+
+
+async def test_template_and_preview(client, make_user, login):
+    user, headers = await _user(make_user, login, "ie-preview")
+
+    template = await client.get(
+        "/api/import/parameter/template?format=xlsx", headers=headers
+    )
+    assert template.status_code == 200, template.text
+    workbook = load_workbook(io.BytesIO(template.content))
+    assert workbook["fields"].sheet_state == "hidden"
+
+    csv_bytes = "\ufeffname,key,value\nimported,imported,123\n".encode()
+    key = await get_storage().save(csv_bytes, "csv")
+    async with SessionLocal() as session:
+        from app.modules.attachment_file.models import AttachmentFile
+
+        attachment = AttachmentFile(
+            name="params.csv",
+            size=len(csv_bytes),
+            extension="csv",
+            path=key,
+            author_id=user.id,
+        )
+        session.add(attachment)
+        await session.commit()
+        attachment_id = attachment.id
+
+    preview = await client.post(
+        "/api/import/parameter/preview",
+        headers=headers,
+        json={"attachment_id": attachment_id},
+    )
+    assert preview.status_code == 200, preview.text
+    data = preview.json()["data"]
+    assert data["total"] == 1
+    assert data["valid"] == 1
+    assert data["errors"] == []
+
+    commit = await client.post(
+        "/api/import/parameter/commit",
+        headers=headers,
+        json={"preview_id": data["preview_key"], "mode": "skip_invalid"},
+    )
+    assert commit.status_code == 200, commit.text
+    await TaskWorker().run_once()
+
+    async with SessionLocal() as session:
+        names = list(await session.scalars(select(Parameter.name)))
+    assert "imported" in names
+
+
+async def test_macro_files_are_rejected(client, make_user, login):
+    user, headers = await _user(make_user, login, "ie-macro")
+    key = await get_storage().save(b"whatever", "xlsm")
+    async with SessionLocal() as session:
+        from app.modules.attachment_file.models import AttachmentFile
+
+        attachment = AttachmentFile(
+            name="book.xlsm",
+            size=8,
+            extension="xlsm",
+            path=key,
+            author_id=user.id,
+        )
+        session.add(attachment)
+        await session.commit()
+        attachment_id = attachment.id
+
+    response = await client.post(
+        "/api/import/parameter/preview",
+        headers=headers,
+        json={"attachment_id": attachment_id},
+    )
+    assert response.status_code == 400, response.text
+
+
+async def _commit(module: str, rows: list[dict], mode: str) -> Task:
+    payload = {
+        "owner_id": 1,
+        "module": module,
+        "total": len(rows),
+        "valid": rows,
+        "errors": [],
+    }
+    key = await get_storage().save(json.dumps(payload).encode(), "json")
+    task = await TaskService().enqueue(
+        "import.module.commit",
+        {
+            "module": module,
+            "preview_key": key,
+            "owner_id": 1,
+            "mode": mode,
+            "on_duplicate": "error",
+        },
+        created_by=1,
+    )
+    await TaskWorker().run_once()
+    async with SessionLocal() as session:
+        return await session.get(Task, task.id)
+
+
+async def test_all_or_nothing_rolls_back_on_any_failure(_database, monkeypatch):
+    from app.common.service.base import ServiceBase
+
+    def row(name: str) -> dict:
+        return {"name": name, "key": name, "value": "1"}
+
+    ok = await _commit(
+        "parameter", [row("rb-ok-one"), row("rb-ok-two")], "all_or_nothing"
+    )
+    assert ok.result is not None, ok.error
+    assert ok.result["created"] == 2
+
+    original = ServiceBase._create_one_entity
+    calls = {"n": 0}
+
+    async def flaky(self, request, model, db_session, background_tasks=None):
+        calls["n"] += 1
+        if calls["n"] == 2:
+            raise RuntimeError("boom")
+        return await original(
+            self, request, model, db_session, background_tasks=background_tasks
+        )
+
+    monkeypatch.setattr(ServiceBase, "_create_one_entity", flaky)
+    failed = await _commit(
+        "parameter", [row("rb-bad-one"), row("rb-bad-two")], "all_or_nothing"
+    )
+    assert failed.result is not None, failed.error
+    assert failed.result["failed"] == 2
+
+    async with SessionLocal() as session:
+        names = set(await session.scalars(select(Parameter.name)))
+    assert {"rb-ok-one", "rb-ok-two"} <= names
+    assert not {"rb-bad-one", "rb-bad-two"} & names
+
+
+async def test_export_applies_the_requesting_users_scope(_database, make_user):
+    from app.modules.position.models import Position
+    from app.modules.toy.models import Toy
+
+    owner = await make_user("ie-scope-owner", "ie-scope-owner-pass", [], data_scope=4)
+    other = await make_user("ie-scope-other", "ie-scope-other-pass", [], data_scope=4)
+    async with SessionLocal() as session:
+        position = Position(name="ie-scope-pos", code="ie-scope-pos")
+        session.add(position)
+        await session.flush()
+        session.add(
+            Toy(
+                text1="scope-mine",
+                text2="scope-mine",
+                position_id=position.id,
+                created_by=owner.id,
+            )
+        )
+        session.add(
+            Toy(
+                text1="scope-other",
+                text2="scope-other",
+                position_id=position.id,
+                created_by=other.id,
+            )
+        )
+        await session.commit()
+
+    task = await _export("toy", fmt="csv", user_id=owner.id)
+    text = (await _task_file(task)).decode("utf-8-sig")
+    assert "scope-mine" in text
+    assert "scope-other" not in text
+
+    async with SessionLocal() as session:
+        await session.execute(delete(Toy).where(Toy.text1.like("scope-%")))
+        await session.execute(delete(Position).where(Position.name == "ie-scope-pos"))
+        await session.commit()
