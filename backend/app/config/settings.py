@@ -71,6 +71,9 @@ class Settings(BaseSettings):
     DASHBOARD_CACHE_TTL_SECONDS: int = 60
     DASHBOARD_QUERY_TIMEOUT_SECONDS: float = 5.0
 
+    # Global search (P5-9).
+    SEARCH_MAX_MODULES: int = 8
+
     # Notification channels and SSE (P5-6).
     SECRETS_ENCRYPTION_KEY: str = ""
     NOTIFY_EMAIL_RATE_PER_HOUR: int = 20
@@ -351,6 +354,7 @@ class Settings(BaseSettings):
         "/favicon.ico",
         "/api/auth/login",
         "/api/auth/captcha",
+        "/api/notification/stream",
         FASTAPI_DOCS_URL,
         FASTAPI_REDOCS_URL,
         FASTAPI_OPENAPI_URL,
