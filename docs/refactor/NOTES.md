@@ -1382,3 +1382,20 @@ document and the current code:
   dashboard seed is the first implementation.
 - Search module selection was async so a module with only searchable custom
   fields (no built-in searchable field, e.g. `toy`) is reachable at all.
+
+## Follow-up round 2 (2026-11-22)
+
+- P5-6: SSE streams now register in a per-user Redis sorted set; over
+  `NOTIFY_MAX_STREAMS_PER_USER` the oldest stream is closed (control channel
+  `notify:control:{user_id}`) instead of returning 429. Each 15 s heartbeat
+  revalidates the token/PAT and account state, so an expired session or a
+  disabled user ends the stream. `/api/notification/stream` is excluded from
+  operation logging.
+- P5-5: previews are stored under `import-preview/` with an `expires_at`; an
+  expired preview is rejected at commit and the daily 04:40 job removes files
+  older than `EXPORT_FILE_RETENTION_HOURS`. Storage gained an optional prefix
+  and a `list()` method (local mtime, S3 `LastModified`).
+- P5-8: the editor can change an existing widget size as well as add, reorder,
+  remove and save; Vitest covers add/reorder/save and the error placeholder.
+- P5-9: `SEARCH_MAX_MODULES` moved to settings; the palette adds "New <module>"
+  commands when the identity has `{module}:create`.
