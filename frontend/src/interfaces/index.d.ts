@@ -169,6 +169,7 @@ export interface UiField {
     required: boolean;
     default?: unknown;
     readOnly: boolean;
+    exportable?: boolean;
     hideInList: boolean;
     priority: number;
     options?: UiFieldOption[] | null;

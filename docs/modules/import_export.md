@@ -67,15 +67,21 @@ that model's first text list column.
 ## Frontend
 
 The module registers list toolbar actions "Export" (when `ctx.can("export")`)
-and "Import" (when `ctx.can("import")`). Export offers format and
-current-filter/selected rows; import uploads, previews counts and the first
-errors, then queues the commit. Progress and download are shown by the header
-task indicator (P5-2).
+and "Import" (when `ctx.can("import")`). Export offers format, current-filter or
+selected rows and a column picker fed by the list UI schema (`exportable`,
+`readOnly` are honoured); unchecked columns send `columns`, all checked sends
+nothing. Import downloads the xlsx template, uploads, previews counts and the
+first errors, then picks `skip_invalid` or `all_or_nothing` before queueing the
+commit. Progress and download are shown by the header task indicator (P5-2).
 
 ## Known limits
 
-- Rows are accumulated in memory before writing the workbook; peak memory grows
-  with the export size (bounded by `EXPORT_MAX_ROWS`).
+- Rows are read in 1000-row batches and passed straight to openpyxl's write-only
+  sheet or the CSV buffer, so the row set is never held as a list. The encoded
+  file is still assembled as one bytes object for storage, so peak memory
+  tracks the output size (bounded by `EXPORT_MAX_ROWS`). Without an explicit
+  sort the batches use keyset pagination on the primary key; with a sort they
+  use offset pagination, which gets slower on deep pages.
 - Imports accept foreign-key ids or display names (not for `referenceArray`
   columns); select/enum labels and dates are passed through as cell text and
   validated by the create DTO.

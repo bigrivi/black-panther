@@ -1402,3 +1402,8 @@ document and the current code:
   remove and save; Vitest covers add/reorder/save and the error placeholder.
 - P5-9: `SEARCH_MAX_MODULES` moved to settings; the palette adds "New <module>"
   commands when the identity has `{module}:create`.
+- P5-5: exports stream 1000-row batches into the write-only xlsx sheet or the
+  CSV buffer instead of collecting every row; a test asserts the keyset
+  pagination yields `[1000, 1]` for 1001 rows. The export dialog gained a
+  column picker; the import dialog downloads the template and selects
+  `skip_invalid` / `all_or_nothing`.

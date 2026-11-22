@@ -1,14 +1,18 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import type { ListCtx } from "@/components/extension-points";
+import type { UiSchema } from "@/interfaces";
 import axiosInstance from "@/libs/axios";
 import {
     Button,
+    Checkbox,
     Dialog,
     DialogActions,
     DialogContent,
     DialogTitle,
     FormControl,
+    FormControlLabel,
+    FormGroup,
     InputLabel,
     MenuItem,
     Select,
@@ -16,14 +20,38 @@ import {
     TextField,
     Typography,
 } from "@mui/material";
-import { useNotification, useTranslate } from "@refinedev/core";
+import { useCustom, useNotification, useTranslate } from "@refinedev/core";
 
 export const ExportAction = ({ ctx }: { ctx: ListCtx }) => {
     const t = useTranslate();
     const { open } = useNotification();
+    const { data: schemaData } = useCustom<UiSchema>({
+        url: `schema/${ctx.module}`,
+        method: "get",
+    });
     const [openDialog, setOpenDialog] = useState(false);
     const [format, setFormat] = useState<"xlsx" | "csv">("xlsx");
     const [scope, setScope] = useState<"filtered" | "selected">("filtered");
+    const [columns, setColumns] = useState<string[] | null>(null);
+
+    const eligible = useMemo(
+        () =>
+            (schemaData?.data?.fields ?? []).filter(
+                (field) =>
+                    field.type &&
+                    field.exportable !== false &&
+                    !field.readOnly
+            ),
+        [schemaData]
+    );
+    const selected = columns ?? eligible.map((field) => field.name);
+
+    const toggleColumn = (name: string) => {
+        const next = selected.includes(name)
+            ? selected.filter((item) => item !== name)
+            : [...selected, name];
+        setColumns(next.length === eligible.length ? null : next);
+    };
 
     const run = async () => {
         try {
@@ -32,6 +60,7 @@ export const ExportAction = ({ ctx }: { ctx: ListCtx }) => {
                 scope,
                 query: { s: ctx.query.s, sort: ctx.query.sort },
                 ids: scope === "selected" ? ctx.selectedIds : undefined,
+                columns: columns ?? undefined,
             });
             open?.({
                 type: "success",
@@ -91,13 +120,43 @@ export const ExportAction = ({ ctx }: { ctx: ListCtx }) => {
                                 </MenuItem>
                             </Select>
                         </FormControl>
+                        {eligible.length > 0 && (
+                            <div>
+                                <Typography variant="caption" color="text.secondary">
+                                    {t("importExport.columns", "Columns")}
+                                </Typography>
+                                <FormGroup>
+                                    {eligible.map((field) => (
+                                        <FormControlLabel
+                                            key={field.name}
+                                            control={
+                                                <Checkbox
+                                                    size="small"
+                                                    checked={selected.includes(
+                                                        field.name
+                                                    )}
+                                                    onChange={() =>
+                                                        toggleColumn(field.name)
+                                                    }
+                                                />
+                                            }
+                                            label={field.label}
+                                        />
+                                    ))}
+                                </FormGroup>
+                            </div>
+                        )}
                     </Stack>
                 </DialogContent>
                 <DialogActions>
                     <Button onClick={() => setOpenDialog(false)}>
                         {t("buttons.cancel", "Cancel")}
                     </Button>
-                    <Button variant="contained" onClick={() => void run()}>
+                    <Button
+                        variant="contained"
+                        disabled={selected.length === 0}
+                        onClick={() => void run()}
+                    >
                         {t("importExport.start", "Start")}
                     </Button>
                 </DialogActions>
@@ -119,6 +178,9 @@ export const ImportAction = ({ ctx }: { ctx: ListCtx }) => {
     const [dialog, setDialog] = useState(false);
     const [preview, setPreview] = useState<PreviewState | null>(null);
     const [busy, setBusy] = useState(false);
+    const [mode, setMode] = useState<"skip_invalid" | "all_or_nothing">(
+        "skip_invalid"
+    );
 
     const upload = async (file: File) => {
         setBusy(true);
@@ -144,11 +206,31 @@ export const ImportAction = ({ ctx }: { ctx: ListCtx }) => {
         }
     };
 
+    const downloadTemplate = async () => {
+        try {
+            const response = await axiosInstance.get(
+                `/import/${ctx.module}/template?format=xlsx`,
+                { responseType: "blob" }
+            );
+            const url = URL.createObjectURL(response.data);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `${ctx.module}-template.xlsx`;
+            link.click();
+            URL.revokeObjectURL(url);
+        } catch {
+            open?.({
+                type: "error",
+                message: t("importExport.templateFailed", "Could not download the template"),
+            });
+        }
+    };
+
     const commit = async () => {
         if (!preview) return;
         await axiosInstance.post(`/import/${ctx.module}/commit`, {
             preview_id: preview.preview_key,
-            mode: "skip_invalid",
+            mode,
         });
         open?.({
             type: "success",
@@ -168,18 +250,30 @@ export const ImportAction = ({ ctx }: { ctx: ListCtx }) => {
                 <DialogTitle>{t("importExport.import", "Import")}</DialogTitle>
                 <DialogContent>
                     <Stack spacing={2} sx={{ mt: 1 }}>
-                        <Button component="label" variant="outlined" disabled={busy}>
-                            {t("importExport.chooseFile", "Choose .xlsx / .csv")}
-                            <input
-                                hidden
-                                type="file"
-                                accept=".xlsx,.csv"
-                                onChange={(event) => {
-                                    const file = event.target.files?.[0];
-                                    if (file) void upload(file);
-                                }}
-                            />
-                        </Button>
+                        <Stack direction="row" spacing={1}>
+                            <Button
+                                component="label"
+                                variant="outlined"
+                                disabled={busy}
+                            >
+                                {t("importExport.chooseFile", "Choose .xlsx / .csv")}
+                                <input
+                                    hidden
+                                    type="file"
+                                    accept=".xlsx,.csv"
+                                    onChange={(event) => {
+                                        const file = event.target.files?.[0];
+                                        if (file) void upload(file);
+                                    }}
+                                />
+                            </Button>
+                            <Button onClick={() => void downloadTemplate()}>
+                                {t(
+                                    "importExport.downloadTemplate",
+                                    "Download template"
+                                )}
+                            </Button>
+                        </Stack>
                         {preview && (
                             <>
                                 <Typography variant="body2">
@@ -195,16 +289,37 @@ export const ImportAction = ({ ctx }: { ctx: ListCtx }) => {
                                         {error.row} · {error.column}: {error.message}
                                     </Typography>
                                 ))}
+                                <FormControl fullWidth size="small">
+                                    <InputLabel>
+                                        {t("importExport.mode", "Mode")}
+                                    </InputLabel>
+                                    <Select
+                                        label={t("importExport.mode", "Mode")}
+                                        value={mode}
+                                        onChange={(event) =>
+                                            setMode(
+                                                event.target.value as
+                                                    | "skip_invalid"
+                                                    | "all_or_nothing"
+                                            )
+                                        }
+                                    >
+                                        <MenuItem value="skip_invalid">
+                                            {t(
+                                                "importExport.skipInvalid",
+                                                "Skip invalid rows"
+                                            )}
+                                        </MenuItem>
+                                        <MenuItem value="all_or_nothing">
+                                            {t(
+                                                "importExport.allOrNothing",
+                                                "All or nothing"
+                                            )}
+                                        </MenuItem>
+                                    </Select>
+                                </FormControl>
                             </>
                         )}
-                        <TextField
-                            size="small"
-                            disabled
-                            value={t(
-                                "importExport.templateHint",
-                                "Download the template from the API first; labels are used as headers."
-                            )}
-                        />
                     </Stack>
                 </DialogContent>
                 <DialogActions>
