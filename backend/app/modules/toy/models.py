@@ -1,8 +1,9 @@
 from datetime import datetime
+from typing import Any, ClassVar
 
 from sqlmodel import BIGINT, Relationship, SQLModel
 
-from app.common.model import BaseMixin
+from app.common.model import BaseMixin, CustomFieldsMixin, OwnedMixin
 from app.common.model.field import Field
 from app.common.model.helper import partial_model
 from app.common.value_types import ValueType
@@ -80,7 +81,9 @@ class ToyBase(SQLModel):
     )
 
 
-class Toy(ToyBase, BaseMixin, table=True):
+class Toy(ToyBase, CustomFieldsMixin, OwnedMixin, BaseMixin, table=True):
+    __custom_fields_entity__: ClassVar[str] = "toy"
+
     department: Department | None = Relationship(
         sa_relationship_kwargs={"lazy": "noload"},
     )
@@ -122,6 +125,7 @@ class ToyPublic(ToyBase):
         reference="role",
         priority=9,
     )
+    custom_data: dict[str, Any] | None = None
 
 
 class ToyCreate(ToyBase):
@@ -137,6 +141,7 @@ class ToyCreate(ToyBase):
         value_type=ValueType.listTable,
         description="detail description",
     )
+    custom_data: dict[str, Any] | None = None
 
 
 @partial_model
@@ -149,3 +154,4 @@ class ToyUpdate(ToyBase):
         priority=9,
     )
     details: list[ToyDetailCreate] = None
+    custom_data: dict[str, Any] | None = None
