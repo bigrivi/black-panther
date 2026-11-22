@@ -1,6 +1,9 @@
 import { useContext, useState } from "react";
 import { useNavigate } from "react-router";
 
+import { CommandPalette } from "@/components/command-palette";
+import { NotificationBell } from "@/components/notification-bell";
+import { TaskIndicator } from "@/components/task-indicator";
 import { ColorModeContext } from "@/contexts";
 import { useAvatarUrl } from "@/hooks";
 import i18n from "@/i18n";
@@ -107,6 +110,9 @@ export const Header: React.FC<RefineThemedLayoutV2HeaderProps> = () => {
                             sm: "24px",
                         }}
                     >
+                        <CommandPalette />
+                        <NotificationBell />
+                        <TaskIndicator />
                         <Select
                             defaultValue={currentLocale}
                             slotProps={{

@@ -7,10 +7,18 @@ import { useTranslate } from "@refinedev/core";
 import { ProfileBasicInfo } from "./basic-info";
 import { ProfileLoginLogs } from "./login-logs";
 import { ProfilePassword } from "./password";
+import { ProfilePreferences } from "./preferences";
 import { ProfileSessions } from "./sessions";
 import { ProfileTokens } from "./tokens";
 
-const TABS = ["basic", "password", "loginLogs", "sessions", "tokens"] as const;
+const TABS = [
+    "basic",
+    "password",
+    "preferences",
+    "loginLogs",
+    "sessions",
+    "tokens",
+] as const;
 type TabKey = (typeof TABS)[number];
 
 export const ProfilePage = () => {
@@ -35,6 +43,7 @@ export const ProfilePage = () => {
             </Box>
             {tab === "basic" && <ProfileBasicInfo />}
             {tab === "password" && <ProfilePassword />}
+            {tab === "preferences" && <ProfilePreferences />}
             {tab === "loginLogs" && <ProfileLoginLogs />}
             {tab === "sessions" && <ProfileSessions />}
             {tab === "tokens" && <ProfileTokens />}

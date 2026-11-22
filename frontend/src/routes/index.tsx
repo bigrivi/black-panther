@@ -1,7 +1,8 @@
 import { Outlet, Route, Routes } from "react-router";
 
-import { AppSider, Header, PageLoading } from "@/components";
+import { AppSider, Header, PageLoading, TabsBar } from "@/components";
 import { Create, Edit, List } from "@/components/crud";
+import { TabsContextProvider } from "@/contexts/tabs";
 import { appModules } from "@/modules/registry";
 import { AttachmentFileList } from "@/pages/attachments";
 import { DashboardPage } from "@/pages/dashboard";
@@ -49,17 +50,23 @@ export const AppRoutes = () => {
                                 );
                             }}
                         >
-                            <ThemedLayoutV2 Header={Header} Sider={AppSider}>
-                                {/* <Box
+                            <TabsContextProvider>
+                                <ThemedLayoutV2
+                                    Header={Header}
+                                    Sider={AppSider}
+                                >
+                                    {/* <Box
                                                         sx={{
                                                             maxWidth: "1200px",
                                                             marginLeft: "auto",
                                                             marginRight: "auto",
                                                         }}
                                                     > */}
-                                <Outlet />
-                                {/* </Box> */}
-                            </ThemedLayoutV2>
+                                    <TabsBar />
+                                    <Outlet />
+                                    {/* </Box> */}
+                                </ThemedLayoutV2>
+                            </TabsContextProvider>
                         </CanAccess>
                     </Authenticated>
                 }

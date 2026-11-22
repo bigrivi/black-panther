@@ -63,6 +63,9 @@ const module: AppModule = {
     },
     overrides: {
         fields: {
+            // Values are rendered per custom field definition (CF-7); the raw
+            // JSON blob must not appear in the generated form.
+            custom_data: { hidden: true },
             text1: {
                 Form: ({ name, required }) => (
                     <TextFieldElement
