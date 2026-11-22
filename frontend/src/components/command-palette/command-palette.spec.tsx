@@ -53,7 +53,13 @@ describe("command palette", () => {
         const input = open();
 
         fireEvent.change(input, { target: { value: "Record" } });
-        const record = await screen.findByText("Record Seven", {}, { timeout: 2000 });
+        const record = await screen.findByRole(
+            "option",
+            { name: "Record Seven" },
+            { timeout: 2000 }
+        );
+        expect(input.getAttribute("aria-activedescendant")).toBe("command-option-0");
+        expect(screen.getByText("Record", { selector: "mark" })).toBeTruthy();
         await waitFor(() => expect(axiosInstance.get).toHaveBeenCalledWith(
             "/search",
             expect.objectContaining({ params: { q: "Record", limit: 10 } })
@@ -68,7 +74,7 @@ describe("command palette", () => {
         const input = open();
 
         fireEvent.change(input, { target: { value: "dark" } });
-        await screen.findByText("Switch to dark mode");
+        await screen.findByRole("option", { name: "Switch to dark mode" });
         fireEvent.keyDown(input, { key: "Enter" });
 
         expect(setMode).toHaveBeenCalled();
@@ -79,7 +85,7 @@ describe("command palette", () => {
         const input = open();
 
         fireEvent.change(input, { target: { value: "home" } });
-        fireEvent.click(await screen.findByText("New Home"));
+        fireEvent.click(await screen.findByRole("option", { name: "New Home" }));
 
         expect(createRecord).toHaveBeenCalledWith("home");
     });

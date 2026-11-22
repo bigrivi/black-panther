@@ -21,10 +21,13 @@ engine.
 
 - `registerCommand({id, title, keywords?, visible?, perform})` in
   `extension-points`; `getCommands()` for the palette.
-- `CommandPalette` (header, `Cmd/Ctrl+K`): pages (menu labels, fuzzy filter),
-  record results (debounced 200 ms + `AbortController`) and actions (registered
-  commands plus theme toggle, language toggle, sign out and "New <module>" when
-  the identity carries `{module}:create`). ↑/↓/Enter/Esc, plain text.
+- `CommandPalette` (header, `Cmd/Ctrl+K`): sections Pages (menu labels,
+  substring filter), Records (debounced 200 ms + `AbortController`, loading bar,
+  empty state) and Actions (registered commands plus theme toggle, language
+  toggle, sign out and "New <module>" when the identity carries
+  `{module}:create`). ↑/↓/Enter/Esc, MUI focus trap, `role="listbox"`,
+  `aria-activedescendant`, first-match highlight, and option labels keep the
+  full text for assistive tech.
 
 ## Known limits
 
@@ -36,4 +39,4 @@ engine.
   `custom_data[key].as_string()` expression.
 - Subtitle uses the next two searchable field values.
 - Modules beyond `SEARCH_MAX_MODULES` are not searched; matching is a plain
-  substring (`LIKE`), so the palette does not highlight partial matches.
+  substring (`LIKE`) and the palette highlights the first occurrence only.

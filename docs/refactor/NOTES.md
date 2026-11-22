@@ -1404,7 +1404,10 @@ document and the current code:
   schema instead of free text; there is still no filter builder or drag and
   drop.
 - P5-9: `SEARCH_MAX_MODULES` moved to settings; the palette adds "New <module>"
-  commands when the identity has `{module}:create`.
+  commands when the identity has `{module}:create`. It now groups Pages/
+  Records/Actions, highlights the first match, shows a loading bar, and exposes
+  `role="listbox"` / `aria-activedescendant` with full labels for assistive
+  technology.
 - P5-5: exports stream 1000-row batches into the write-only xlsx sheet or the
   CSV buffer instead of collecting every row; a test asserts the keyset
   pagination yields `[1000, 1]` for 1001 rows. The export dialog gained a

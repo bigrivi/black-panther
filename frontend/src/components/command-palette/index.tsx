@@ -1,16 +1,19 @@
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { getCommands } from "@/components/extension-points";
 import { ColorModeContext } from "@/contexts";
 import axiosInstance from "@/libs/axios";
 import {
+    Box,
     Dialog,
     DialogContent,
     Divider,
+    LinearProgress,
     List,
     ListItemButton,
     ListItemText,
+    ListSubheader,
     TextField,
     Typography,
 } from "@mui/material";
@@ -31,6 +34,25 @@ interface SearchItem {
     link: string;
 }
 
+/** Wrap the first case-insensitive match so the palette can show why it matched. */
+const highlight = (text: string, needle: string) => {
+    if (!needle) return text;
+    const index = text.toLowerCase().indexOf(needle.toLowerCase());
+    if (index < 0) return text;
+    return (
+        <>
+            {text.slice(0, index)}
+            <Box
+                component="mark"
+                sx={{ bgcolor: "warning.light", color: "inherit", p: 0 }}
+            >
+                {text.slice(index, index + needle.length)}
+            </Box>
+            {text.slice(index + needle.length)}
+        </>
+    );
+};
+
 /** Cmd/Ctrl+K palette: registered commands plus server-side record search. */
 export const CommandPalette = () => {
     const navigate = useNavigate();
@@ -46,6 +68,7 @@ export const CommandPalette = () => {
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState("");
     const [records, setRecords] = useState<SearchItem[]>([]);
+    const [loading, setLoading] = useState(false);
     const [active, setActive] = useState(0);
     const abort = useRef<AbortController | null>(null);
 
@@ -64,10 +87,12 @@ export const CommandPalette = () => {
         abort.current?.abort();
         if (value.trim().length < 2) {
             setRecords([]);
+            setLoading(false);
             return;
         }
         const controller = new AbortController();
         abort.current = controller;
+        setLoading(true);
         try {
             const { data } = await axiosInstance.get("/search", {
                 params: { q: value, limit: 10 },
@@ -76,6 +101,8 @@ export const CommandPalette = () => {
             setRecords(data.data.items);
         } catch {
             // Aborted or unavailable: keep the previous list.
+        } finally {
+            if (abort.current === controller) setLoading(false);
         }
     }, []);
 
@@ -125,24 +152,28 @@ export const CommandPalette = () => {
     const options = [
         ...pages.map((page) => ({
             key: `p-${page.name}`,
+            section: "Pages",
             title: page.label,
             subtitle: page.route ?? "",
             run: () => navigate(page.route ?? "/"),
         })),
         ...records.map((item) => ({
             key: `r-${item.module}-${item.id}`,
+            section: "Records",
             title: item.title,
             subtitle: [item.module, ...item.subtitle].filter(Boolean).join(" · "),
             run: () => navigate(item.link),
         })),
         ...matchingCommands.map((command) => ({
             key: `c-${command.id}`,
+            section: "Actions",
             title: command.title,
             subtitle: "",
             run: command.perform,
         })),
         ...builtins.map((item) => ({
             key: `b-${item.id}`,
+            section: "Actions",
             title: item.title,
             subtitle: "",
             run: item.run,
@@ -158,7 +189,13 @@ export const CommandPalette = () => {
     };
 
     return (
-        <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm">
+        <Dialog
+            open={open}
+            onClose={() => setOpen(false)}
+            fullWidth
+            maxWidth="sm"
+            aria-label="Command palette"
+        >
             <DialogContent sx={{ p: 0 }}>
                 <TextField
                     autoFocus
@@ -172,7 +209,11 @@ export const CommandPalette = () => {
                     onKeyDown={(event) => {
                         if (event.key === "ArrowDown") {
                             event.preventDefault();
-                            setActive((index) => Math.min(index + 1, options.length - 1));
+                            setActive((index) =>
+                                options.length
+                                    ? Math.min(index + 1, options.length - 1)
+                                    : 0
+                            );
                         } else if (event.key === "ArrowUp") {
                             event.preventDefault();
                             setActive((index) => Math.max(index - 1, 0));
@@ -183,19 +224,54 @@ export const CommandPalette = () => {
                             setOpen(false);
                         }
                     }}
-                    slotProps={{ input: { sx: { p: 2 } } }}
+                    slotProps={{
+                        input: { sx: { p: 2 } },
+                        htmlInput: {
+                            role: "combobox",
+                            "aria-expanded": true,
+                            "aria-controls": "command-options",
+                            "aria-activedescendant":
+                                options.length > 0
+                                    ? `command-option-${active}`
+                                    : undefined,
+                        },
+                    }}
                 />
                 <Divider />
-                <List dense>
+                {loading && <LinearProgress />}
+                <List
+                    dense
+                    id="command-options"
+                    role="listbox"
+                    aria-label="Matches"
+                >
                     {options.length === 0 && (
                         <Typography variant="body2" color="text.secondary" sx={{ p: 2 }}>
                             Nothing matches
                         </Typography>
                     )}
                     {options.map((option, index) => (
-                        <ListItemButton key={option.key} selected={index === active} onClick={() => choose(option)}>
-                            <ListItemText primary={option.title} secondary={option.subtitle} />
-                        </ListItemButton>
+                        <Fragment key={option.key}>
+                            {(index === 0 ||
+                                options[index - 1].section !== option.section) && (
+                                <ListSubheader disableSticky>
+                                    {option.section}
+                                </ListSubheader>
+                            )}
+                            <ListItemButton
+                                id={`command-option-${index}`}
+                                role="option"
+                                aria-label={option.title}
+                                aria-selected={index === active}
+                                selected={index === active}
+                                onClick={() => choose(option)}
+                            >
+                                <ListItemText
+                                    primary={highlight(option.title, query)}
+                                    secondary={option.subtitle}
+                                />
+                            </ListItemButton>
+                        </Fragment>
                     ))}
                 </List>
             </DialogContent>
