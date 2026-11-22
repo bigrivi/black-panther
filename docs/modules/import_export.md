@@ -38,17 +38,22 @@ commit. Both reuse the CRUD service layer and the task queue.
    `IMPORT_MAX_FILE_MB`, default 10).
 3. `POST /api/import/{module}/preview` with `{attachment_id}`. The file is
    parsed with openpyxl (`read_only`, `data_only`) after a zip-bomb pre-check,
-   or decoded as UTF-8 (BOM) with GBK fallback for CSV. Every row is validated
-   with the module's create DTO; the first 50 errors come back with row/column.
-   Normalized rows are stored as a JSON preview file; the response carries
-   `preview_key`.
+   or decoded as UTF-8 (BOM) with GBK fallback for CSV. Single-reference
+   columns accept an id or a display name: a pure number is used as the id,
+   anything else is matched against the target's display field (declared
+   `__display_field__`, else its first text list column). An unknown or
+   ambiguous name is a row error with the row/column, and that row is skipped.
+   Every remaining row is validated with the module's create DTO; the first 50
+   errors come back with row/column. Normalized rows are stored as a JSON
+   preview file; the response carries `preview_key`.
 4. `POST /api/import/{module}/commit` with `{preview_id, mode, on_duplicate}`.
    Ownership and module are checked against the preview file before queueing
    `import.module.commit`.
 
 Duplicate detection uses the model convention `__import_key__`; without it
 `on_duplicate` only supports `error`. Display names for foreign keys use
-`__display_field__` on the related model when exporting.
+`__display_field__` on the related model when exporting; imports fall back to
+that model's first text list column.
 
 ## Settings
 
@@ -71,8 +76,9 @@ task indicator (P5-2).
 
 - Rows are accumulated in memory before writing the workbook; peak memory grows
   with the export size (bounded by `EXPORT_MAX_ROWS`).
-- Imports accept foreign-key ids, not display names; select/enum labels and
-  dates are passed through as cell text and validated by the create DTO.
+- Imports accept foreign-key ids or display names (not for `referenceArray`
+  columns); select/enum labels and dates are passed through as cell text and
+  validated by the create DTO.
 - `all_or_nothing` commits once through the service layer, so a failed row rolls
   the whole file back. `skip_invalid` keeps the rows that succeeded.
 - Previews expire after `EXPORT_FILE_RETENTION_HOURS` (default 24); expired

@@ -1394,7 +1394,10 @@ document and the current code:
 - P5-5: previews are stored under `import-preview/` with an `expires_at`; an
   expired preview is rejected at commit and the daily 04:40 job removes files
   older than `EXPORT_FILE_RETENTION_HOURS`. Storage gained an optional prefix
-  and a `list()` method (local mtime, S3 `LastModified`).
+  and a `list()` method (local mtime, S3 `LastModified`). Imports also resolve
+  single foreign keys by display name: a pure number is the id, anything else
+  is matched against `__display_field__` (or the target's first text list
+  column); unknown and ambiguous names become row errors.
 - P5-8: the editor can change an existing widget size as well as add, reorder,
   remove and save; Vitest covers add/reorder/save and the error placeholder.
 - P5-9: `SEARCH_MAX_MODULES` moved to settings; the palette adds "New <module>"

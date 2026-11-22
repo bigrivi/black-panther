@@ -21,7 +21,7 @@ from app.utils.datetime import now
 from datetime import datetime, timedelta
 
 from .columns import module_info
-from .importer import parse, template_bytes, validate
+from .importer import parse, resolve_references, template_bytes, validate
 from .models import (
     PREVIEW_PREFIX,
     ExportRequest,
@@ -126,7 +126,9 @@ async def preview_import(
         data = stream.read()
 
     rows = parse(data, attachment.name or attachment.path or "", module)
-    valid, row_errors = validate(module, rows)
+    rows, resolve_errors, failed = await resolve_references(module, rows)
+    valid, row_errors = validate(module, rows, skip_rows=failed)
+    row_errors = sorted(resolve_errors + row_errors, key=lambda item: item["row"])[:50]
     payload = {
         "owner_id": request.user.id,
         "module": module,

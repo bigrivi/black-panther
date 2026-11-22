@@ -27,8 +27,8 @@ PERMS = [
 ]
 
 
-async def _user(make_user, login, name="ie-user"):
-    user = await make_user(name, f"{name}-pass", PERMS)
+async def _user(make_user, login, name="ie-user", perms=None):
+    user = await make_user(name, f"{name}-pass", PERMS if perms is None else perms)
     response, headers = await login(name, f"{name}-pass")
     assert response.status_code == 200, response.text
     return user, headers
@@ -341,3 +341,87 @@ async def test_export_applies_the_requesting_users_scope(_database, make_user):
         await session.execute(delete(Toy).where(Toy.text1.like("scope-%")))
         await session.execute(delete(Position).where(Position.name == "ie-scope-pos"))
         await session.commit()
+
+
+async def test_import_resolves_reference_display_names(_database):
+    from uuid import uuid4
+
+    from app.modules.import_export.importer import resolve_references, validate
+    from app.modules.position.models import Position
+
+    token = uuid4().hex[:8]
+    unique = f"Alpha-{token}"
+    duplicate = f"Dupe-{token}"
+    async with SessionLocal() as session:
+        first = Position(name=unique, code=unique)
+        second = Position(name=duplicate, code=f"{duplicate}-1")
+        third = Position(name=duplicate, code=f"{duplicate}-2")
+        session.add_all([first, second, third])
+        await session.commit()
+        ids = [first.id, second.id, third.id]
+
+    try:
+        rows = [
+            {"position_id": unique, "text1": "named", "details": []},
+            {"position_id": str(ids[0]), "text1": "numeric", "details": []},
+            {"position_id": f"Missing-{token}", "text1": "missing", "details": []},
+            {"position_id": duplicate, "text1": "dupe", "details": []},
+        ]
+        rows, errors, failed = await resolve_references("toy", rows)
+
+        assert rows[0]["position_id"] == ids[0]
+        assert rows[1]["position_id"] == ids[0]
+        assert failed == {2, 3}
+        messages = [error["message"] for error in errors]
+        assert any("no position named" in message for message in messages)
+        assert any("several position match" in message for message in messages)
+
+        valid, problems = validate("toy", rows, skip_rows=failed)
+        assert problems == []
+        assert [row["text1"] for row in valid] == ["named", "numeric"]
+    finally:
+        async with SessionLocal() as session:
+            await session.execute(delete(Position).where(Position.id.in_(ids)))
+            await session.commit()
+
+
+async def test_preview_reports_unresolved_reference_name(
+    client, make_user, login, monkeypatch
+):
+    from uuid import uuid4
+
+    from app.modules.attachment_file.models import AttachmentFile
+    from app.modules.import_export import api as import_api
+
+    user, headers = await _user(make_user, login, "ie-ref", perms=["toy:import"])
+    key = await get_storage().save(b"ignored", "csv")
+    async with SessionLocal() as session:
+        attachment = AttachmentFile(
+            name="toys.csv",
+            size=7,
+            extension="csv",
+            path=key,
+            author_id=user.id,
+        )
+        session.add(attachment)
+        await session.commit()
+        attachment_id = attachment.id
+
+    missing = f"Missing-{uuid4().hex[:8]}"
+    monkeypatch.setattr(
+        import_api,
+        "parse",
+        lambda *_args, **_kwargs: [
+            {"position_id": missing, "text1": "x", "details": []}
+        ],
+    )
+    preview = await client.post(
+        "/api/import/toy/preview",
+        headers=headers,
+        json={"attachment_id": attachment_id},
+    )
+    assert preview.status_code == 200, preview.text
+    data = preview.json()["data"]
+    assert data["valid"] == 0
+    assert data["errors"][0]["row"] == 2
+    assert "no position named" in data["errors"][0]["message"]

@@ -12,9 +12,10 @@ from openpyxl import load_workbook
 from pydantic import ValidationError
 
 from app.config.settings import settings
+from app.database.core import SessionLocal
 from app.exception import errors
 
-from .columns import module_info
+from .columns import display_field, module_info
 from .exporters import sanitize_cell
 
 MAX_ZIP_ENTRIES = 200
@@ -112,8 +113,100 @@ def parse(data: bytes, filename: str, module: str) -> list[dict[str, Any]]:
     raise errors.BadRequestError(msg="only .xlsx and .csv are accepted")
 
 
-def validate(module: str, rows: list[dict[str, Any]]) -> tuple[list[dict], list[dict]]:
-    """Validate rows against the create DTO; returns (valid, errors)."""
+async def _lookup_ids(session: Any, module: str, name: str) -> list[int]:
+    """Ids of rows whose display field equals ``name`` (at most two)."""
+    info = module_info(module)
+    display = display_field(module, info.entity)
+    if display is None or not hasattr(info.entity, display):
+        return []
+    column = getattr(info.entity, display)
+    query = (
+        info.service.build_query(criterions=[column == name], scope=False)
+        .with_only_columns(info.entity.id)
+        .limit(2)
+    )
+    return list(await session.scalars(query))
+
+
+async def resolve_references(
+    module: str, rows: list[dict[str, Any]]
+) -> tuple[list[dict[str, Any]], list[dict], set[int]]:
+    """Replace display names with ids for single-reference columns.
+
+    Numeric values and ints pass through as ids. A name that matches no row or
+    several rows is reported and its row is skipped by :func:`validate`.
+
+    Args:
+        module: The CRUD feature being imported.
+        rows: Parsed rows; they are updated in place.
+
+    Returns:
+        ``(rows, errors, failed)`` where ``failed`` holds the 0-based row
+        positions whose reference could not be resolved.
+    """
+    from app.modules.schema.api import get_module_ui_schema
+
+    fields = [
+        field
+        for field in get_module_ui_schema(module, "create")["fields"]
+        if field.get("reference")
+        and field.get("type") in {"reference", "referenceNode"}
+    ]
+    if not fields:
+        return rows, [], set()
+
+    cache: dict[tuple[str, str], list[int]] = {}
+    errors: list[dict] = []
+    failed: set[int] = set()
+    async with SessionLocal() as session:
+        for position, row in enumerate(rows):
+            for field in fields:
+                value = row.get(field["name"])
+                if value is None or value == "" or isinstance(value, (int, float)):
+                    continue
+                text = str(value).strip()
+                if not text:
+                    continue
+                if text.isdigit():
+                    row[field["name"]] = int(text)
+                    continue
+                target = field["reference"]
+                key = (target, text)
+                if key not in cache:
+                    cache[key] = await _lookup_ids(session, target, text)
+                matches = cache[key]
+                if len(matches) == 1:
+                    row[field["name"]] = matches[0]
+                    continue
+                failed.add(position)
+                if not matches:
+                    message = f"{field['label']}: no {target} named {text!r}"
+                else:
+                    message = (
+                        f"{field['label']}: several {target} match {text!r}; use the id"
+                    )
+                errors.append(
+                    {
+                        "row": position + 2,
+                        "column": field["name"],
+                        "message": message,
+                    }
+                )
+    return rows, errors, failed
+
+
+def validate(
+    module: str,
+    rows: list[dict[str, Any]],
+    skip_rows: set[int] | None = None,
+) -> tuple[list[dict], list[dict]]:
+    """Validate rows against the create DTO; returns (valid, errors).
+
+    Args:
+        module: The CRUD feature being imported.
+        rows: Parsed rows, with references already resolved.
+        skip_rows: 0-based positions that failed reference resolution.
+    """
     if len(rows) > settings.IMPORT_MAX_ROWS:
         raise errors.BadRequestError(
             msg=f"at most {settings.IMPORT_MAX_ROWS} rows can be imported"
@@ -121,9 +214,13 @@ def validate(module: str, rows: list[dict[str, Any]]) -> tuple[list[dict], list[
     info = module_info(module)
     if info.create_model is None:
         raise errors.BadRequestError(msg="module has no create schema")
+    skipped = skip_rows or set()
     valid: list[dict] = []
     problems: list[dict] = []
-    for index, row in enumerate(rows, start=2):
+    for position, row in enumerate(rows):
+        if position in skipped:
+            continue
+        index = position + 2
         cleaned = {
             key: sanitize_cell(value) if isinstance(value, str) else value
             for key, value in row.items()
@@ -144,4 +241,4 @@ def validate(module: str, rows: list[dict[str, Any]]) -> tuple[list[dict], list[
     return valid, problems[:50]
 
 
-__all__ = ["parse", "template_bytes", "validate"]
+__all__ = ["parse", "resolve_references", "template_bytes", "validate"]

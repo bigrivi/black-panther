@@ -71,6 +71,21 @@ def export_columns(
     return fields
 
 
+def display_field(module: str, entity: type) -> str | None:
+    """Declared ``__display_field__`` or the module's first text field."""
+    declared = getattr(entity, "__display_field__", None)
+    if declared:
+        return declared
+    try:
+        schema = get_module_ui_schema(module, "list")
+    except Exception:
+        return None
+    for field in schema["fields"]:
+        if field.get("type") == "text":
+            return field["name"]
+    return None
+
+
 def display_value(row: Any, field: dict[str, Any]) -> Any:
     """Cell value: foreign keys resolve to the related display field."""
     name = field["name"]
