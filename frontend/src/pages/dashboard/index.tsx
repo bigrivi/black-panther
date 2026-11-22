@@ -287,6 +287,28 @@ export const DashboardPage = () => {
                     >
                         <WidgetCard widget={widget} tick={tick} />
                         <Stack direction="row" spacing={1} sx={{ mt: 0.5 }}>
+                            <Select
+                                size="small"
+                                value={widget.size}
+                                onChange={(event) =>
+                                    persist(
+                                        widgets.map((item) =>
+                                            item.id === widget.id
+                                                ? {
+                                                      ...item,
+                                                      size: event.target
+                                                          .value as WidgetConfig["size"],
+                                                  }
+                                                : item
+                                        )
+                                    )
+                                }
+                                sx={{ minWidth: 56 }}
+                            >
+                                <MenuItem value="S">S</MenuItem>
+                                <MenuItem value="M">M</MenuItem>
+                                <MenuItem value="L">L</MenuItem>
+                            </Select>
                             <Button size="small" onClick={() => move(index, -1)}>
                                 ↑
                             </Button>
