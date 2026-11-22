@@ -5,27 +5,45 @@ from starlette.background import BackgroundTask
 
 from app.common.response.response_code import CustomErrorCode
 
+from .codes import ErrorCode
+
 
 class BaseExceptionMixin(Exception):
+    """Application error carrying an HTTP status, a message and a code.
+
+    ``error_code`` is the stable, translatable identifier (see
+    ``app.exception.codes``); it is optional so unchanged call sites keep their
+    current response shape.
+    """
+
     code: int
+    error_code: str | None = None
 
     def __init__(
         self,
         *,
         msg: str = None,
         data: Any = None,
+        error_code: str | None = None,
         background: BackgroundTask | None = None,
     ):
         self.msg = msg
         self.data = data
+        self.error_code = error_code
         self.background = background
 
 
 class HTTPError(HTTPException):
     def __init__(
-        self, *, code: int, msg: Any = None, headers: dict[str, Any] | None = None
+        self,
+        *,
+        code: int,
+        msg: Any = None,
+        error_code: str | None = None,
+        headers: dict[str, Any] | None = None,
     ):
         super().__init__(status_code=code, detail=msg, headers=headers)
+        self.error_code = error_code
 
 
 class CustomError(BaseExceptionMixin):
@@ -34,10 +52,16 @@ class CustomError(BaseExceptionMixin):
         *,
         error: CustomErrorCode,
         data: Any = None,
+        error_code: str | None = None,
         background: BackgroundTask | None = None,
     ):
         self.code = error.code
-        super().__init__(msg=error.msg, data=data, background=background)
+        super().__init__(
+            msg=error.msg,
+            data=data,
+            error_code=error_code,
+            background=background,
+        )
 
 
 class BadRequestError(BaseExceptionMixin):
@@ -48,9 +72,12 @@ class BadRequestError(BaseExceptionMixin):
         *,
         msg: str = "Bad Request",
         data: Any = None,
+        error_code: str | None = None,
         background: BackgroundTask | None = None,
     ):
-        super().__init__(msg=msg, data=data, background=background)
+        super().__init__(
+            msg=msg, data=data, error_code=error_code, background=background
+        )
 
 
 class ForbiddenError(BaseExceptionMixin):
@@ -61,9 +88,12 @@ class ForbiddenError(BaseExceptionMixin):
         *,
         msg: str = "Forbidden",
         data: Any = None,
+        error_code: str | None = None,
         background: BackgroundTask | None = None,
     ):
-        super().__init__(msg=msg, data=data, background=background)
+        super().__init__(
+            msg=msg, data=data, error_code=error_code, background=background
+        )
 
 
 class NotFoundError(BaseExceptionMixin):
@@ -74,9 +104,12 @@ class NotFoundError(BaseExceptionMixin):
         *,
         msg: str = "Not Found",
         data: Any = None,
+        error_code: str | None = None,
         background: BackgroundTask | None = None,
     ):
-        super().__init__(msg=msg, data=data, background=background)
+        super().__init__(
+            msg=msg, data=data, error_code=error_code, background=background
+        )
 
 
 class ServerError(BaseExceptionMixin):
@@ -87,9 +120,12 @@ class ServerError(BaseExceptionMixin):
         *,
         msg: str = "Internal Server Error",
         data: Any = None,
+        error_code: str | None = None,
         background: BackgroundTask | None = None,
     ):
-        super().__init__(msg=msg, data=data, background=background)
+        super().__init__(
+            msg=msg, data=data, error_code=error_code, background=background
+        )
 
 
 class GatewayError(BaseExceptionMixin):
@@ -100,9 +136,12 @@ class GatewayError(BaseExceptionMixin):
         *,
         msg: str = "Bad Gateway",
         data: Any = None,
+        error_code: str | None = None,
         background: BackgroundTask | None = None,
     ):
-        super().__init__(msg=msg, data=data, background=background)
+        super().__init__(
+            msg=msg, data=data, error_code=error_code, background=background
+        )
 
 
 class AuthorizationError(BaseExceptionMixin):
@@ -113,9 +152,12 @@ class AuthorizationError(BaseExceptionMixin):
         *,
         msg: str = "Unauthorized",
         data: Any = None,
+        error_code: str | None = None,
         background: BackgroundTask | None = None,
     ):
-        super().__init__(msg=msg, data=data, background=background)
+        super().__init__(
+            msg=msg, data=data, error_code=error_code, background=background
+        )
 
 
 class TooManyRequestsError(BaseExceptionMixin):
@@ -126,9 +168,12 @@ class TooManyRequestsError(BaseExceptionMixin):
         *,
         msg: str = "Too many requests",
         data: Any = None,
+        error_code: str | None = None,
         background: BackgroundTask | None = None,
     ):
-        super().__init__(msg=msg, data=data, background=background)
+        super().__init__(
+            msg=msg, data=data, error_code=error_code, background=background
+        )
 
 
 class AccountLockError(BaseExceptionMixin):
@@ -139,10 +184,14 @@ class AccountLockError(BaseExceptionMixin):
         unlock_date: str,
         *,
         msg: str = "Permission Denied",
+        error_code: str | None = ErrorCode.AUTH_ACCOUNT_LOCKED,
         background: BackgroundTask | None = None,
     ):
         super().__init__(
-            msg=msg, data={"unlock_date": unlock_date}, background=background
+            msg=msg,
+            data={"unlock_date": unlock_date},
+            error_code=error_code,
+            background=background,
         )
 
 
@@ -150,8 +199,15 @@ class TokenError(HTTPError):
     code = status.HTTP_401_UNAUTHORIZED
 
     def __init__(
-        self, *, msg: str = "Not Authenticated", headers: dict[str, Any] | None = None
+        self,
+        *,
+        msg: str = "Not Authenticated",
+        error_code: str | None = ErrorCode.AUTH_TOKEN_INVALID,
+        headers: dict[str, Any] | None = None,
     ):
         super().__init__(
-            code=self.code, msg=msg, headers=headers or {"WWW-Authenticate": "Bearer"}
+            code=self.code,
+            msg=msg,
+            error_code=error_code,
+            headers=headers or {"WWW-Authenticate": "Bearer"},
         )

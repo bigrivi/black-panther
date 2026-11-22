@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import ClassVar
 
 from sqlmodel import BIGINT, Column, Field, SQLModel, String
 
@@ -58,6 +59,9 @@ class OperationLogBase(SQLModel):
 
 class OperationLog(OperationLogBase, BaseMixin, table=True):
     __tablename__ = "sys_operation_log"
+    #: P4-7: scoped by the acting user; the table has no department column.
+    __data_scope__: ClassVar[bool] = True
+    __data_scope_owner_field__: ClassVar[str] = "user_id"
 
 
 class OperationLogPublic(OperationLogBase):

@@ -7,6 +7,7 @@ from app.common.security.session import delete_all_sessions
 from app.common.security.user_cache import clear_user_cache
 from app.common.service.base import ServiceBase
 from app.config.settings import settings
+from app.exception.codes import ErrorCode
 from app.exception.errors import BadRequestError, TokenError
 from app.extensions import redis_client
 from app.middleware.fastapi_sqlalchemy import db
@@ -47,6 +48,7 @@ class UserService(ServiceBase[User]):
         super().__init__(User)
 
     async def on_before_create(self, user_create: UserCreate, **kwargs):
+        await super().on_before_create(user_create, **kwargs)
         hashed_password = get_hashed_password(user_create.password)
         user_create.password = hashed_password
 
@@ -104,6 +106,7 @@ class UserService(ServiceBase[User]):
                 joinedload(User.roles)
                 .joinedload(Role.actions)
                 .joinedload(Action.resource),
+                joinedload(User.department),
             ],
         )
         if current_user is None or is_inactive_user(current_user):
@@ -119,7 +122,14 @@ class UserService(ServiceBase[User]):
         return CurrentUser.model_validate(
             current_user,
             from_attributes=True,
-            update={"permissions": list(set(permissions))},
+            update={
+                "permissions": list(set(permissions)),
+                # Cached with the identity: DEPARTMENT scope needs the subtree
+                # prefix without an extra round trip per request.
+                "department_path": (
+                    current_user.department.path if current_user.department else None
+                ),
+            },
         )
 
     async def update_password(self, id, new_password: str):
@@ -128,6 +138,15 @@ class UserService(ServiceBase[User]):
         entity.last_pwd_modify_date = datetime.now()
         db.session.add(entity)
         await db.session.flush()
+        from app.modules.event_bus.events import publish
+
+        await publish(
+            "auth.password_changed",
+            entity="user",
+            entity_id=id,
+            payload={"recipient_id": id},
+            session=db.session,
+        )
         await db.session.commit()
         await self.revoke_all_tokens(id)
 
@@ -209,7 +228,10 @@ class UserService(ServiceBase[User]):
             or attachment.author_id != user_id
             or not (attachment.mime_type or "").startswith("image/")
         ):
-            raise BadRequestError(msg="Avatar must be an image you uploaded")
+            raise BadRequestError(
+                msg="Avatar must be an image you uploaded",
+                error_code=ErrorCode.USER_AVATAR_INVALID,
+            )
         attachment.is_used = True
         db.session.add(attachment)
 

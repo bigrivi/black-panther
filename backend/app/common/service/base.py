@@ -1,18 +1,32 @@
 from collections.abc import Callable, Sequence
 from datetime import datetime
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, Literal, TypeVar, cast
 
 from better_crud import Page, QuerySortDict, decide_should_paginate
+from better_crud.exceptions import InvalidFieldException
 from better_crud.service.sqlalchemy import SqlalchemyCrudService
+from fastapi import Request
 from fastapi_pagination.ext.sqlalchemy import apaginate
-from sqlalchemy import delete, false, func, or_, update
+from sqlalchemy import delete, false, func, inspect, or_, update
 from sqlalchemy.future import select
 from sqlalchemy.orm import InstrumentedAttribute
 from sqlalchemy.orm.interfaces import ORMOption
-from sqlalchemy.sql.elements import OperatorExpression
+from sqlalchemy.sql.elements import ColumnElement, OperatorExpression
 from sqlalchemy.sql.selectable import Select
 
+from app.common.security.data_scope import (
+    data_scope_condition,
+    effective_data_scopes,
+)
+from app.config.settings import settings
+from app.modules.custom_field.schema import (
+    INVALID_TYPE,
+    CustomFieldError,
+    CustomFieldValidationError,
+)
+from app.modules.custom_field.validation import validate_values
 from app.middleware.fastapi_sqlalchemy import db
+from app.middleware.request_context import get_request
 from app.utils.datetime import now
 
 ModelType = TypeVar("ModelType")
@@ -105,21 +119,193 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
     ) -> ModelType:
         return await self.get(id, options=options)
 
+    def scope_condition(self) -> ColumnElement[bool] | None:
+        """The row filter for the caller's data scope (P4-7).
+
+        Models opt in by mixing in ``OwnedMixin``. Outside a request (internal
+        service calls) the result is ``None``: the caller owns the check, and
+        ``get()`` must stay usable for login and log backfill.
+        """
+        if not getattr(self.entity, "__data_scope__", False):
+            return None
+        return data_scope_condition(
+            self.entity,
+            get_request(),
+            owner_field=getattr(
+                self.entity, "__data_scope_owner_field__", "created_by"
+            ),
+        )
+
+    def _build_query(self, *args: Any, **kwargs: Any) -> Select[Any]:
+        """BetterCRUD's list query plus the data scope condition."""
+        stmt = cast(Select[Any], super()._build_query(*args, **kwargs))
+        condition = self.scope_condition()
+        return stmt if condition is None else stmt.where(condition)
+
     async def _get(
         self,
         id: int | str,
         db_session: Any,
         options: Sequence[ORMOption] | None = None,
     ) -> ModelType:
-        """BetterCRUD hook behind get/update/delete; coerces the path id."""
-        return await super()._get(
-            self.coerce_primary_key(id), db_session, options=options
+        """BetterCRUD hook behind detail/update/delete/recover (P4-7).
+
+        Coerces the path id and applies the data scope, so an out-of-scope row
+        is indistinguishable from a missing one (both 404).
+        """
+        id = self.coerce_primary_key(id)
+        conditions = [getattr(self.entity, self.primary_key) == id]
+        condition = self.scope_condition()
+        if condition is not None:
+            conditions.append(condition)
+        # Deleted rows belong to the recycle bin, never to a detail response.
+        if hasattr(self.entity, "expiry_at"):
+            conditions.append(
+                or_(self.entity.expiry_at.is_(None), self.entity.expiry_at > now())
+            )
+        stmt = (
+            select(self.entity)
+            .where(*conditions)
+            .execution_options(populate_existing=True)
         )
+        if options:
+            stmt = stmt.options(*options)
+        result = await db_session.execute(stmt)
+        return result.unique().scalars().first()
 
     async def crud_delete_many(self, request: Any, ids: list, **kwargs: Any) -> list:
         """BetterCRUD splits comma separated ids into strings; coerce them."""
         return await super().crud_delete_many(
             request, [self.coerce_primary_key(id) for id in ids], **kwargs
+        )
+
+    def _ownership_stamp(self, request: Request | None) -> dict[str, Any] | None:
+        """Owner columns to overwrite on create (P4-7).
+
+        The body never decides who owns a row: the owner column is always the
+        caller, and without the ``ALL`` scope the department is forced to the
+        caller's own department.
+        """
+        if request is None or not getattr(self.entity, "__data_scope__", False):
+            return None
+        user = getattr(request, "user", None)
+        if user is None or getattr(user, "id", None) is None:
+            return None
+        stamp: dict[str, Any] = {}
+        owner_field = getattr(self.entity, "__data_scope_owner_field__", "created_by")
+        if hasattr(self.entity, owner_field):
+            stamp[owner_field] = user.id
+        if (
+            hasattr(self.entity, "department_id")
+            and effective_data_scopes(user) is not None
+        ):
+            stamp["department_id"] = getattr(user, "department_id", None)
+        return stamp
+
+    async def apply_custom_data(
+        self,
+        model: Any,
+        entity: ModelType | None = None,
+        *,
+        mode: Literal["create", "update"],
+    ) -> dict[str, Any] | None:
+        """Validate ``model.custom_data`` and return the value to persist.
+
+        Entities opt in with ``__custom_fields_entity__``. Sending
+        ``custom_data`` to any other entity is rejected instead of dropped.
+
+        Args:
+            model: The create/update payload.
+            entity: The stored row for updates; the row is locked so two
+                requests changing different keys merge instead of losing one.
+            mode: ``create`` applies defaults and enforces required fields;
+                ``update`` shallow merges and treats ``None`` as "remove key".
+
+        Returns:
+            ``{"custom_data": ...}`` for the caller's ``extra_data``, or
+            ``None`` when the entity has no custom fields.
+
+        Raises:
+            CustomFieldValidationError: The payload is invalid, or the entity
+                does not accept custom fields at all.
+        """
+        entity_id = getattr(self.entity, "__custom_fields_entity__", None)
+        sent = "custom_data" in getattr(model, "model_fields_set", set())
+        if entity_id is None:
+            if sent and getattr(model, "custom_data", None) is not None:
+                raise CustomFieldValidationError(
+                    [
+                        CustomFieldError(
+                            INVALID_TYPE,
+                            "custom_data",
+                            f"{self.entity.__name__} does not accept custom fields",
+                        )
+                    ]
+                )
+            return None
+        if mode == "update":
+            if not sent:
+                return None
+            existing = await self._lock_custom_data(entity)
+        else:
+            existing = None
+
+        request = get_request()
+        user = getattr(request, "user", None) if request is not None else None
+        values = await validate_values(
+            entity_id,
+            getattr(model, "custom_data", None),
+            mode=mode,
+            user=user,
+            existing=existing,
+        )
+        return {"custom_data": values}
+
+    async def _lock_custom_data(self, entity: ModelType) -> dict[str, Any]:
+        """Lock the row and return the freshest ``custom_data``.
+
+        BetterCRUD loads the entity before this hook runs; ``populate_existing``
+        makes the locking read refill the identity map so the merge sees values
+        committed by a concurrent request.
+        """
+        statement = (
+            select(self.entity)
+            .where(getattr(self.entity, self.primary_key) == entity.id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        locked = await db.session.scalar(statement)
+        row = locked if locked is not None else entity
+        return dict(getattr(row, "custom_data", None) or {})
+
+    async def on_before_create(
+        self, model: Any, background_tasks: Any = None
+    ) -> dict[str, Any] | None:
+        """BetterCRUD hook: validate and apply custom values before insert."""
+        return await self.apply_custom_data(model, mode="create")
+
+    async def on_before_update(
+        self, entity: ModelType, model: Any, background_tasks: Any = None
+    ) -> dict[str, Any] | None:
+        """BetterCRUD hook: merge and validate custom values before update."""
+        return await self.apply_custom_data(model, entity=entity, mode="update")
+
+    async def _create_one_entity(
+        self,
+        request: Request,
+        model: Any,
+        db_session: Any,
+        background_tasks: Any = None,
+    ) -> ModelType:
+        """BetterCRUD hook: apply the ownership stamp before inserting."""
+        stamp = self._ownership_stamp(request)
+        if stamp:
+            request.state.auth_persist = {
+                **(getattr(request.state, "auth_persist", None) or {}),
+                **stamp,
+            }
+        return await super()._create_one_entity(
+            request, model, db_session, background_tasks=background_tasks
         )
 
     def build_query(
@@ -131,12 +317,33 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
         options: Sequence[ORMOption] | None = None,
         sorts: list[QuerySortDict] | None = None,
         criterions: list[OperatorExpression] | None = None,
+        scope: bool = True,
     ) -> Select[Any]:
+        """Build a select for the application helpers.
+
+        Args:
+            search: BetterCRUD search dictionary.
+            include_deleted: Keep soft-deleted rows.
+            soft_delete: Apply the soft delete filter.
+            joins: Relationships to outer join.
+            options: Loader options.
+            sorts: Sort specification.
+            criterions: Extra ``WHERE`` expressions.
+            scope: Apply the caller's data scope. Internal callers that must
+                see every row pass ``False`` explicitly.
+
+        Returns:
+            The statement, ordered and filtered.
+        """
         conds = []
         if criterions:
             conds = conds + criterions
         if search:
             conds = conds + self.create_search_condition(search)
+        if scope:
+            condition = self.scope_condition()
+            if condition is not None:
+                conds.append(condition)
         if self.entity_has_delete_column and soft_delete:
             if not include_deleted:
                 conds.append(
@@ -157,6 +364,50 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
         stmt = stmt.where(*conds)
         stmt = self.prepare_order(stmt, sorts)
         return stmt
+
+    def _query_denylist(self, owner: Any) -> set[str]:
+        declared = getattr(owner, "__query_deny__", ()) or ()
+        return {name.lower() for name in (*settings.QUERY_FIELD_DENYLIST, *declared)}
+
+    def _assert_queryable_field(self, field: str, joins: Any) -> None:
+        """Reject filter/sort fields that are neither columns nor relationships.
+
+        BetterCRUD resolves field names with ``getattr``, so without this check
+        any mapped attribute (``password`` included) can be compared against and
+        becomes a value oracle.
+        """
+        parts = field.split(".")
+        relationships = self.entity.__mapper__.relationships
+        relation = None
+        owner = self.entity
+        for index, part in enumerate(parts):
+            join_key = ".".join(parts[: index + 1])
+            if joins and join_key in joins and joins[join_key].alias:
+                relation = joins[join_key].alias
+                owner = inspect(relation).mapper.class_
+                continue
+            if index < len(parts) - 1:
+                if part not in relationships:
+                    raise InvalidFieldException(field)
+                owner = relationships[part].mapper.entity
+                relation = owner
+                relationships = owner.__mapper__.relationships
+                continue
+            target = relation if relation is not None else self.entity
+            attribute = getattr(target, part, None)
+            if not isinstance(attribute, InstrumentedAttribute):
+                raise InvalidFieldException(field)
+            if part.lower() in self._query_denylist(owner):
+                raise InvalidFieldException(field)
+
+    def get_model_field(self, field, joins=None):
+        """Resolve a filter/sort field after checking it is queryable.
+
+        The denylist applies to the entity owning the last path segment, so
+        ``roles.password`` is rejected as well as a bare ``password``.
+        """
+        self._assert_queryable_field(field, joins)
+        return super().get_model_field(field, joins)
 
     def build_query_expression(self, field, operator, value):
         """Coerce query-string values to the column type before comparing.
@@ -196,6 +447,7 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
         sorts: list[QuerySortDict] = None,
         include_deleted: bool | None = False,
         populate_existing: bool | None = False,
+        scope: bool = True,
     ) -> list[ModelType]:
         query = self.build_query(
             search=search,
@@ -205,6 +457,7 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
             options=options,
             sorts=sorts,
             criterions=criterions,
+            scope=scope,
         )
         if populate_existing:
             query = query.execution_options(populate_existing=True)
@@ -220,6 +473,7 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
         options: Sequence[ORMOption] | None = None,
         sorts: list[QuerySortDict] = None,
         populate_existing: bool | None = False,
+        scope: bool = True,
     ) -> Page[ModelType] | list[ModelType]:
         query = self.build_query(
             search=search,
@@ -229,6 +483,7 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
             options=options,
             sorts=sorts,
             criterions=criterions,
+            scope=scope,
         )
         if populate_existing:
             query = query.execution_options(populate_existing=True)
@@ -244,6 +499,7 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
         sorts: list[QuerySortDict] = None,
         include_deleted: bool | None = False,
         populate_existing: bool | None = False,
+        scope: bool = True,
     ) -> ModelType:
         if not isinstance(criterions, list):
             criterions = [criterions]
@@ -253,6 +509,7 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
             options=options,
             sorts=sorts,
             criterions=criterions,
+            scope=scope,
         )
         if populate_existing:
             query = query.execution_options(populate_existing=True)

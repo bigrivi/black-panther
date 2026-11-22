@@ -115,6 +115,8 @@ def _build_field(
         "default": _default_of(field_info),
         "readOnly": _is_read_only(name, field_info),
         "hideInList": bool(extra.get("hideInList", False)),
+        "exportable": bool(extra.get("exportable", True)),
+        "searchable": bool(extra.get("searchable", False)),
         "priority": extra.get("priority") or 0,
         "options": extra.get("options"),
         "reference": extra.get("reference"),

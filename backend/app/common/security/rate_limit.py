@@ -5,6 +5,7 @@ from collections.abc import Awaitable, Callable
 from fastapi import Request
 
 from app.config.settings import settings
+from app.exception.codes import ErrorCode
 from app.exception.errors import TooManyRequestsError
 from app.extensions import redis_client
 
@@ -40,6 +41,7 @@ def rate_limit(
         if count > window_times:
             raise TooManyRequestsError(
                 msg="Too many requests, please try again later",
+                error_code=ErrorCode.REQUEST_RATE_LIMITED,
             )
 
     return check

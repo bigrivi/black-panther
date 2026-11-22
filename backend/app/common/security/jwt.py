@@ -10,6 +10,7 @@ from fastapi.security.utils import get_authorization_scheme_param
 from jwt import ExpiredSignatureError, InvalidTokenError
 
 from app.config.settings import settings
+from app.exception.codes import ErrorCode
 from app.exception.errors import AuthorizationError, TokenError
 from app.extensions.redis import redis_client
 from app.modules.user.models import CurrentUser
@@ -19,7 +20,10 @@ from .user_cache import user_cache_key
 
 def get_credentials(credentials: str | None = Depends(HTTPBearer(auto_error=False))):
     if not credentials:
-        raise AuthorizationError(msg="Not authenticated")
+        raise AuthorizationError(
+            msg="Not authenticated",
+            error_code=ErrorCode.AUTH_NOT_AUTHENTICATED,
+        )
 
 
 DependsJwtAuth = Depends(get_credentials)
@@ -147,7 +151,7 @@ def jwt_decode_claims(token: str) -> dict:
         if not user_id:
             raise TokenError(msg="Invalid token")
     except ExpiredSignatureError:
-        raise TokenError(msg="Token expired")
+        raise TokenError(msg="Token expired", error_code=ErrorCode.AUTH_TOKEN_EXPIRED)
     except (InvalidTokenError, KeyError, TypeError, ValueError):
         raise TokenError(msg="Invalid token")
     return payload
@@ -178,11 +182,11 @@ async def jwt_authentication(token: str) -> CurrentUser:
     key = f"{settings.TOKEN_REDIS_PREFIX}:{user_id}:{token}"
     token_verify = await redis_client.get(key)
     if not token_verify:
-        raise TokenError(msg="Token expired")
+        raise TokenError(msg="Token expired", error_code=ErrorCode.AUTH_TOKEN_EXPIRED)
     # A deleted session invalidates its tokens immediately, even when the token
     # key itself has not expired yet.
     if not sid or not await session_exists(user_id, sid):
-        raise TokenError(msg="Token expired")
+        raise TokenError(msg="Token expired", error_code=ErrorCode.AUTH_TOKEN_EXPIRED)
     await touch_session(user_id, sid)
     return await load_current_user(user_id)
 
@@ -213,7 +217,9 @@ async def load_current_user(user_id: int) -> CurrentUser:
         # while its key was still valid must lose access immediately.
         if is_inactive_user(user):
             await redis_client.delete(cache_key)
-            raise TokenError(msg="Token expired")
+            raise TokenError(
+                msg="Token expired", error_code=ErrorCode.AUTH_TOKEN_EXPIRED
+            )
         return user
     user = await user_service.get_current_user_data(user_id)
     await redis_client.setex(

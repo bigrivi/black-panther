@@ -79,6 +79,18 @@ def collect_declared_permissions() -> dict[str, set[str]]:
     Returns:
         Feature name mapped to the set of action names it requires.
     """
+    from app.modules.activity.permissions import register_activity_permissions
+    from app.modules.import_export.permissions import (
+        register_import_export_permissions,
+    )
+    from app.modules.recycle_bin.permissions import register_recycle_permissions
+
+    # Dynamic permissions (recycle bin, import/export) depend on which routers
+    # exist; declare them here so every caller sees the same set.
+    register_recycle_permissions()
+    register_import_export_permissions()
+    register_activity_permissions()
+
     permissions: dict[str, set[str]] = {}
     for router, _controller, options in get_crud_routes():
         if not options.feature:

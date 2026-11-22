@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 from contextvars import ContextVar
 
 from fastapi import Request
@@ -19,3 +20,13 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
         response = await call_next(request)
         _request_id_ctx_var.reset(request_id)
         return response
+
+
+@contextmanager
+def use_request(request: Request):
+    """Run a block as if ``request`` were the current request (background jobs)."""
+    token = _request_id_ctx_var.set(request)
+    try:
+        yield
+    finally:
+        _request_id_ctx_var.reset(token)

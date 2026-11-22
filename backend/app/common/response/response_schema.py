@@ -22,6 +22,8 @@ class ResponseModel(AbstractResponseModel, Generic[T]):
 
     code: int = CustomResponseCode.HTTP_200.code
     msg: str = CustomResponseCode.HTTP_200.msg
+    #: Stable translatable error identifier (P4-14); ``None`` on success.
+    error_code: str | None = None
     data: T | None = None
 
     @classmethod
@@ -32,9 +34,14 @@ class ResponseModel(AbstractResponseModel, Generic[T]):
 class ResponseBase:
     @staticmethod
     def __response(
-        *, res: CustomResponseCode | CustomResponse = None, data: Any | None = None
+        *,
+        res: CustomResponseCode | CustomResponse = None,
+        data: Any | None = None,
+        error_code: str | None = None,
     ) -> ResponseModel:
-        return ResponseModel(code=res.code, msg=res.msg, data=data)
+        return ResponseModel(
+            code=res.code, msg=res.msg, error_code=error_code, data=data
+        )
 
     def success(
         self,
@@ -49,8 +56,9 @@ class ResponseBase:
         *,
         res: CustomResponseCode | CustomResponse = CustomResponseCode.HTTP_400,
         data: Any = None,
+        error_code: str | None = None,
     ) -> ResponseModel:
-        return self.__response(res=res, data=data)
+        return self.__response(res=res, data=data, error_code=error_code)
 
     @staticmethod
     def fast_success(

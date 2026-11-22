@@ -47,6 +47,7 @@ def test_field_metadata_lands_in_json_schema_extra():
         "valueType": "password",
         "reference": "user",
         "priority": 3,
+        "exportable": True,
     }
 
 

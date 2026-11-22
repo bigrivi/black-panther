@@ -10,6 +10,9 @@ BaseModelT = TypeVar("BaseModelT", bound=BaseModel)
 def make_optional_field(field: FieldInfo, default: Any = None) -> tuple[Any, FieldInfo]:
     new = deepcopy(field)
     new.default = default
+    # A partial model must not keep the base factory: pydantic rejects a field
+    # that carries both a default and a default_factory.
+    new.default_factory = None
     new.annotation = Optional[field.annotation]
     return new.annotation, new
 

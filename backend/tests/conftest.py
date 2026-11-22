@@ -33,6 +33,10 @@ os.environ.setdefault("TOKEN_SECRET_KEY", "unit-test-secret-key-not-for-producti
 os.environ.setdefault("REDIS_DATABASE", "15")
 # Persist operation logs so tests can assert on their contents.
 os.environ.setdefault("SYNC_LOG_TO_DB", "true")
+# Tests drive the dispatcher and task worker explicitly; background pollers
+# would race them.
+os.environ.setdefault("EVENT_DISPATCHER_ENABLED", "false")
+os.environ.setdefault("TASK_WORKER_EMBEDDED", "false")
 
 _database_url = (
     os.environ.get("TEST_DATABASE_URL") or os.environ.get("DATABASE_URL") or ""
@@ -84,6 +88,10 @@ async def _clean_tables() -> None:
             await conn.execute(
                 text(f"UPDATE {quote('user')} SET {quote('avatar_id')} = NULL")
             )
+        # The department tree is self-referential for the same reason.
+        await conn.execute(
+            text(f"UPDATE {quote('department')} SET {quote('parent_id')} = NULL")
+        )
         for table in reversed(SQLModel.metadata.sorted_tables):
             await conn.execute(text(f"DELETE FROM {quote(table.name)}"))
 
@@ -205,7 +213,14 @@ async def make_user(client):
         *,
         is_active: bool = True,
         valid_state: bool = True,
+        department_id: int | None = None,
+        data_scope: int = 1,
     ):
+        """Create a user with one role holding the given ``resource:action`` perms.
+
+        ``data_scope`` defaults to ``ALL`` so unrelated tests keep seeing every
+        row; tests that exercise row level scope pass an explicit value.
+        """
         from sqlmodel import select
 
         from app.common.model.link import RoleActionLink
@@ -254,6 +269,7 @@ async def make_user(client):
                 name=f"role-for-{login_name}",
                 code=f"role-for-{login_name}",
                 valid_state=True,
+                data_scope=data_scope,
             )
             session.add(role)
             await session.flush()
@@ -266,6 +282,7 @@ async def make_user(client):
                 password=get_hashed_password(password),
                 is_active=is_active,
                 valid_state=valid_state,
+                department_id=department_id,
             )
             session.add(user)
             await session.flush()

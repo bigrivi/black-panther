@@ -49,6 +49,70 @@ class Settings(BaseSettings):
     WEBHOOK_TIMEOUT_SECONDS: float = 5.0
     WEBHOOK_MAX_RESPONSE_BYTES: int = 65536
     WEBHOOK_RETRY_BASE_SECONDS: float = 1.0
+
+    # Domain event outbox (P5-1).
+    EVENT_DISPATCHER_ENABLED: bool = True
+    EVENT_MAX_ATTEMPTS: int = 8
+    EVENT_BATCH_SIZE: int = 50
+    EVENT_POLL_SECONDS: float = 2.0
+    EVENT_LOCK_SECONDS: int = 60
+    EVENT_RETRY_BASE_SECONDS: float = 2.0
+    EVENT_RETENTION_DAYS: int = 7
+
+    # Background task queue (P5-2).
+    TASK_WORKER_EMBEDDED: bool = True
+    TASK_CONCURRENCY: int = 2
+    TASK_PER_USER_LIMIT: int = 3
+    TASK_POLL_SECONDS: float = 2.0
+    TASK_LOCK_SECONDS: int = 60
+    TASK_RESULT_RETENTION_HOURS: int = 24
+
+    # Dashboard widgets (P5-8).
+    DASHBOARD_CACHE_TTL_SECONDS: int = 60
+    DASHBOARD_QUERY_TIMEOUT_SECONDS: float = 5.0
+
+    # Notification channels and SSE (P5-6).
+    SECRETS_ENCRYPTION_KEY: str = ""
+    NOTIFY_EMAIL_RATE_PER_HOUR: int = 20
+    NOTIFY_MAX_STREAMS_PER_USER: int = 5
+    NOTIFICATION_RETENTION_DAYS: int = 90
+
+    # Record activity (P5-7).
+    COMMENT_RATE_PER_MINUTE: int = 30
+    COMMENT_EDIT_WINDOW_MINUTES: int = 30
+    ACTIVITY_EXCLUDE: list[str] = [
+        "audit_log",
+        "event",
+        "job",
+        "job_log",
+        "login_log",
+        "operation_log",
+        "online_user",
+        "task",
+    ]
+
+    # Import/export centre (P5-5).
+    EXPORT_MAX_ROWS: int = 100000
+    IMPORT_MAX_ROWS: int = 10000
+    IMPORT_MAX_FILE_MB: int = 10
+    EXPORT_FILE_RETENTION_HOURS: int = 24
+
+    # Recycle bin (P5-4).
+    RECYCLE_BIN_MAX_BATCH: int = 200
+    #: 0 keeps recycled rows forever.
+    RECYCLE_BIN_RETENTION_DAYS: int = 30
+    RECYCLE_BIN_EXCLUDE: list[str] = [
+        "resource",
+        "action",
+        "audit_log",
+        "event",
+        "job",
+        "job_log",
+        "login_log",
+        "operation_log",
+        "online_user",
+        "task",
+    ]
     # Paths that skip JWT authentication entirely (exact match, incl. /api prefix)
     AUTH_PUBLIC_PATHS: list[str] = [
         "/api/auth/login",
@@ -245,6 +309,13 @@ class Settings(BaseSettings):
 
     # Minimum password length, applied to every password write path
     PASSWORD_MIN_LENGTH: int = 8
+
+    # Field names (case-insensitive) that list filters and sorts must reject,
+    # on top of each model's optional ``__query_deny__`` set.
+    QUERY_FIELD_DENYLIST: list[str] = ["password"]
+
+    # Upper bound for one row's ``custom_data`` JSON, in bytes.
+    CUSTOM_DATA_MAX_BYTES: int = 16384
 
     # Only read by ``python -m app.cli seed``; the seed refuses to run without it
     INITIAL_ADMIN_PASSWORD: str = ""

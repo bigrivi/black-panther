@@ -1,14 +1,16 @@
 from datetime import datetime
 
-from sqlmodel import Field, SQLModel
+from sqlmodel import SQLModel
+
+from app.common.model.field import Field
 
 from app.common.model import BaseMixin
 from app.common.model.types import BoolDefault
 
 
 class ParameterBase(SQLModel):
-    name: str
-    key: str
+    name: str = Field(searchable=True)
+    key: str = Field(searchable=True)
     value: str
     description: str | None = Field(default=None)
     is_system: bool | None = Field(

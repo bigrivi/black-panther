@@ -19,6 +19,7 @@ from app.common.security.session import (
 )
 from app.common.security.user_cache import clear_user_cache
 from app.config.settings import settings
+from app.exception.codes import ErrorCode
 from app.exception.errors import (
     AccountLockError,
     AuthorizationError,
@@ -56,18 +57,28 @@ class AuthService:
         user = None
         try:
             if not captcha_code:
-                raise BadRequestError(msg="Captcha expired, please get a new one")
+                raise BadRequestError(
+                    msg="Captcha expired, please get a new one",
+                    error_code=ErrorCode.AUTH_CAPTCHA_EXPIRED,
+                )
             if captcha_code.lower() != captcha.lower():
-                raise BadRequestError(msg="Captcha error")
+                raise BadRequestError(
+                    msg="Captcha error",
+                    error_code=ErrorCode.AUTH_CAPTCHA_INVALID,
+                )
             user = await user_service.get_one(User.login_name == login_name)
             if not user:
                 # Same error and comparable timing as a wrong password, so the
                 # response cannot be used to enumerate usernames.
                 verify_password(password, DUMMY_PASSWORD_HASH)
-                raise BadRequestError(msg=INVALID_CREDENTIALS_MSG)
+                raise BadRequestError(
+                    msg=INVALID_CREDENTIALS_MSG,
+                    error_code=ErrorCode.AUTH_INVALID_CREDENTIALS,
+                )
             if not user.is_active:
                 raise BadRequestError(
-                    msg="User not activated, please contact system administrator"
+                    msg="User not activated, please contact system administrator",
+                    error_code=ErrorCode.AUTH_ACCOUNT_INACTIVE,
                 )
             num_error_login = (
                 int(user.num_error_login) if user.num_error_login is not None else 0
@@ -103,9 +114,15 @@ class AuthService:
                             f"the account will be locked {lock_duration_text}"
                         ),
                     )
-                raise BadRequestError(msg=INVALID_CREDENTIALS_MSG)
+                raise BadRequestError(
+                    msg=INVALID_CREDENTIALS_MSG,
+                    error_code=ErrorCode.AUTH_INVALID_CREDENTIALS,
+                )
             if user.valid_state == 0:
-                raise BadRequestError(msg="Account not activated")
+                raise BadRequestError(
+                    msg="Account not activated",
+                    error_code=ErrorCode.AUTH_ACCOUNT_INACTIVE,
+                )
             is_first_login = user.last_login_date is None
         except (BadRequestError, AccountLockError) as e:
             task = None
@@ -120,7 +137,12 @@ class AuthService:
                         msg=e.msg,
                     ),
                 )
-            raise BadRequestError(msg=e.msg, data=e.data, background=task)
+            raise BadRequestError(
+                msg=e.msg,
+                data=e.data,
+                error_code=e.error_code,
+                background=task,
+            )
         except Exception as e:
             raise e
         # login success

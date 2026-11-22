@@ -27,6 +27,10 @@ class IntNameEnum(IntEnum):
             return NotImplemented
         return self.value != other.value
 
+    def __hash__(self) -> int:
+        # Defining ``__eq__`` drops the inherited hash; sets of scopes need it.
+        return hash(self.value)
+
     @classmethod
     def of_name(cls, name):
         for item in cls:

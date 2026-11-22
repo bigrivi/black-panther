@@ -148,6 +148,7 @@ def actor_context() -> dict[str, Any]:
     request = get_request()
     if request is None:
         return {
+            "trace_id": None,
             "actor_id": None,
             "actor_name": None,
             "actor_type": ActorType.SYSTEM,
@@ -178,6 +179,16 @@ def _row(action: str, obj: Any, changes: list[dict]) -> dict:
     }
 
 
+def set_audit_action(session: SyncSession, obj: Any, action: str) -> None:
+    """Record the next flush of ``obj`` with a custom action name.
+
+    Used by the recycle bin so a restore/purge shows up as such instead of a
+    generic update/delete. The override applies once and is forgotten if the
+    flush fails.
+    """
+    session.info.setdefault("audit_action_override", {})[id(obj)] = action
+
+
 def _rows_for_flush(session: SyncSession) -> list[dict]:
     """Build the audit rows a flush implies, before the unit of work runs.
 
@@ -185,6 +196,7 @@ def _rows_for_flush(session: SyncSession) -> list[dict]:
     row has no primary key yet; it is read again after the flush.
     """
     rows: list[dict] = []
+    overrides: dict[int, str] = session.info.get("audit_action_override") or {}
     for obj in session.new:
         if is_audited(obj):
             row = _row(AuditAction.CREATE, obj, _changes_for_new(obj))
@@ -197,14 +209,28 @@ def _rows_for_flush(session: SyncSession) -> list[dict]:
         ):
             continue
         changes = _changes_for_dirty(obj)
+        override = overrides.pop(id(obj), None)
         # A write that only moved ``updated_at`` is not a business change.
+        if not changes and override:
+            # Recycle restore only clears ``expiry_at``, which is normally not
+            # audited; keep the action meaningful with an explicit entry.
+            history = inspect(obj).attrs["expiry_at"].history
+            old = history.deleted[0] if history.deleted else None
+            new = history.added[0] if history.added else None
+            changes = [
+                {
+                    "field": "expiry_at",
+                    "old": _jsonable(old),
+                    "new": _jsonable(new),
+                }
+            ]
         if changes:
-            rows.append({"obj": obj, **_row(AuditAction.UPDATE, obj, changes)})
+            action = override or AuditAction.UPDATE
+            rows.append({"obj": obj, **_row(action, obj, changes)})
     for obj in session.deleted:
         if is_audited(obj):
-            rows.append(
-                {"obj": obj, **_row(AuditAction.DELETE, obj, _changes_for_deleted(obj))}
-            )
+            action = overrides.pop(id(obj), AuditAction.DELETE)
+            rows.append({"obj": obj, **_row(action, obj, _changes_for_deleted(obj))})
     return rows
 
 
@@ -242,6 +268,7 @@ def _after_flush(session: SyncSession, _flush_context) -> None:
                 row["entity_id"] = getattr(obj, "id", None)
             _insert(session, row)
             _queue_event(session, row)
+            _enqueue_outbox(session, row)
     finally:
         session.info.pop("audit_writing", None)
 
@@ -257,6 +284,38 @@ def _queue_event(session: SyncSession, row: dict[str, Any]) -> None:
     session.info.setdefault("audit_events", []).append(payload)
 
 
+def _enqueue_outbox(
+    session: SyncSession, row: dict[str, Any], *, savepoint: bool = True
+) -> None:
+    """Mirror the audit event into the transactional outbox (P5-1).
+
+    Written in the same transaction, so a rollback removes it. A failure is
+    logged and swallowed: the business write must still commit.
+    """
+    action = row["action"]
+    if action not in WEBHOOK_EVENT_ACTIONS:
+        return
+    from app.modules.event_bus.events import enqueue_sync
+
+    event_type = f"{row['entity']}.{WEBHOOK_EVENT_ACTIONS[action]}"
+    values = dict(
+        entity=row["entity"],
+        entity_id=row["entity_id"],
+        payload={"changes": row["changes"]},
+        actor_id=row.get("actor_id"),
+        actor_type=row.get("actor_type"),
+        trace_id=row.get("trace_id"),
+    )
+    try:
+        if savepoint:
+            with session.begin_nested():
+                enqueue_sync(session, event_type, **values)
+        else:
+            enqueue_sync(session, event_type, **values)
+    except Exception as exc:  # noqa: BLE001 - the outbox must not break the write
+        logger.error(f"Event outbox row for {event_type} not written: {exc}")
+
+
 def _after_commit(session: SyncSession) -> None:
     """Publish queued events only after the business write is durable."""
     events = session.info.pop("audit_events", None)
@@ -270,6 +329,7 @@ def _after_commit(session: SyncSession) -> None:
 def _after_rollback(session: SyncSession) -> None:
     session.info.pop("audit_events", None)
     session.info.pop("audit_pending", None)
+    session.info.pop("audit_action_override", None)
 
 
 async def record_deletes(entities: list[Any] | None) -> None:
@@ -294,6 +354,9 @@ async def record_deletes(entities: list[Any] | None) -> None:
             logger.error(f"Audit row for {values['entity']} not written: {exc}")
             continue
         _queue_event(db.session.sync_session, values)
+        # Already inside the async nested transaction; a second savepoint would
+        # cross greenlet boundaries.
+        _enqueue_outbox(db.session.sync_session, values, savepoint=False)
 
 
 def register_audit_listeners() -> None:

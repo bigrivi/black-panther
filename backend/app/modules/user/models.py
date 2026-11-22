@@ -116,6 +116,7 @@ class CurrentUser(UserBase):
     roles: list[RolePublicWithoutActions] = None
     positions: list[PositionPublic] = None
     permissions: list[str] = None
+    department_path: str | None = None
 
 
 class UserProfile(UserBase):

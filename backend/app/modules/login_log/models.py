@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import ClassVar
 
 from sqlmodel import BIGINT, Field, SQLModel
 
@@ -23,6 +24,9 @@ class LoginLogBase(SQLModel):
 
 class LoginLog(LoginLogBase, BaseMixin, table=True):
     __tablename__ = "sys_login_log"
+    #: P4-7: scoped by the acting user; the table has no department column.
+    __data_scope__: ClassVar[bool] = True
+    __data_scope_owner_field__: ClassVar[str] = "user_id"
 
 
 class LoginLogPublic(LoginLogBase):

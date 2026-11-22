@@ -23,10 +23,12 @@ class _AuthenticationError(AuthenticationError):
         *,
         code: int = None,
         msg: str = None,
+        error_code: str | None = None,
         headers: dict[str, Any] | None = None,
     ):
         self.code = code
         self.msg = msg
+        self.error_code = error_code
         self.headers = headers
 
 
@@ -36,7 +38,13 @@ class JwtAuthMiddleware(AuthenticationBackend):
         conn: HTTPConnection, exc: _AuthenticationError
     ) -> Response:
         return BaseResponse(
-            content={"code": exc.code, "msg": exc.msg}, status_code=exc.code
+            content={
+                "code": exc.code,
+                "msg": exc.msg,
+                "error_code": exc.error_code,
+                "data": None,
+            },
+            status_code=exc.code,
         )
 
     async def authenticate(
@@ -60,13 +68,17 @@ class JwtAuthMiddleware(AuthenticationBackend):
             user = await jwt_authentication(token)
         except TokenError as exc:
             raise _AuthenticationError(
-                code=exc.code, msg=exc.detail, headers=exc.headers
+                code=exc.code,
+                msg=exc.detail,
+                error_code=exc.error_code,
+                headers=exc.headers,
             )
         except Exception as e:
             logger.error(e)
             raise _AuthenticationError(
                 code=getattr(e, "code", 500),
                 msg=getattr(e, "msg", "Internal Server Error"),
+                error_code=getattr(e, "error_code", None),
             )
         return AuthCredentials(["authenticated"]), user
 
@@ -80,13 +92,17 @@ class JwtAuthMiddleware(AuthenticationBackend):
             user, token_row = await pat_authentication(token)
         except TokenError as exc:
             raise _AuthenticationError(
-                code=exc.code, msg=exc.detail, headers=exc.headers
+                code=exc.code,
+                msg=exc.detail,
+                error_code=exc.error_code,
+                headers=exc.headers,
             )
         except Exception as e:
             logger.error(e)
             raise _AuthenticationError(
                 code=getattr(e, "code", 500),
                 msg=getattr(e, "msg", "Internal Server Error"),
+                error_code=getattr(e, "error_code", None),
             )
         # Audit and operation logs distinguish an agent from a human acting
         # through the same account.

@@ -1,3 +1,4 @@
+from better_crud.exceptions import InvalidFieldException
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from pydantic import ValidationError
@@ -85,7 +86,8 @@ def register_exception(app: FastAPI):
     @app.exception_handler(HTTPException)
     async def http_exception_handler(request: Request, exc: HTTPException):
         res = response_base.fail(
-            res=CustomResponse(code=exc.status_code, msg=exc.detail)
+            res=CustomResponse(code=exc.status_code, msg=exc.detail),
+            error_code=getattr(exc, "error_code", None),
         )
         content = res.model_dump()
         request.state.__request_http_exception__ = content
@@ -169,6 +171,24 @@ def register_exception(app: FastAPI):
             content=content,
         )
 
+    @app.exception_handler(InvalidFieldException)
+    async def invalid_field_exception_handler(
+        request: Request, exc: InvalidFieldException
+    ):
+        """Reject filter/sort fields the entity does not expose."""
+        content = {
+            "code": StandardResponseCode.HTTP_400,
+            "msg": str(exc),
+            "error_code": None,
+            "data": None,
+        }
+        request.state.__request_invalid_field_exception__ = content
+        content.update(trace_id=get_request_trace_id(request))
+        return BaseResponse(
+            status_code=StandardResponseCode.HTTP_400,
+            content=content,
+        )
+
     @app.exception_handler(BaseExceptionMixin)
     async def custom_exception_handler(request: Request, exc: BaseExceptionMixin):
         """
@@ -181,6 +201,7 @@ def register_exception(app: FastAPI):
         content = {
             "code": exc.code,
             "msg": str(exc.msg),
+            "error_code": exc.error_code,
             "data": exc.data if exc.data else None,
         }
         request.state.__request_custom_exception__ = content

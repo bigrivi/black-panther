@@ -47,7 +47,7 @@ def test_declared_permissions_match_the_registered_routes():
     declared = collect_declared_permissions()
 
     # A module with routes.only contributes only those actions.
-    assert declared["login_log"] == {"list"}
+    assert declared["login_log"] == {"list", "export", "import"}
     # Per-route action overrides are picked up as written.
     assert {"create-item", "edit-item", "delete-item", "show-item"} <= declared["enum"]
     # Custom (non-CRUD) permissions from permissions.py are merged in.
@@ -58,7 +58,15 @@ def test_declared_permissions_match_the_registered_routes():
         "delete",
         "upload",
         "download",
+        "recycle",
+        "restore",
+        "purge",
+        "export",
+        "import",
+        "comment",
     }
+    # The recycle bin declares its three actions for every soft-delete module.
+    assert {"recycle", "restore", "purge"} <= declared["toy"]
 
 
 async def test_sync_creates_every_declared_permission(empty_db):

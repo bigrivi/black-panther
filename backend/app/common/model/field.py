@@ -1,28 +1,11 @@
 from enum import Enum
 from typing import Any
 
-from pydantic.fields import FieldInfo
 from pydantic_core import PydanticUndefined
 from sqlmodel import Field as SQLModelField
 
 from app.common.value_types import ValueType
 from app.enums import IntEnumType
-
-
-class ExportFieldInfo(FieldInfo):
-    """Field info carrying export metadata, read by ``app.utils.exporter``.
-
-    ``Field`` never returns this class, so the exporter matches nothing today;
-    the declaration is kept so that unused module keeps importing.
-    """
-
-    label: str | None = None
-    order: int | None = None
-    value_enum: dict | None = None
-    is_seq: bool = False
-    priority: int | None = None
-    enum: Enum | None = None
-    value_type: ValueType | None = None
 
 
 def Field(
@@ -34,6 +17,8 @@ def Field(
     reference: str | None = None,
     hide_in_list: bool | None = None,
     search_key: str | None = None,
+    exportable: bool = True,
+    searchable: bool = False,
     schema_extra: dict[str, Any] | None = None,
     **kwargs: Any,
 ) -> Any:
@@ -50,6 +35,8 @@ def Field(
         reference: Related module name
         hide_in_list: Whether to hide the field in list views
         search_key: Field name used for searching
+        exportable: Whether import/export may include the field (P5-5)
+        searchable: Whether global search may query the field (P5-9)
         schema_extra: Extra JSON Schema configuration
         **kwargs: Forwarded to sqlmodel.Field
 
@@ -81,6 +68,9 @@ def Field(
         json_extra["hideInList"] = hide_in_list
     if search_key is not None:
         json_extra["search_key"] = search_key
+    json_extra["exportable"] = exportable
+    if searchable:
+        json_extra["searchable"] = True
     if priority is not None:
         json_extra["priority"] = priority
     if json_extra:

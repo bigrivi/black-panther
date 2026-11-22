@@ -4,6 +4,7 @@ from sqlalchemy.orm import joinedload
 from app.common.security.user_cache import clear_cache_for_roles, clear_user_cache
 from app.common.service.base import ServiceBase
 from app.exception import errors
+from app.exception.codes import ErrorCode
 from app.extensions import logger
 from app.middleware.fastapi_sqlalchemy import db
 from app.modules.resource.action.service import Action, action_service
@@ -29,7 +30,10 @@ class RoleService(ServiceBase[Role]):
     ) -> int:
         role = await self.get(role_id, options=[joinedload(Role.actions)])
         if not role:
-            raise errors.NotFoundError(msg=f"Role {role_id} does not exist")
+            raise errors.NotFoundError(
+                msg=f"Role {role_id} does not exist",
+                error_code=ErrorCode.ROLE_NOT_FOUND,
+            )
         for action_id in action_ids:
             action = await action_service.get(action_id)
             if not action:
@@ -47,7 +51,10 @@ class RoleService(ServiceBase[Role]):
         old_actions = role.actions
         old_action_ids = [action.id for action in role.actions]
         if not role:
-            raise errors.NotFoundError(msg=f"Role {role_id} does not exist")
+            raise errors.NotFoundError(
+                msg=f"Role {role_id} does not exist",
+                error_code=ErrorCode.ROLE_NOT_FOUND,
+            )
         new_actions = []
         for action_id in action_ids:
             action = await action_service.get(action_id)
@@ -69,7 +76,10 @@ class RoleService(ServiceBase[Role]):
         actions = role.actions
         old_action_ids = [action.id for action in role.actions]
         if not role:
-            raise errors.NotFoundError(msg=f"Role {role_id} does not exist")
+            raise errors.NotFoundError(
+                msg=f"Role {role_id} does not exist",
+                error_code=ErrorCode.ROLE_NOT_FOUND,
+            )
         for action_id in action_ids:
             action = await action_service.get(action_id)
             if action_id not in old_action_ids:
