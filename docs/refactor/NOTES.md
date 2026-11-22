@@ -1078,3 +1078,307 @@ refactor started. Confirmed differences (all verified by reading current code):
   - **Not verified**: nothing was installed or executed, so the reported
     ~40-60 type errors and the effort estimate are derived from the type
     surface, not from a real upgrade run.
+- **P3-6 follow-up**: removed `@refinedev/simple-rest`.
+  - **Why**: it pinned `query-string@7` -> `decode-uri-component@<=0.2.2`
+    (high, no `npm audit fix`), and `simple-rest@6` still pins the same major,
+    so the v5 migration would not have fixed it. The custom data provider
+    overrode all eight CRUD methods; only `getApiUrl` came from the package.
+  - **Change**: `getApiUrl: () => API_URL` in
+    `src/providers/data-provider/provider.ts`; the two `stringify` calls use a
+    local `URLSearchParams` helper
+    (`src/providers/data-provider/utils/stringify.ts`, with a unit test).
+    `query-string` and `decode-uri-component` are gone from the lock file.
+  - **Side effect**: `axios` had only been hoisted through `simple-rest`;
+    removing it broke `tsc`, so `axios ^1.21.1` is now a declared dependency
+    (the audit already recommended this).
+  - **Encoding check**: `URLSearchParams` writes spaces as `+` where
+    `query-string` wrote `%20`. Verified against the actual backend parser:
+    `QueryParams("filter=name%7C%7C%24cont%7C%7C%E5%BC%A0+%E4%B8%89")`
+    returns `name||$cont||张 三`, and `sort=id%2CASC` returns `id,ASC`.
+  - **Verified**: `npx tsc --noEmit`, `npm run lint`, 28 vitest tests (3 new)
+    and `npm run build` pass. No browser-level check of the list filters yet.
+- **P4-7 数据权限实现**（设计已于 2026-11-20 在 `docs/design/data-scope.md`
+  标记 `APPROVED`，§8 六个问题按推荐拍板）。
+  - **实现边界**：只有混入 `OwnedMixin` 的模型受范围控制。`user` / `role` /
+    `department` 等系统模块虽然也有 `department_id`，但未声明 opt-in，行为不变。
+  - **偏离设计的两点**（设计 §8 末尾已同步）：
+    1. 是否受控由**模型**类属性 `__data_scope__` / `__data_scope_owner_field__`
+       声明，而不是每个 Service 写一个属性。这样「继承 `OwnedMixin` 即生效」
+       无需额外接线；日志表把归属列覆写为 `user_id`。
+    2. 归属戳在 `ServiceBase._create_one_entity` 里写入
+       `request.state.auth_persist`，与设计 §5.4 用的是同一个 better_crud
+       机制，但不需要每个模块在 `@crud(auth=...)` 里配置，动态模块自动获得。
+  - **404 而不是 403**：越权行在 `_get` 里查不到，详情/更新/删除/恢复统一返回
+    404，不泄露记录是否存在。
+  - **顺带修复**：`IntNameEnum` 定义了 `__eq__` 导致 `__hash__` 变 `None`，
+    范围集合无法使用；补了 `__hash__`（按 `value`），否则任何枚举都不能放进
+    set。
+  - **角色有效性**：`RolePublicWithoutActions` 增加 `expiry_at`，过期的角色不会
+    再通过身份缓存扩大数据范围；`CurrentUser` 增加 `department_path`（随 P1-2
+    缓存），`DEPARTMENT*` 范围不再每次查询多一次往返。
+  - **缓存兼容**：升级瞬间 Redis 里的旧身份没有 `department_path`，
+    `DEPARTMENT*` 范围会 fail-closed；重新登录或等
+    `JWT_USER_REDIS_EXPIRE_SECONDS` 到期即恢复。不需要清库。
+  - **`scope` 参数**：`build_query` / `get_list` / `get_paginated_list` /
+    `get_one` 都新增 `scope: bool = True`，内部调用点需要全量数据时显式传
+    `False`。当前受控模型只有 `toy` 与两张日志表，没有内部调用点命中，故本次
+    没有传 `False` 的地方；`ServiceBase.get()`（登录、日志回填、角色授权）
+    保持完全不过滤。
+  - **存量数据回填（一次性运维脚本，不放进迁移）**：
+    `created_by IS NULL` 的行只对 `ALL` / 超级用户可见。若希望把这些行归给
+    某个管理员，在业务低峰执行
+    `UPDATE toy SET created_by = <admin_id> WHERE created_by IS NULL;`
+    （按表逐一执行；`department_id` 已有业务含义，不回填）。
+  - **测试夹具**：`tests/conftest.py` 的 `make_user` 默认 `data_scope=ALL`，
+    使与 P4-7 无关的既有测试保持原有可见范围；`tests/test_data_scope.py`
+    显式传四种范围。测试清理时需要先把 `department.parent_id` 置空，否则
+    自引用外键阻断 `DELETE FROM department`。
+  - **迁移**：`20261120_b2c3d4e5f6a7_data_scope.py`（`role.data_scope` 默认 4、
+    存量角色回填 1，`toy.created_by` + 外键 + 索引）。`tests/snapshots/*`
+    已用 `UPDATE_SNAPSHOTS=1` 重建；DDL 里 `toy` 因新增指向 `user` 的外键，
+    在 `sorted_tables` 中整体后移，属于预期噪音。
+  - **验证**：MariaDB 272 passed、PostgreSQL 272 passed；`uv run check` 通过；
+    前端 `tsc` / `lint` / 28 vitest / `build` 通过。迁移在 PostgreSQL 与 MariaDB
+    各跑了一次 upgrade → downgrade → upgrade，`alembic check` 两个方言都是
+    "No new upgrade operations detected"（即迁移与模型无漂移）。MariaDB 第一次
+    downgrade 失败的原因是先删索引后删外键（外键仍依赖该索引），已把 downgrade
+    顺序改为先删外键；这是实测才发现的顺序问题。
+- **P4-14 错误码国际化**。
+  - **字段名**：响应里的 `code` 已经是 HTTP 状态码，不能再复用，业务码落在
+    新增的 `error_code`（成功响应为 `null`）。`msg` 原样保留，旧客户端不受影响。
+  - **单一来源**：`app/exception/codes.py:ErrorCode`（StrEnum）列出全部码；
+    异常基类 `BaseExceptionMixin` / `HTTPError` 各带一个可选 `error_code`，
+    处理函数透传到响应。
+  - **覆盖范围**：认证（凭证/验证码/未激活/锁定/未登录/令牌过期/令牌无效）、
+    权限拒绝、限流、角色不存在、头像非法。校验错误与其余 4xx/5xx 保持不变
+    （没有码时前端回退 `msg`）。
+  - **登录异常链**：`AuthService.login` 原来把 `AccountLockError` 统一转成
+    `BadRequestError`，状态码仍是 400；本次只是把 `error_code` 一起带过去，
+    状态码行为未改。
+  - **前端唯一翻译点**：`src/libs/axios.ts` 的响应拦截器里
+    `translateError(error_code, msg)`，优先 `t("errors.<code>")`，`i18n.exists`
+    为假时回退 `msg`，最后兜底 `Request failed`。登录页、列表页通知、表单错误
+    都经过这里，不需要逐页改。
+  - **顺带修掉的 bug**：拦截器原本读 `data.message`，后端返回的是 `msg`，
+    所以所有错误提示都显示 "Request failed"；`transformHttpError` 又把已经是
+    `HttpError` 的对象当 axios 错误再转换一次，把 `message` 抹成 `undefined`
+    （create/update/delete 路径）。两处都改为识别真实结构。
+  - **时间字段（只核对，未改）**：实测 `ResponseModel` 序列化出
+    `"2026-11-20T10:00:00"`（ISO 8601，**无时区偏移**）。
+    `ResponseModel.model_config.json_encoders` 只作用于顶层模型，嵌套 DTO
+    用自己的序列化器，所以那个 lambda 目前是死代码；`settings.DATETIME_TIMEZONE`
+    也没有任何读取点。前端用 `dayjs` / `new Date` 解析，会把无偏移字符串当作
+    浏览器本地时间，对非 `Asia/Shanghai` 的用户有偏差。
+    修正需要给所有 Public DTO 一个共同基类或列级 `TypeDecorator`，是跨模块改动；
+    本次不动，建议单独排期。用户级时区偏好同理，仅作建议。
+- **P4-15 多标签页与主题色**。
+  - **无新依赖**：`src/contexts/tabs.tsx` 用 React Context + `sessionStorage`。
+    存储键 `openTabs`，开关键 `tabsEnabled`（缺省开启），上限 `MAX_TABS = 10`。
+  - **标签身份**：`pagePath()` 把 `/users/edit/3` 归并到 `/users`，所以列表、
+    新建、编辑共享一个标签；每个标签记住最后访问的完整 `href`（含查询串）。
+  - **状态保留**：列表页的筛选/分页/排序由 Refine `useTable` 写进 URL，
+    `syncWithLocation` 取自 `<Refine options={{ syncWithLocation: true }}>`，
+    已确认（`useSyncWithLocation` 读取 Refine 上下文）。因此切换标签就是回到
+    该标签保存的 `href`，筛选条件随之恢复。React 没有 keep-alive，组件内部
+    未同步到 URL 的临时状态不会保留。
+  - **刷新当前页**：`navigate(0)` 整页重载。没有 keep-alive 时这是唯一诚实的
+    「刷新」，也是最小实现。
+  - **关闭标签**：优先右侧邻居，没有则左侧，最后兜底 `/`（纯函数
+    `neighborHref`，单测覆盖）。
+  - **主题色**：`localStorage.primaryColor` 保存十六进制色值，空串表示默认；
+    `ColorModeContextProvider` 用 `createTheme(base, { palette: { primary: { main } } })`
+    在亮/暗两套基主题上各套一次，所以暗色模式同样生效。预设 6 色在
+    `src/theme.ts:PRIMARY_COLORS`。
+  - **入口**：个人中心新增「偏好设置」页签（`src/pages/profile/preferences.tsx`），
+    含主题色选择和多标签页开关。
+  - **标签文案**：取 `useMenu()` 的 `label`（与侧边栏一致，随语言切换），
+    菜单里没有的页面回退显示路径。
+
+## Phase 5 preflight discrepancies (2026-11-21)
+
+Full check in `docs/refactor/phase5-preflight.md`. Mismatches between the Phase 5
+document and the current code:
+
+| Document claim | Current code | Handling |
+|---|---|---|
+| §8 V3: `get_paginated_list(include_deleted=True)` effect to confirm | `ServiceBase.build_query` skips the `expiry_at` filter when `include_deleted=True`, so that helper does return soft-deleted rows; its only caller is the login-log list (`user/api.py:148`) | P5-4 adds a regression test for ordinary list/detail before building the recycle bin |
+| §8 V4: `requirements` has no `xlsxwriter` / `openpyxl` | `pandas==2.3.3` and `xlsxwriter==3.2.0` are declared (pyproject + requirements), but `app/utils/exporter.py` still has no importer | P5-5 replaces the module and decides on dropping the two deps |
+| §8 V7: `get_model_field` has no whitelist | CF-S added `_assert_queryable_field` (columns/relationships + denylist) in `ServiceBase.get_model_field` | Dashboard/export/search still carry their own field allowlists; CF-S does not cover them |
+| §3.7: outbound HTTP goes through `app/utils/safe_http.py` (or C15 equivalent) | SSRF checks exist only inside `webhook/dispatcher.py` (`_is_blocked`, `_ensure_safe_url`); there is no reusable helper | P5-6 extracts it into `app/utils/safe_http.py` first, keeping current behaviour and tests |
+| §9: runtime custom fields are out of scope | CF-1..CF-3 are already merged locally (`custom_data`, `visible_keys`, write path) but CF-4 read-path stripping is not | §6 custom-field rules apply to P5-4..P5-9 read paths; they must call `visible_keys` themselves |
+
+## P5-1 notes (event bus)
+
+- Automatic events reuse the audit collector's `before_flush`/`after_flush`
+  capture: the outbox row is inserted in the same transaction as the business
+  change, inside the same savepoint as the audit row. A failed outbox insert is
+  logged and swallowed so the business write still commits (same policy as the
+  audit trail).
+- The webhook dispatcher (`webhook/dispatcher.py`) is unchanged. Its events are
+  still scheduled from `after_commit`; migrating webhook rules to outbox
+  subscribers is a follow-up, as the Phase 5 document requires.
+- `sys_event_outbox` has no `BaseMixin` (no soft delete/valid_state): rows are
+  infrastructure, excluded from audit and from `ServiceBase`'s soft-delete views.
+- Test runs set `EVENT_DISPATCHER_ENABLED=false`; otherwise the lifespan poller
+  would consume events while tests assert on them.
+- Claiming uses `FOR UPDATE SKIP LOCKED` on MariaDB/MySQL/PostgreSQL; SQLite
+  (unit-only) takes the plain claim path because it has no row-level locking.
+- `publish()` writes into the middleware session by default; background code
+  must pass its own session, because there is no request context to borrow.
+
+## P5-2 notes (task queue)
+
+- The queue is a table plus worker loops; no broker. Claiming uses
+  `FOR UPDATE SKIP LOCKED` (SQLite falls back to a plain claim, tests only).
+- `max_attempts` is copied onto each row at enqueue time so a redeploy that
+  removes a task implementation can still fail the row deterministically.
+- Cancellation is cooperative: the worker's lease renewal refreshes a cached
+  flag every `TASK_LOCK_SECONDS / 3`; a task that does not call
+  `ctx.cancel_requested()` runs to completion. The document allows
+  "cancellation at the next checkpoint"; this is that checkpoint model.
+- Progress writes open their own session, so a task can update progress while
+  its worker row is otherwise idle. From executor threads the task uses
+  `progress_threadsafe`.
+- Result files go through `StorageBackend.save`; the retention job deletes the
+  file and clears `result`, keeping the row for the history.
+- `task.succeeded` / `task.failed` are published in the same transaction that
+  finishes the row (P5-1 outbox).
+- Tests set `TASK_WORKER_EMBEDDED=false`; the embedded worker would race the
+  explicit `run_once()` calls.
+
+## P5-4 notes (recycle bin)
+
+- Which modules get a recycle bin is derived at runtime from `get_crud_routes()`
+  (entity has `expiry_at`, not excluded). `collect_declared_permissions()`
+  calls `register_recycle_permissions()` first, so startup, the CLI and tests
+  see the same set and `{module}:recycle|restore|purge` are created for every
+  eligible feature.
+- `ServiceBase._get` now hides soft-deleted rows (detail and update paths). The
+  earlier assumption that BetterCRUD already filtered them was wrong: a deleted
+  toy was still readable at `/api/toy/{id}` before this change.
+- Restore/purge set an audit action override (`set_audit_action`) because the
+  collector normally records update/delete. Restore only changes `expiry_at`,
+  which is in the audit exclusion list, so the collector synthesises a
+  `{"field": "expiry_at"}` entry when an override is present.
+- Purge writes an ORM delete inside a savepoint so foreign-key failures become
+  per-row `in_use` results instead of failing the whole batch. No cascade.
+- The recycle list is hand-built (page/size + `build_query`) because
+  `get_paginated_list` returns a bare list when fastapi-pagination params are
+  absent; the project's list route does not rely on that helper.
+- `toy.deleted` events through the Core batch-update path had a nested-savepoint
+  conflict (`MissingGreenlet`); the outbox insert is now skipped inside the
+  already-open async savepoint.
+
+## P5-5 notes (import/export)
+
+- `Field(..., exportable=False)` is exposed as `exportable` in the UI schema
+  (contract v1 gains one boolean per field). `app/utils/exporter.py` was deleted
+  together with the `pandas` / `xlsxwriter` dependencies, as the Phase 5
+  document allows after confirming there were no callers.
+- Export runs as a task, so there is no request context: `scope_condition()`
+  returns `None` and **data scope is not applied**. Only `{module}:export` is
+  checked. Documented as a known limit; rebuilding a synthetic request is the
+  follow-up.
+- `all_or_nothing` is not transactional: rows are created through
+  `crud_create_one`, which commits per row, so a later failure cannot roll back
+  earlier rows. The task stops at the first failure and reports the rest as
+  skipped.
+- Export rows are accumulated before writing the workbook (openpyxl write-only
+  mode still receives an in-memory iterable) — peak memory is bounded by
+  `EXPORT_MAX_ROWS`, not constant.
+- Preview uses the create DTO for validation and stores normalized rows as a
+  JSON file through the storage abstraction, with the owner and module embedded;
+  commit re-checks both before queueing.
+- `defusedxml` is installed so openpyxl rejects entity-expansion payloads and
+  the zip pre-check caps entry count and uncompressed size.
+- Template labels are English field labels (no request locale at task time);
+  select dropdown validation and external-link stripping are follow-ups.
+
+## P5-6 notes (notification centre, core)
+
+- Implemented: in-app notifications, rules/templates/preferences/delivery
+  ledger, event subscriber with `{entity}:show` filtering, idempotent delivery,
+  safe template rendering/link validation, own-only API, password-changed event,
+  header bell and `/notifications` page (polling).
+- Not implemented yet: email/Webhook channels, Fernet-encrypted channel config,
+  channel test endpoint, SSE/Redis fan-out, retention/cap jobs, preferences UI.
+  This is an explicit partial delivery for P5-6; the module doc lists the gaps.
+- Recipient permission filtering is a SQL approximation over active roles; it
+  does not include data-scope visibility (C13), which the Phase 5 document asks
+  for when data scope exists.
+- Defaults are inserted by a scheduler start task, so a request before the first
+  scheduler start has no rules. Seeding is idempotent.
+- `UserService.update_password` gained a publish call in the same transaction;
+  the `recipient_id` dynamic recipient keeps admin resets pointed at the target
+  user rather than the acting admin.
+
+## P5-7 notes (record activity)
+
+- Implemented: comments (one reply level, soft delete), attachment links, merged
+  audit + comment timeline, label lookup from the list schema, redacted
+  `password` / `custom_data` changes, mention validation with `ignored_mentions`,
+  author edit window, moderator delete, rate limit, events, edit-dialog panel.
+- Mention permission filtering checks `{module}:show` via role SQL; it does not
+  additionally check data-scope visibility of the record (documented gap).
+- The frontend panel renders changes/comments and posts comments; mention
+  autocomplete, attachment upload and edit/delete buttons are still missing
+  (API supports the first two).
+- Timeline cursor is the ISO timestamp; ties within the same second can skip or
+  repeat an entry between pages.
+
+## P5-8 notes (dashboard)
+
+- Backend core: validated configs, permission check, service-layer aggregation,
+  per-user Redis cache, truncation, MySQL/date_trunc dialect switch. Frontend:
+  12-column grid with registered widget types and @mui/x-charts; layout stored
+  in localStorage because saved-dashboard CRUD is not wired.
+- `DashboardQueryTimeout` is a setting only; `asyncio.wait_for` cancellation was
+  not implemented (MySQL closes the connection on cancel).
+- Migration `d1e2f3a4b5c6` could not be replayed on the two migration test DBs
+  because an earlier partial run left `dashboard` without `dashboard_widget`.
+  Dropping those test tables needs confirmation.
+
+## P5-9 notes (search)
+
+- Backend: `searchable` field metadata, `/api/search` with permission filtering,
+  literal `%/_`, per-module 5 rows / 1.5 s, `partial` flag, rate limit, no query
+  logging. Frontend: command registry + Cmd/Ctrl+K palette with debounce/abort
+  and keyboard navigation.
+- Search uses `SessionLocal` (so it works outside a request); data scope still
+  applies in HTTP because `build_query` reads `get_request()`.
+- The palette has commands + records; the page fuzzy-match section and built-in
+  commands are not done.
+
+## Follow-up round (2026-11-22)
+
+- P5-8: added saved dashboards (`/api/dashboards`, ownership + default rules,
+  `dashboard:manage_default`), a seed for the system default dashboard and the
+  366-bucket guard. `_bucket` now takes the session because `db.session` raises
+  outside a request, which made every date-bucket widget fail under a direct
+  service call. `layout` is still stored but not rendered.
+- P5-5: export tasks carry `user_id` and re-enter the request context so data
+  scope applies; `all_or_nothing` imports use the service layer's
+  `_create_one_entity`/`_update_one_entity` (flush only) and commit once, so a
+  failing row rolls back the whole file. Export only `selectinload`s real
+  relationships (`department_id` is a column and used to raise
+  `LoaderStrategyException`).
+- P5-6: retention job (`notification.purge`, 90 days + 1000/user), browser SSE
+  consumer with backoff, preferences UI, and recipient filtering by data scope.
+  Streams above `NOTIFY_MAX_STREAMS_PER_USER` still get 429.
+- P5-7: timeline cursor is now `{created_at}|{last_audit_id}|{last_comment_id}`;
+  the old timestamp-only cursor skipped rows that shared a second and
+  `next_cursor` was never set when both sources overflowed one page. The panel
+  gained filter tabs, load-more, @mention autocomplete, attachments, and
+  edit/delete.
+- P5-9: custom fields are searchable when the definition is `searchable` and
+  readable; the dialect branch was dropped because
+  `custom_data[key].as_string()` compiles correctly on both databases.
+- Tests added: import/export rollback + export scope, notification data scope +
+  retention, activity same-second paging + attachment ownership, dashboard
+  bucket cap + seed, search custom fields, palette keyboard flow, activity panel
+  XSS/mention.
+- The `ModuleSpec.seed` contract now returns `bool` (True when it inserted
+  rows) so `python -m app.cli seed` keeps an accurate idempotency report; the
+  dashboard seed is the first implementation.
+- Search module selection was async so a module with only searchable custom
+  fields (no built-in searchable field, e.g. `toy`) is reachable at all.

@@ -1,3 +1,50 @@
+CREATE TABLE custom_field_def (
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	valid_state BOOL DEFAULT 1, 
+	created_at DATETIME NOT NULL DEFAULT now(), 
+	updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, 
+	expiry_at DATETIME, 
+	label JSON NOT NULL, 
+	type VARCHAR(255) NOT NULL, 
+	required BOOL NOT NULL DEFAULT false, 
+	default_value JSON, 
+	options JSON, 
+	config JSON, 
+	show_in_list BOOL NOT NULL DEFAULT true, 
+	filterable BOOL NOT NULL DEFAULT false, 
+	sortable BOOL NOT NULL DEFAULT false, 
+	searchable BOOL NOT NULL DEFAULT false, 
+	`sensitive` BOOL NOT NULL DEFAULT false, 
+	read_roles JSON NOT NULL, 
+	write_roles JSON NOT NULL, 
+	sort_order INTEGER NOT NULL, 
+	status VARCHAR(255) NOT NULL, 
+	entity VARCHAR(255) NOT NULL, 
+	`key` VARCHAR(255) NOT NULL, 
+	PRIMARY KEY (id), 
+	CONSTRAINT uq_custom_field_def_entity_key UNIQUE (entity, `key`)
+)
+
+CREATE TABLE custom_field_entity_state (
+	entity VARCHAR(255) NOT NULL, 
+	version INTEGER NOT NULL, 
+	updated_at DATETIME NOT NULL DEFAULT now(), 
+	PRIMARY KEY (entity)
+)
+
+CREATE TABLE dashboard (
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	valid_state BOOL DEFAULT 1, 
+	created_at DATETIME NOT NULL DEFAULT now(), 
+	updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, 
+	expiry_at DATETIME, 
+	name VARCHAR(100) NOT NULL, 
+	owner_id BIGINT, 
+	is_default BOOL NOT NULL, 
+	layout JSON, 
+	PRIMARY KEY (id)
+)
+
 CREATE TABLE department (
 	id BIGINT NOT NULL AUTO_INCREMENT, 
 	valid_state BOOL DEFAULT 1, 
@@ -23,6 +70,78 @@ CREATE TABLE enum (
 	`key` VARCHAR(255) NOT NULL, 
 	description VARCHAR(255), 
 	PRIMARY KEY (id)
+)
+
+CREATE TABLE notification (
+	user_id BIGINT NOT NULL, 
+	type VARCHAR(100) NOT NULL, 
+	level VARCHAR(20) NOT NULL, 
+	title VARCHAR(200) NOT NULL, 
+	body TEXT, 
+	link VARCHAR(500), 
+	entity VARCHAR(100), 
+	entity_id BIGINT, 
+	read_at DATETIME, 
+	created_at DATETIME NOT NULL DEFAULT now(), 
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	PRIMARY KEY (id)
+)
+
+CREATE TABLE notification_channel (
+	type VARCHAR(20) NOT NULL, 
+	name VARCHAR(100) NOT NULL, 
+	config JSON, 
+	enabled BOOL NOT NULL, 
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	PRIMARY KEY (id)
+)
+
+CREATE TABLE notification_delivery (
+	event_id BIGINT NOT NULL, 
+	rule_id BIGINT NOT NULL, 
+	user_id BIGINT NOT NULL, 
+	channel VARCHAR(20) NOT NULL, 
+	status VARCHAR(20) NOT NULL, 
+	attempts INTEGER NOT NULL, 
+	last_error TEXT, 
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	PRIMARY KEY (id), 
+	CONSTRAINT uq_notification_delivery UNIQUE (event_id, rule_id, user_id, channel)
+)
+
+CREATE TABLE notification_preference (
+	user_id BIGINT NOT NULL, 
+	event_type VARCHAR(100) NOT NULL, 
+	channel VARCHAR(20) NOT NULL, 
+	enabled BOOL NOT NULL, 
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	PRIMARY KEY (id), 
+	CONSTRAINT uq_notification_preference UNIQUE (user_id, event_type, channel)
+)
+
+CREATE TABLE notification_rule (
+	name VARCHAR(100) NOT NULL, 
+	event_type VARCHAR(100) NOT NULL, 
+	entity VARCHAR(100), 
+	`condition` JSON, 
+	recipients JSON, 
+	template_key VARCHAR(100) NOT NULL, 
+	channels JSON, 
+	mandatory BOOL NOT NULL, 
+	enabled BOOL NOT NULL, 
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	PRIMARY KEY (id)
+)
+
+CREATE TABLE notification_template (
+	`key` VARCHAR(100) NOT NULL, 
+	locale VARCHAR(10) NOT NULL, 
+	channel VARCHAR(20) NOT NULL, 
+	subject VARCHAR(200) NOT NULL, 
+	body TEXT, 
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	PRIMARY KEY (id), 
+	CONSTRAINT uq_notification_template_key UNIQUE (`key`, locale, channel)
 )
 
 CREATE TABLE parameter (
@@ -51,6 +170,22 @@ CREATE TABLE position (
 	PRIMARY KEY (id)
 )
 
+CREATE TABLE record_comment (
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	valid_state BOOL DEFAULT 1, 
+	created_at DATETIME NOT NULL DEFAULT now(), 
+	updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, 
+	expiry_at DATETIME, 
+	entity VARCHAR(100) NOT NULL, 
+	entity_id BIGINT NOT NULL, 
+	parent_id BIGINT, 
+	author_id BIGINT NOT NULL, 
+	body TEXT, 
+	mentions JSON, 
+	edited_at DATETIME, 
+	PRIMARY KEY (id)
+)
+
 CREATE TABLE resource (
 	id BIGINT NOT NULL AUTO_INCREMENT, 
 	valid_state BOOL DEFAULT 1, 
@@ -72,6 +207,7 @@ CREATE TABLE `role` (
 	name VARCHAR(255) NOT NULL, 
 	code VARCHAR(255), 
 	description VARCHAR(255), 
+	data_scope TINYINT NOT NULL, 
 	PRIMARY KEY (id)
 )
 
@@ -87,6 +223,25 @@ CREATE TABLE sys_audit_log (
 	changes JSON COMMENT '[{field, old, new}]; sensitive values are masked', 
 	id BIGINT NOT NULL AUTO_INCREMENT, 
 	created_at DATETIME NOT NULL DEFAULT now(), 
+	PRIMARY KEY (id)
+)
+
+CREATE TABLE sys_event_outbox (
+	event_type VARCHAR(100) NOT NULL, 
+	entity VARCHAR(100), 
+	entity_id BIGINT, 
+	payload JSON, 
+	actor_id BIGINT, 
+	actor_type VARCHAR(20) NOT NULL, 
+	trace_id VARCHAR(64), 
+	status VARCHAR(20) NOT NULL, 
+	attempts INTEGER NOT NULL, 
+	next_attempt_at DATETIME NOT NULL, 
+	locked_by VARCHAR(100), 
+	locked_until DATETIME, 
+	last_error VARCHAR(2000), 
+	created_at DATETIME NOT NULL DEFAULT now(), 
+	id BIGINT NOT NULL AUTO_INCREMENT, 
 	PRIMARY KEY (id)
 )
 
@@ -120,6 +275,27 @@ CREATE TABLE sys_job_log (
 	PRIMARY KEY (id)
 )
 
+CREATE TABLE sys_task (
+	type VARCHAR(100) NOT NULL, 
+	params JSON, 
+	status VARCHAR(20) NOT NULL, 
+	progress INTEGER NOT NULL, 
+	message VARCHAR(255), 
+	result JSON, 
+	error TEXT, 
+	created_by BIGINT, 
+	created_at DATETIME NOT NULL DEFAULT now(), 
+	started_at DATETIME, 
+	finished_at DATETIME, 
+	attempts INTEGER NOT NULL, 
+	max_attempts INTEGER NOT NULL, 
+	locked_by VARCHAR(100), 
+	locked_until DATETIME, 
+	cancel_requested BOOL NOT NULL, 
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	PRIMARY KEY (id)
+)
+
 CREATE TABLE webhook (
 	id BIGINT NOT NULL AUTO_INCREMENT, 
 	valid_state BOOL DEFAULT 1, 
@@ -144,6 +320,19 @@ CREATE TABLE action (
 	FOREIGN KEY(resource_id) REFERENCES resource (id)
 )
 
+CREATE TABLE dashboard_widget (
+	dashboard_id BIGINT NOT NULL, 
+	type VARCHAR(20) NOT NULL, 
+	title VARCHAR(200) NOT NULL, 
+	config JSON, 
+	`order` INTEGER NOT NULL, 
+	size VARCHAR(1) NOT NULL, 
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	PRIMARY KEY (id), 
+	CONSTRAINT uq_dashboard_widget_order UNIQUE (dashboard_id, `order`), 
+	FOREIGN KEY(dashboard_id) REFERENCES dashboard (id)
+)
+
 CREATE TABLE enum_item (
 	id BIGINT NOT NULL AUTO_INCREMENT, 
 	valid_state BOOL DEFAULT 1, 
@@ -157,25 +346,6 @@ CREATE TABLE enum_item (
 	enum_id BIGINT, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(enum_id) REFERENCES enum (id)
-)
-
-CREATE TABLE toy (
-	id BIGINT NOT NULL AUTO_INCREMENT, 
-	valid_state BOOL DEFAULT 1, 
-	created_at DATETIME NOT NULL DEFAULT now(), 
-	updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, 
-	expiry_at DATETIME, 
-	text1 VARCHAR(255) NOT NULL, 
-	text2 VARCHAR(255) NOT NULL, 
-	textarea1 VARCHAR(255), 
-	switch1 BOOL, 
-	checkbox1 BOOL, 
-	select1 TINYINT, 
-	department_id BIGINT, 
-	position_id BIGINT NOT NULL, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(department_id) REFERENCES department (id), 
-	FOREIGN KEY(position_id) REFERENCES position (id)
 )
 
 CREATE TABLE webhook_delivery (
@@ -197,31 +367,6 @@ CREATE TABLE role_action_link (
 	PRIMARY KEY (id), 
 	FOREIGN KEY(role_id) REFERENCES `role` (id), 
 	FOREIGN KEY(action_id) REFERENCES action (id)
-)
-
-CREATE TABLE toy_detail (
-	id BIGINT NOT NULL AUTO_INCREMENT, 
-	valid_state BOOL DEFAULT 1, 
-	created_at DATETIME NOT NULL DEFAULT now(), 
-	updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, 
-	expiry_at DATETIME, 
-	text1 VARCHAR(255) NOT NULL, 
-	text2 VARCHAR(255) NOT NULL, 
-	switch1 BOOL, 
-	checkbox1 BOOL, 
-	select1 TINYINT, 
-	toy_id BIGINT, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(toy_id) REFERENCES toy (id)
-)
-
-CREATE TABLE toy_role_link (
-	id BIGINT NOT NULL AUTO_INCREMENT, 
-	toy_id BIGINT, 
-	role_id BIGINT, 
-	PRIMARY KEY (id), 
-	FOREIGN KEY(toy_id) REFERENCES toy (id), 
-	FOREIGN KEY(role_id) REFERENCES `role` (id)
 )
 
 CREATE TABLE user (
@@ -336,6 +481,28 @@ CREATE TABLE sys_operation_log (
 	FOREIGN KEY(user_id) REFERENCES user (id)
 )
 
+CREATE TABLE toy (
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	valid_state BOOL DEFAULT 1, 
+	created_at DATETIME NOT NULL DEFAULT now(), 
+	updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, 
+	expiry_at DATETIME, 
+	created_by BIGINT, 
+	department_id BIGINT, 
+	custom_data JSON, 
+	text1 VARCHAR(255) NOT NULL, 
+	text2 VARCHAR(255) NOT NULL, 
+	textarea1 VARCHAR(255), 
+	switch1 BOOL, 
+	checkbox1 BOOL, 
+	select1 TINYINT, 
+	position_id BIGINT NOT NULL, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(created_by) REFERENCES user (id), 
+	FOREIGN KEY(department_id) REFERENCES department (id), 
+	FOREIGN KEY(position_id) REFERENCES position (id)
+)
+
 CREATE TABLE user_position_link (
 	id BIGINT NOT NULL AUTO_INCREMENT, 
 	user_id BIGINT, 
@@ -351,5 +518,40 @@ CREATE TABLE user_role_link (
 	role_id BIGINT, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(user_id) REFERENCES user (id), 
+	FOREIGN KEY(role_id) REFERENCES `role` (id)
+)
+
+CREATE TABLE record_comment_attachment (
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	comment_id BIGINT NOT NULL, 
+	attachment_id BIGINT NOT NULL, 
+	PRIMARY KEY (id), 
+	CONSTRAINT uq_record_comment_attachment UNIQUE (comment_id, attachment_id), 
+	FOREIGN KEY(comment_id) REFERENCES record_comment (id), 
+	FOREIGN KEY(attachment_id) REFERENCES attachment_file (id)
+)
+
+CREATE TABLE toy_detail (
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	valid_state BOOL DEFAULT 1, 
+	created_at DATETIME NOT NULL DEFAULT now(), 
+	updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, 
+	expiry_at DATETIME, 
+	text1 VARCHAR(255) NOT NULL, 
+	text2 VARCHAR(255) NOT NULL, 
+	switch1 BOOL, 
+	checkbox1 BOOL, 
+	select1 TINYINT, 
+	toy_id BIGINT, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(toy_id) REFERENCES toy (id)
+)
+
+CREATE TABLE toy_role_link (
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	toy_id BIGINT, 
+	role_id BIGINT, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(toy_id) REFERENCES toy (id), 
 	FOREIGN KEY(role_id) REFERENCES `role` (id)
 )

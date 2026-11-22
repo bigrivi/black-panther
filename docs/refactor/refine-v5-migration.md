@@ -48,7 +48,7 @@ npm pack @refinedev/core@5.0.12 && tar xzf refinedev-core-5.0.12.tgz
 | `@refinedev/mui` | 6.1.1 | 7.0.1 或 8.0.2 | 见 §4.1 |
 | `@refinedev/react-router` | 1.x | 2.0.4 | 仍要求 `react-router ^7.0.2`，仓库已满足 |
 | `@refinedev/react-hook-form` | 4.x | 5.0.4 | 要求 `react-hook-form ^7.57`（仓库 7.6x） |
-| `@refinedev/simple-rest` | 5.0.1 | 6.0.1 | 签名不变，仅 peer 改为 core ^5 |
+| `@refinedev/simple-rest` | 已移除 | — | 本仓库只用到 `getApiUrl`，已改为自实现，不再有迁移成本 |
 | `@refinedev/kbar` | 1.3.6 | 2.0.1 | 导出名不变 |
 | `@refinedev/devtools` | 1.1.32 | 2.0.5 | `src` 未使用；2.x 的 peer 固定 `@refinedev/cli 2.16.52` |
 | `react` / `react-dom` | 18.3.1 | 18 或 19 | v5 不强制 React 19 |

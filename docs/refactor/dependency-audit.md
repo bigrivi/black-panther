@@ -66,16 +66,21 @@ belongs in its own PR with a `npm test` + `npm run build` run.
 `react-router` is **runtime** code (every page navigates through it) and the
 advisories are XSS/open-redirect/SSR ones — the highest-value fix of the three.
 
-### No automatic fix
+### Resolved after the audit: `@refinedev/simple-rest`
 
 | Package | Severity | Why |
 |---|---|---|
 | `@refinedev/simple-rest` 5.0.1 | high | pins `query-string` 7, which pulls `decode-uri-component` ≤0.2.2 |
 | `decode-uri-component` | high | same chain; only reachable through Refine's REST provider |
 
-`@refinedev/simple-rest` is **runtime** (it is our data provider). A fix means
-either a Refine release that moves off `query-string` 7, or replacing the
-provider with our own adapter (`src/providers/data-provider` already wraps it).
+`@refinedev/simple-rest` was **runtime** (it was the base of our data provider).
+The provider overrode all eight CRUD methods and kept only `getApiUrl`, so the
+package was removed instead of waiting for upstream: `getApiUrl` is now a
+one-line field, and the two `stringify` calls use a local `URLSearchParams`
+helper (`src/providers/data-provider/utils/stringify.ts`). `query-string` and
+`decode-uri-component` are no longer installed. Removing the package also
+exposed that `axios` had only ever been hoisted through it, so `axios` is now a
+declared dependency (see "Undeclared direct imports" below).
 
 ### Transitive dev/build tooling (fixable by `npm audit fix`)
 
@@ -89,17 +94,18 @@ provider with our own adapter (`src/providers/data-provider` already wraps it).
 
 Two of these deserve a note:
 
-- `axios` is **runtime** but is not declared in `frontend/package.json`; it
-  reaches us through `@refinedev/core`/`@refinedev/simple-rest`.
+- `axios` was **runtime** but undeclared; it resolved only through
+  `@refinedev/simple-rest`. It is now declared (`axios ^1.21.1`) after that
+  package was removed.
 - `sanitize-html`, `follow-redirects` and `qs` are runtime dependencies of the
   Refine/MUI stack.
 
-### Undeclared direct imports (report only, not changed)
+### Undeclared direct imports
 
-- `src/libs/axios.ts` imports `axios`, `src/components/form/elements/date-picker`
-  imports `dayjs` — neither is in `package.json`. They resolve today only
-  because a direct dependency happens to hoist them. Declaring them (pinned to
-  the hoisted version) is a one-line fix worth doing with the axios bump.
+- `src/components/form/elements/date-picker` imports `dayjs`, which is not in
+  `package.json`; it resolves because `@refinedev/mui`/MUI date pickers hoist it.
+  Still a one-line fix.
+- `axios` used to be in this list and is now declared.
 
 ## 3. Unused dependencies (report only — do not delete yet)
 
@@ -134,7 +140,9 @@ it is left as a recommendation.
 1. `python-multipart` → 0.0.31 (backend, patch, one test run).
 2. `react-router` → latest 7.x (frontend, runtime, `npm audit fix`).
 3. `aiomysql` → 0.3.0 (backend, needs the MariaDB integration suite).
-4. Declare `axios`/`dayjs` in `frontend/package.json`.
+4. Declare `dayjs` in `frontend/package.json` (`axios` is already declared).
 5. `vitest`/`vite` major bump (frontend, dev tooling, own PR).
 6. `starlette` + FastAPI 1.x-line decision (backend, needs a human call).
-7. `@refinedev/simple-rest` → wait for upstream, or own data provider.
+
+Item 7 of the original list (`@refinedev/simple-rest`) is done: the package was
+removed together with its `query-string` chain.
