@@ -64,7 +64,9 @@ async def test_search_covers_searchable_custom_fields_only(_database, monkeypatc
     from app.modules.position.models import Position
     from app.modules.toy.models import Toy
 
-    monkeypatch.setattr("app.modules.search.service.MAX_MODULES", 100, raising=True)
+    monkeypatch.setattr(
+        "app.modules.search.service.settings.SEARCH_MAX_MODULES", 100, raising=True
+    )
     token = uuid4().hex[:8]
     keys = {
         "readable": f"nick_{token}",

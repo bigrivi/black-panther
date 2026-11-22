@@ -15,9 +15,11 @@ import {
     Typography,
 } from "@mui/material";
 import {
+    useGetIdentity,
     useGetLocale,
     useLogout,
     useMenu,
+    useNavigation,
     useSetLocale,
 } from "@refinedev/core";
 
@@ -35,6 +37,9 @@ export const CommandPalette = () => {
     const { mode, setMode } = useContext(ColorModeContext);
     const { mutate: logout } = useLogout();
     const { menuItems } = useMenu();
+    const { create: createRecord } = useNavigation();
+    const { data: identity } = useGetIdentity<{ permissions?: string[] }>();
+    const permissions = identity?.permissions ?? [];
     const changeLanguage = useSetLocale();
     const locale = useGetLocale();
     const currentLocale = locale();
@@ -100,6 +105,16 @@ export const CommandPalette = () => {
             run: () => changeLanguage(currentLocale === "zh" ? "en" : "zh"),
         },
         { id: "logout", title: "Sign out", run: () => logout() },
+        ...pages
+            .filter(
+                (page) =>
+                    page.route && permissions.includes(`${page.name}:create`)
+            )
+            .map((page) => ({
+                id: `new-${page.name}`,
+                title: `New ${page.label}`,
+                run: () => createRecord(page.name),
+            })),
     ].filter((item) => !query || item.title.toLowerCase().includes(query.toLowerCase()));
     const matchingCommands = commands.filter(
         (command) =>

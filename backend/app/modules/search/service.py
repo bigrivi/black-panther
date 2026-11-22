@@ -7,13 +7,13 @@ from typing import Any
 
 from sqlalchemy import or_
 
+from app.config.settings import settings
 from app.database.core import SessionLocal
 from app.modules.import_export.columns import module_info
 from app.modules.schema.api import get_crud_options_index, get_module_ui_schema
 
 MODULE_TIMEOUT = 1.5
 PER_MODULE_LIMIT = 5
-MAX_MODULES = 8
 
 
 def _escape(value: str) -> str:
@@ -123,7 +123,7 @@ async def search(q: str, user: Any, limit: int = 5) -> dict[str, Any]:
         module
         for module in get_crud_options_index()
         if f"{module}:list" in permissions and await _searchable(module, user)
-    ][:MAX_MODULES]
+    ][: settings.SEARCH_MAX_MODULES]
 
     async def guarded(module: str):
         try:

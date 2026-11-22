@@ -5,9 +5,10 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { CommandPalette } from "./index";
 
-const { navigate, setMode } = vi.hoisted(() => ({
+const { navigate, setMode, createRecord } = vi.hoisted(() => ({
     navigate: vi.fn(),
     setMode: vi.fn(),
+    createRecord: vi.fn(),
 }));
 
 vi.mock("react-router", () => ({ useNavigate: () => navigate }));
@@ -17,6 +18,8 @@ vi.mock("@refinedev/core", () => ({
     useLogout: () => ({ mutate: vi.fn() }),
     useSetLocale: () => vi.fn(),
     useGetLocale: () => () => "en",
+    useGetIdentity: () => ({ data: { permissions: ["home:create"] } }),
+    useNavigation: () => ({ create: createRecord }),
 }));
 
 vi.mock("@/contexts", async () => {
@@ -69,6 +72,16 @@ describe("command palette", () => {
         fireEvent.keyDown(input, { key: "Enter" });
 
         expect(setMode).toHaveBeenCalled();
+    });
+
+    it("offers a create command only with the module permission", async () => {
+        vi.mocked(axiosInstance.get).mockResolvedValue({ data: { data: { items: [] } } });
+        const input = open();
+
+        fireEvent.change(input, { target: { value: "home" } });
+        fireEvent.click(await screen.findByText("New Home"));
+
+        expect(createRecord).toHaveBeenCalledWith("home");
     });
 
     it("closes on Escape", async () => {
