@@ -1,5 +1,6 @@
 import { FC } from "react";
 import {
+    SelectElement,
     SwitchElement,
     TextareaAutosizeElement,
     TextFieldElement,
@@ -32,6 +33,7 @@ export const RoleDrawerForm: FC<Props> = ({ action }) => {
             name: "",
             description: "",
             valid_state: true,
+            data_scope: 4,
         },
     });
 
@@ -76,6 +78,30 @@ export const RoleDrawerForm: FC<Props> = ({ action }) => {
                             hiddenLabel
                             maxRows={3}
                             id="description"
+                        />
+                    </FormItem>
+                    <FormItem
+                        label={t("roles.fields.data_scope")}
+                        htmlFor="data_scope"
+                    >
+                        <SelectElement
+                            name="data_scope"
+                            id="data_scope"
+                            type="number"
+                            options={[
+                                { id: 1, label: t("roles.dataScope.all") },
+                                {
+                                    id: 2,
+                                    label: t(
+                                        "roles.dataScope.department_and_below"
+                                    ),
+                                },
+                                {
+                                    id: 3,
+                                    label: t("roles.dataScope.department"),
+                                },
+                                { id: 4, label: t("roles.dataScope.self") },
+                            ]}
                         />
                     </FormItem>
                     <FormItem label={t("fields.status.label")}>

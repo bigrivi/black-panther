@@ -9,4 +9,5 @@ export { RefineListView } from "./refine-list-view";
 export { SchemaForm } from "./schema-form";
 export { AppSider } from "./sider";
 export { Split } from "./split";
+export { TabsBar } from "./tabs";
 export * from "./ui";

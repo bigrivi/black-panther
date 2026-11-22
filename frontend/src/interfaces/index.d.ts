@@ -58,6 +58,7 @@ interface IRole {
     created_at: string;
     actions?: IAction[];
     valid_state?: boolean;
+    data_scope?: number;
 }
 
 interface IAction {

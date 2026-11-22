@@ -133,7 +133,29 @@
         "placeholder": "搜索"
     },
     "errors": {
-        "required": "此字段是必需的"
+        "required": "此字段是必需的",
+        "auth": {
+            "invalid_credentials": "用户名或密码错误",
+            "captcha_expired": "验证码已过期，请重新获取",
+            "captcha_invalid": "验证码错误",
+            "account_inactive": "账号未激活，请联系管理员",
+            "account_locked": "账号已锁定，请稍后再试",
+            "not_authenticated": "请先登录",
+            "token_expired": "登录已过期，请重新登录",
+            "token_invalid": "登录状态无效，请重新登录"
+        },
+        "permission": {
+            "denied": "没有权限执行该操作"
+        },
+        "request": {
+            "rate_limited": "请求过于频繁，请稍后再试"
+        },
+        "user": {
+            "avatar_invalid": "头像必须是您自己上传的图片"
+        },
+        "role": {
+            "not_found": "角色不存在"
+        }
     },
     "warnWhenUnsavedChanges": "您确定要离开吗？您还有未保存的更改.",
     "notifications": {
@@ -223,7 +245,14 @@
         "fields": {
             "name": "角色名",
             "code": "角色编码",
-            "description": "描述"
+            "description": "描述",
+            "data_scope": "数据范围"
+        },
+        "dataScope": {
+            "all": "全部数据",
+            "department_and_below": "本部门及下级",
+            "department": "本部门",
+            "self": "仅本人"
         },
         "actions": {
             "add": "创建角色",
@@ -367,7 +396,8 @@
             "password": "修改密码",
             "loginLogs": "登录记录",
             "sessions": "在线会话",
-            "tokens": "访问令牌"
+            "tokens": "访问令牌",
+            "preferences": "偏好设置"
         },
         "fields": {
             "userName": "用户名",
@@ -410,6 +440,12 @@
                 "done": "完成",
                 "revoke": "撤销"
             }
+        },
+        "preferences": {
+            "primaryColor": "主题色",
+            "default": "默认",
+            "tabs": "多标签页",
+            "tabsHint": "为打开过的页面显示标签。关闭后隐藏标签栏。"
         }
     },
     "audit": {
@@ -497,6 +533,24 @@
             "saveFailed": "保存任务失败",
             "cronInvalid": "Cron 表达式不合法",
             "runFailed": "执行任务失败"
+        }
+    },
+    "tabs": {
+        "close": "关闭",
+        "closeOthers": "关闭其他",
+        "refresh": "刷新当前页"
+    },
+    "taskIndicator": {
+        "title": "后台任务",
+        "empty": "暂无任务",
+        "cancel": "取消",
+        "download": "下载",
+        "status": {
+            "queued": "排队中",
+            "running": "进行中",
+            "succeeded": "已完成",
+            "failed": "失败",
+            "canceled": "已取消"
         }
     }
 }

@@ -16,6 +16,8 @@ export interface ModuleOverride {
     Edit?: ComponentType;
     fields?: Record<string, Partial<FieldTypeDef> & { hidden?: boolean }>;
     columns?: Record<string, (base: MRT_ColumnDef<any>) => MRT_ColumnDef<any>>;
+    /** Opt out of the extension points for this module's pages. */
+    extensions?: { toolbar?: false; panels?: false };
 }
 
 const overrides = new Map<string, ModuleOverride>();

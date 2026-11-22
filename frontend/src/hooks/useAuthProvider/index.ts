@@ -42,10 +42,12 @@ export const useAuthProvider = (
             } catch (error: any) {
                 return {
                     success: false,
-                    unlockDate: error.response.data.data?.unlock_date,
+                    unlockDate: error.response?.data?.data?.unlock_date,
                     error: {
                         name: "LoginError",
-                        message: error.response.data.msg,
+                        // Translated by the axios interceptor (P4-14).
+                        message:
+                            error.message ?? error.response?.data?.msg ?? "",
                     },
                 };
             }

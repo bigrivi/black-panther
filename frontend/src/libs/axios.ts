@@ -1,9 +1,24 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 
 import { API_URL, REFRESH_TOKEN_KEY, TOKEN_KEY } from "@/constants";
+import i18n from "@/i18n";
 import { HttpError } from "@refinedev/core";
 
 const axiosInstance = axios.create();
+
+/**
+ * Turn the backend error envelope into text the user can read.
+ *
+ * `error_code` is stable and translatable (P4-14); `msg` is kept for
+ * responses without a code and for locales that have no translation yet.
+ */
+export function translateError(errorCode?: string, msg?: string): string {
+    if (errorCode) {
+        const key = `errors.${errorCode}`;
+        if (i18n.exists(key)) return i18n.t(key);
+    }
+    return msg || "Request failed";
+}
 
 axiosInstance.interceptors.request.use((config) => {
     const token = localStorage.getItem(TOKEN_KEY);
@@ -63,12 +78,19 @@ axiosInstance.interceptors.response.use(
     },
     async (error: AxiosError) => {
         const responseData = error.response?.data as
-            | { errors?: HttpError["errors"]; message?: string }
+            | {
+                  errors?: HttpError["errors"];
+                  msg?: string;
+                  error_code?: string;
+              }
             | undefined;
         const customError: HttpError = {
             ...error,
             errors: responseData?.errors,
-            message: responseData?.message ?? "Request failed",
+            message: translateError(
+                responseData?.error_code,
+                responseData?.msg
+            ),
             statusCode: error.response?.status ?? 500,
         };
         const status = error.response?.status;

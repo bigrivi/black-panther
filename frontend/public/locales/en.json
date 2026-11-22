@@ -135,7 +135,29 @@
         "placeholder": "Search"
     },
     "errors": {
-        "required": "This field is required"
+        "required": "This field is required",
+        "auth": {
+            "invalid_credentials": "Invalid username or password",
+            "captcha_expired": "The captcha expired, please get a new one",
+            "captcha_invalid": "The captcha is incorrect",
+            "account_inactive": "This account is not activated, please contact an administrator",
+            "account_locked": "The account is locked, please try again later",
+            "not_authenticated": "Please sign in first",
+            "token_expired": "Your session expired, please sign in again",
+            "token_invalid": "Invalid session, please sign in again"
+        },
+        "permission": {
+            "denied": "You do not have permission to do that"
+        },
+        "request": {
+            "rate_limited": "Too many requests, please try again later"
+        },
+        "user": {
+            "avatar_invalid": "The avatar must be an image you uploaded"
+        },
+        "role": {
+            "not_found": "The role does not exist"
+        }
     },
     "warnWhenUnsavedChanges": "Are you sure you want to leave? You have unsaved changes.",
     "notifications": {
@@ -201,7 +223,14 @@
         "fields": {
             "name": "Role Name",
             "code": "Role Code",
-            "description": "Description"
+            "description": "Description",
+            "data_scope": "Data Scope"
+        },
+        "dataScope": {
+            "all": "All data",
+            "department_and_below": "Own department and below",
+            "department": "Own department",
+            "self": "Own records"
         },
         "actions": {
             "add": "Create Role",
@@ -345,7 +374,8 @@
             "password": "Change Password",
             "loginLogs": "Login History",
             "sessions": "Online Sessions",
-            "tokens": "Access Tokens"
+            "tokens": "Access Tokens",
+            "preferences": "Preferences"
         },
         "fields": {
             "userName": "User Name",
@@ -388,6 +418,12 @@
                 "done": "Done",
                 "revoke": "Revoke"
             }
+        },
+        "preferences": {
+            "primaryColor": "Theme color",
+            "default": "Default",
+            "tabs": "Page tabs",
+            "tabsHint": "Show a tab for every page you opened. Turn off to hide the tab bar."
         }
     },
     "audit": {
@@ -475,6 +511,24 @@
             "saveFailed": "Could not save the job",
             "cronInvalid": "Invalid cron expression",
             "runFailed": "Could not run the job"
+        }
+    },
+    "tabs": {
+        "close": "Close",
+        "closeOthers": "Close other tabs",
+        "refresh": "Refresh current page"
+    },
+    "taskIndicator": {
+        "title": "Background tasks",
+        "empty": "No tasks yet",
+        "cancel": "Cancel",
+        "download": "Download",
+        "status": {
+            "queued": "Queued",
+            "running": "Running",
+            "succeeded": "Done",
+            "failed": "Failed",
+            "canceled": "Canceled"
         }
     }
 }

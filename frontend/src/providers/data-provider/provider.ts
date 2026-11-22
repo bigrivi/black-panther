@@ -1,18 +1,16 @@
 import { AxiosInstance } from "axios";
-import { stringify } from "query-string";
 
 import { DataProvider } from "@refinedev/core";
-import restDataProvider from "@refinedev/simple-rest";
 
 import { API_URL } from "../../constants";
 
 import { transformHttpError } from "./utils/transformHttpError";
 import { BetterCRUDQuery } from "./types";
-import { handleFilter, handlePagination, handleSort } from "./utils";
+import { handleFilter, handlePagination, handleSort, stringify } from "./utils";
 
 export const dataProvider = (axios: AxiosInstance): DataProvider => {
     return {
-        ...restDataProvider(API_URL, axios),
+        getApiUrl: () => API_URL,
         getList: async ({ resource, pagination, filters, sorters, meta }) => {
             let url = `${API_URL}/${resource}`;
             if (meta?.isTree) {
@@ -22,11 +20,7 @@ export const dataProvider = (axios: AxiosInstance): DataProvider => {
             query = handleFilter(query, filters);
             query = handlePagination(query, pagination);
             query = handleSort(query, sorters);
-            const { data } = await axios.get(`${url}?${stringify(query)}`, {
-                paramsSerializer: {
-                    indexes: null,
-                },
-            });
+            const { data } = await axios.get(`${url}?${stringify(query)}`);
 
             if (Array.isArray(data)) {
                 return {
@@ -47,11 +41,7 @@ export const dataProvider = (axios: AxiosInstance): DataProvider => {
             if (ids && ids.length) {
                 query["filter"] = ["id||$in||" + ids.join(",")];
             }
-            const { data } = await axios.get(`${url}?${stringify(query)}`, {
-                paramsSerializer: {
-                    indexes: null,
-                },
-            });
+            const { data } = await axios.get(`${url}?${stringify(query)}`);
             return {
                 data,
             };

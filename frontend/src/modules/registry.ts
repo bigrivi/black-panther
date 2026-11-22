@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { ModuleOverride } from "@/components/crud/overrides";
+import type { ModuleExtensions } from "@/components/extension-points";
 import type {
     FieldTypeDef,
     Translate,
@@ -32,6 +33,8 @@ export interface AppModule {
     fieldTypes?: Record<string, FieldTypeDef>;
     /** Per-field, per-column or whole-page overrides (P2-5). */
     overrides?: ModuleOverride;
+    /** Toolbar buttons, bulk actions, record panels and dashboard widgets. */
+    extensions?: ModuleExtensions;
 }
 
 export interface RegisteredModule extends AppModule {

@@ -1,4 +1,10 @@
 import { registerModuleOverride } from "@/components/crud/overrides";
+import {
+    registerBulkAction,
+    registerListToolbarAction,
+    registerRecordPanel,
+    registerWidgetType,
+} from "@/components/extension-points";
 import { registerFieldType } from "@/components/schema-form/registry";
 import i18n from "@/i18n";
 
@@ -19,5 +25,19 @@ for (const module of appModules) {
     }
     if (module.overrides) {
         registerModuleOverride(module.name, module.overrides);
+    }
+    for (const action of module.extensions?.toolbar ?? []) {
+        registerListToolbarAction(action);
+    }
+    for (const action of module.extensions?.bulk ?? []) {
+        registerBulkAction(action);
+    }
+    for (const panel of module.extensions?.panels ?? []) {
+        registerRecordPanel(panel);
+    }
+    for (const [type, definition] of Object.entries(
+        module.extensions?.widgets ?? {}
+    )) {
+        registerWidgetType(type, definition);
     }
 }

@@ -14,12 +14,22 @@ import { MRT_Localization_EN } from "material-react-table/locales/en";
 import { MRT_Localization_ZH_HANS } from "material-react-table/locales/zh-Hans";
 
 import { DeleteButton } from "@/components";
+import { getModuleOverride } from "@/components/crud/overrides";
+import {
+    buildListQuery,
+    ExtensionSlot,
+    getBulkActions,
+    type ListCtx,
+} from "@/components/extension-points";
+import { Stack } from "@mui/material";
 import {
     type BaseRecord,
     CrudFilter,
     type CrudSorting,
     type HttpError,
+    useGetIdentity,
     useGetLocale,
+    useResource,
     useTable as useTableCore,
     type useTableProps as useTablePropsCore,
     type useTableReturnType as useTableReturnTypeCore,
@@ -43,6 +53,8 @@ export type UseTableReturnType<
     TError extends HttpError = HttpError
 > = MRT_TableInstance<TData> & {
     refineCore: useTableReturnTypeCore<TData, TError>;
+    /** Current request + permissions, for list extension points. */
+    listCtx: ListCtx;
 };
 
 export type UseTableProps<
@@ -95,6 +107,28 @@ export function useTable<
         setFilters,
         pageCount,
     } = useTableResult;
+
+    const { resource } = useResource();
+    const { data: identity } = useGetIdentity<{ permissions?: string[] }>();
+    const moduleName = resource?.name ?? "";
+    const permissions = identity?.permissions ?? [];
+    const showListExtensions =
+        getModuleOverride(moduleName)?.extensions?.toolbar !== false;
+    const makeListCtx = (selectedIds: (number | string)[]): ListCtx => ({
+        module: moduleName,
+        query: buildListQuery({
+            filters: filtersCore,
+            sorters,
+            page: current,
+            pageSize: pageSizeCore,
+        }),
+        selectedIds,
+        can: (action) => permissions.includes(`${moduleName}:${action}`),
+        refresh: () => {
+            void useTableResult.tableQuery.refetch();
+        },
+    });
+
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
     const [columnFilterFns, setColumnFilterFns] =
         useState<MRT_ColumnFilterFnsState>(() =>
@@ -174,21 +208,31 @@ export function useTable<
         }),
         positionToolbarAlertBanner: "bottom",
         ...(rest.enableRowSelection && {
-            renderToolbarAlertBannerContent: ({ selectedAlert, table }) => null,
-            renderTopToolbarCustomActions: ({ table }) => (
-                <DeleteButton
-                    disabled={table.getSelectedRowModel().flatRows.length === 0}
-                    variant="contained"
-                    onSuccess={() => {
-                        table.resetRowSelection();
-                    }}
-                    getRecordItemIds={() =>
-                        table
-                            .getSelectedRowModel()
-                            .flatRows.map((row) => row.original.id!)
-                    }
-                />
-            ),
+            renderToolbarAlertBannerContent: () => null,
+            renderTopToolbarCustomActions: ({ table }) => {
+                const ids = table
+                    .getSelectedRowModel()
+                    .flatRows.map((row) => row.original.id!);
+                return (
+                    <Stack direction="row" spacing={1} alignItems="center">
+                        <DeleteButton
+                            disabled={ids.length === 0}
+                            variant="contained"
+                            onSuccess={() => {
+                                table.resetRowSelection();
+                            }}
+                            getRecordItemIds={() => ids}
+                        />
+                        {showListExtensions && getBulkActions().length > 0 && (
+                            <ExtensionSlot
+                                name="list.bulk"
+                                ctx={makeListCtx(ids)}
+                                ids={ids}
+                            />
+                        )}
+                    </Stack>
+                );
+            },
         }),
         columns,
         ...rest,
@@ -266,5 +310,10 @@ export function useTable<
     return {
         ...reactTableResult,
         refineCore: useTableResult,
+        listCtx: makeListCtx(
+            reactTableResult
+                .getSelectedRowModel()
+                .flatRows.map((row) => row.original.id!)
+        ),
     };
 }

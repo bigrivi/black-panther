@@ -2,6 +2,8 @@ import { PropsWithChildren, useMemo, useState } from "react";
 import { MaterialReactTable, MRT_ColumnDef } from "material-react-table";
 
 import { DeleteButton, Paper, ReferenceFilter, Split } from "@/components";
+import { getModuleOverride } from "@/components/crud/overrides";
+import { ExtensionSlot, getListToolbarActions } from "@/components/extension-points";
 import { EnumFilter, ReferenceNodeFilter } from "@/components/filter";
 import { RefineListView } from "@/components/refine-list-view";
 import { Status } from "@/components/status";
@@ -232,8 +234,21 @@ export const UserList = ({ children }: PropsWithChildren) => {
         <>
             <RefineListView
                 headerButtons={(props) => {
+                    const extensionsEnabled =
+                        getModuleOverride(table.listCtx.module)?.extensions
+                            ?.toolbar !== false;
                     return [
                         <CreateButton key={"create"} />,
+                        ...(extensionsEnabled &&
+                        getListToolbarActions().length > 0
+                            ? [
+                                  <ExtensionSlot
+                                      key={"extensions"}
+                                      name="list.toolbar"
+                                      ctx={table.listCtx}
+                                  />,
+                              ]
+                            : []),
                         <RefreshButton
                             onClick={() => tableQuery.refetch()}
                             key={"refresh"}

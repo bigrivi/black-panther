@@ -128,4 +128,18 @@ const DarkTheme = createTheme({
 const DarkThemeWithResponsiveFontSizes = responsiveFontSizes(DarkTheme);
 const LightThemeWithResponsiveFontSizes = responsiveFontSizes(LightTheme);
 
-export { DarkThemeWithResponsiveFontSizes, LightThemeWithResponsiveFontSizes };
+/** Primary colours offered under profile preferences (P4-15). */
+const PRIMARY_COLORS = [
+    "#e91e63",
+    "#1976d2",
+    "#2e7d32",
+    "#ed6c02",
+    "#7b1fa2",
+    "#0288d1",
+] as const;
+
+export {
+    DarkThemeWithResponsiveFontSizes,
+    LightThemeWithResponsiveFontSizes,
+    PRIMARY_COLORS,
+};

@@ -109,6 +109,62 @@ keeps the registered control, and `hidden: true` drops the field from forms and
 lists. `columns[name]` receives the generated column and returns the replacement.
 Deleting the registration restores the default behaviour.
 
+## Extension points
+
+`src/components/extension-points` lets a module add UI to the generated pages
+without editing them. Four registries exist, each with a `register*` function and
+a read-only `get*` accessor:
+
+| Registry | Rendered in |
+|---|---|
+| `registerListToolbarAction` | Header buttons of the generated list page (and `/users`) |
+| `registerBulkAction` | Table toolbar once rows are selected |
+| `registerRecordPanel` | Tabs inside the generated edit dialog |
+| `registerWidgetType` | Dashboard widgets (consumed by the dashboard module) |
+
+Toolbar and bulk extensions receive a `ListCtx`:
+
+```ts
+interface ListCtx {
+    module: string;
+    // Mirrors the current request; `sort` is an array only for multi-sort.
+    query: { s?: string; sort?: string | string[]; page?: number; limit?: number };
+    selectedIds: (number | string)[];
+    can: (action: string) => boolean; // `${module}:${action}`
+    refresh: () => void;
+}
+```
+
+`query` is built with the data provider's own filter/sort serializers, so an
+export started from the toolbar exports exactly the filtered rows the table
+shows. A throwing `visible()` hides that extension and logs the error; it never
+crashes the page.
+
+Modules declare extensions directly in `src/modules/<name>/index.ts`:
+
+```tsx
+export default {
+    extensions: {
+        toolbar: [
+            {
+                id: "toy.export",
+                order: 10,
+                visible: (ctx) => ctx.can("export"),
+                Component: ({ ctx }) => <Button>Export</Button>,
+            },
+        ],
+        panels: [{ id: "toy.activity", title: "Activity", Component: Activity }],
+        widgets: { metric: { Component: MetricWidget, defaultConfig: {} } },
+    },
+} satisfies AppModule;
+```
+
+They are registered automatically by `src/modules/register.ts`. To opt out for
+one module, set `overrides.extensions.toolbar = false` or
+`overrides.extensions.panels = false`. Handwritten pages can render the same
+slots with `<ExtensionSlot name="list.toolbar" ctx={...} />` (see
+`src/pages/users/list.tsx`).
+
 ## License
 
 MIT

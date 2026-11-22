@@ -6,6 +6,7 @@ import { defaultValueOf } from "@/components/schema-form/registry";
 import { Nullable, UiSchema } from "@/interfaces";
 import { confirm } from "@/utils/confirm";
 import {
+    BaseKey,
     HttpError,
     useCustom,
     useGetToPath,
@@ -22,6 +23,7 @@ import "@/components/schema-form/field-types";
 
 interface UseModuleFormHookResult {
     schema?: UiSchema;
+    id?: BaseKey;
     onClose: () => void;
     methods: UseFormReturn;
     title: string;
@@ -134,6 +136,7 @@ export const useModuleForm = (
           });
     return {
         schema,
+        id,
         onClose,
         methods,
         saveButtonProps,
