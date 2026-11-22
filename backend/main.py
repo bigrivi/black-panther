@@ -10,6 +10,8 @@ from app.common.response import BaseResponse
 from app.common.security.sync import sync_permissions_on_startup
 from app.config.settings import settings
 from app.extensions import logger, redis_client, scheduler_service
+from app.modules.event_bus.dispatcher import event_dispatcher
+from app.modules.task_queue.worker import task_worker
 from app.extensions.file_storage import get_storage
 from app.registrar import register_app
 
@@ -37,9 +39,15 @@ async def lifespan(_: FastAPI):
     # starting the server (see README).
     # Routes are registered at import time, so the declared permissions are known.
     await sync_permissions_on_startup()
+    await event_dispatcher.start()
+    if settings.TASK_WORKER_EMBEDDED:
+        await task_worker.start()
     logger.info("Application Started")
     # Shutdown
     yield
+    if settings.TASK_WORKER_EMBEDDED:
+        await task_worker.stop()
+    await event_dispatcher.stop()
     await redis_client.close()
     logger.info("Application shutdown")
 

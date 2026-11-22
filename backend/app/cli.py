@@ -106,6 +106,20 @@ async def _import_table(table: str, module: str | None, dry_run: bool) -> int:
     return 0
 
 
+async def _worker() -> int:
+    """Run the task worker loops until interrupted."""
+    from app.config.settings import settings
+    from app.modules.task_queue.worker import TaskWorker
+
+    worker = TaskWorker()
+    await worker.start(settings.TASK_CONCURRENCY)
+    try:
+        await asyncio.Event().wait()
+    finally:
+        await worker.stop()
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Parse arguments and run the requested command.
 
@@ -119,6 +133,7 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("sync-permissions", help="insert missing resource/action rows")
     commands.add_parser("seed", help="create base data and the administrator account")
+    commands.add_parser("worker", help="run the background task worker")
     gen = commands.add_parser("gen", help="scaffold code")
     gen_commands = gen.add_subparsers(dest="target", required=True)
     module = gen_commands.add_parser("module", help="create a dynamic CRUD module")
@@ -145,6 +160,11 @@ def main(argv: list[str] | None = None) -> int:
         return asyncio.run(_sync_permissions())
     if args.command == "seed":
         return asyncio.run(_seed())
+    if args.command == "worker":
+        try:
+            return asyncio.run(_worker())
+        except KeyboardInterrupt:
+            return 0
     if args.command == "gen" and args.target == "module":
         return _gen_module(args.name, args.fields)
     if args.command == "import-table":
