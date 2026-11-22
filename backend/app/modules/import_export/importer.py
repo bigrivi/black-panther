@@ -35,13 +35,13 @@ def _check_xlsx_archive(data: bytes) -> None:
         raise errors.BadRequestError(msg="xlsx is too large when uncompressed")
 
 
-def _headers(module: str) -> list[tuple[str, str]]:
-    """``(label, field name)`` pairs for the create form."""
+def _create_fields(module: str) -> list[dict[str, Any]]:
+    """Create-schema fields the template may fill (labels become headers)."""
     from app.modules.schema.api import get_module_ui_schema
 
     schema = get_module_ui_schema(module, "create")
     return [
-        (field["label"], field["name"])
+        field
         for field in schema["fields"]
         if field.get("type")
         and not field.get("readOnly")
@@ -49,22 +49,58 @@ def _headers(module: str) -> list[tuple[str, str]]:
     ]
 
 
+def _headers(module: str) -> list[tuple[str, str]]:
+    """``(label, field name)`` pairs for the create form."""
+    return [(field["label"], field["name"]) for field in _create_fields(module)]
+
+
+def _option_values(field: dict[str, Any]) -> list[str]:
+    """Values for an xlsx dropdown; empty when Excel's list rules would break."""
+    values = [
+        str(option.get("value"))
+        for option in field.get("options") or []
+        if isinstance(option, dict)
+    ]
+    if not values or any('"' in value or "," in value for value in values):
+        return []
+    if len(",".join(values)) > 255:
+        return []
+    return values
+
+
 def template_bytes(module: str, fmt: str) -> bytes:
     """A template with visible labels and a hidden key/type sheet."""
-    headers = _headers(module)
+    fields = _create_fields(module)
+    headers = [(field["label"], field["name"]) for field in fields]
     if fmt == "csv":
         return ("\ufeff" + ",".join(label for label, _ in headers) + "\n").encode()
     from openpyxl import Workbook
+    from openpyxl.utils import get_column_letter
+    from openpyxl.worksheet.datavalidation import DataValidation
 
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = "data"
     sheet.append([label for label, _ in headers])
+    for index, field in enumerate(fields, start=1):
+        values = _option_values(field)
+        if not values:
+            continue
+        letter = get_column_letter(index)
+        validation = DataValidation(
+            type="list",
+            formula1=f'"{",".join(values)}"',
+            allow_blank=True,
+        )
+        validation.error = "Choose a value from the list"
+        validation.errorTitle = "Invalid value"
+        sheet.add_data_validation(validation)
+        validation.add(f"{letter}2:{letter}1000")
     hidden = workbook.create_sheet("fields")
     hidden.sheet_state = "hidden"
-    hidden.append(["key", "label"])
-    for label, name in headers:
-        hidden.append([name, label])
+    hidden.append(["key", "label", "type"])
+    for field in fields:
+        hidden.append([field["name"], field["label"], field.get("type")])
     info = workbook.create_sheet("readme")
     info.append(["This sheet is ignored; keep the data sheet layout unchanged."])
     buffer = io.BytesIO()

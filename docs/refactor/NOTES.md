@@ -1412,4 +1412,5 @@ document and the current code:
   CSV buffer instead of collecting every row; a test asserts the keyset
   pagination yields `[1000, 1]` for 1001 rows. The export dialog gained a
   column picker; the import dialog downloads the template and selects
-  `skip_invalid` / `all_or_nothing`.
+  `skip_invalid` / `all_or_nothing`. The xlsx template adds an inline dropdown
+  for select options.

@@ -120,6 +120,17 @@ async def test_export_respects_max_rows(_database, monkeypatch):
     assert "EXPORT_MAX_ROWS" in (task.error or "")
 
 
+async def test_template_adds_select_dropdowns(_database):
+    from app.modules.import_export.importer import template_bytes
+
+    workbook = load_workbook(io.BytesIO(template_bytes("toy", "xlsx")))
+    validations = workbook["data"].data_validations.dataValidation
+
+    assert len(validations) == 1
+    assert "1,2,3" in validations[0].formula1
+    assert workbook["fields"].cell(row=1, column=3).value == "type"
+
+
 async def test_export_streams_keyset_batches(_database):
     from app.modules.import_export.columns import export_columns, module_info
     from app.modules.import_export.models import ExportTaskParams

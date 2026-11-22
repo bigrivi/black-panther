@@ -32,8 +32,9 @@ commit. Both reuse the CRUD service layer and the task queue.
 
 1. `GET /api/import/{module}/template?format=xlsx|csv` (permission
    `{module}:import`). The xlsx template has a visible `data` sheet, a hidden
-   `fields` sheet (key/label) and a `readme` sheet. Select dropdown validation
-   is not generated yet.
+   `fields` sheet (key/label/type) and a `readme` sheet. Select fields get an
+   Excel dropdown over their option values (inline list; skipped when a value
+   contains a comma or quote or the list exceeds 255 characters).
 2. Upload via `POST /api/attachment_file/upload` (`.xlsx` / `.csv`, at most
    `IMPORT_MAX_FILE_MB`, default 10).
 3. `POST /api/import/{module}/preview` with `{attachment_id}`. The file is
@@ -83,8 +84,8 @@ commit. Progress and download are shown by the header task indicator (P5-2).
   sort the batches use keyset pagination on the primary key; with a sort they
   use offset pagination, which gets slower on deep pages.
 - Imports accept foreign-key ids or display names (not for `referenceArray`
-  columns); select/enum labels and dates are passed through as cell text and
-  validated by the create DTO.
+  columns); select/enum cells must carry the option value, not its label, and
+  dates are passed through as cell text validated by the create DTO.
 - `all_or_nothing` commits once through the service layer, so a failed row rolls
   the whole file back. `skip_invalid` keeps the rows that succeeded.
 - Previews expire after `EXPORT_FILE_RETENTION_HOURS` (default 24); expired
