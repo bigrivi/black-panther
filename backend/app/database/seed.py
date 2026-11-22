@@ -191,5 +191,5 @@ async def _seed_modules(session: AsyncSession, report: SeedReport) -> None:
         spec = specs.get(name)
         if spec is None or spec.seed is None:
             continue
-        await spec.seed(session)
-        report.add(f"module {name}")
+        if await spec.seed(session):
+            report.add(f"module {name}")

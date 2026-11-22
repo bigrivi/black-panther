@@ -73,9 +73,11 @@ async def test_seed_calls_each_module_hook_in_dependency_order(monkeypatch):
 
     async def first_hook(_session):
         calls.append("first")
+        return True
 
     async def second_hook(_session):
         calls.append("second")
+        return True
 
     specs = {
         "first": ModuleSpec(name="first", seed=first_hook),

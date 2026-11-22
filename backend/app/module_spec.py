@@ -18,8 +18,9 @@ from typing import Any
 # from anywhere (uvicorn in a container, an IDE, a different cwd).
 MODULES_DIR = Path(__file__).parent / "modules"
 
-#: ``async def seed(session) -> None``; called by ``python -m app.cli seed``.
-Seed = Callable[[Any], Awaitable[None]]
+#: ``async def seed(session) -> bool`` (True when it inserted rows); called by
+#: ``python -m app.cli seed``.
+Seed = Callable[[Any], Awaitable[bool]]
 
 
 @dataclass(frozen=True)
@@ -32,7 +33,8 @@ class ModuleSpec:
     depends_on: tuple[str, ...] = ()
     #: ``(resource, action)`` pairs used with ``RequestPermission``.
     permissions: tuple[tuple[str, str], ...] = ()
-    #: Extra rows this module needs in a fresh database; must be idempotent.
+    #: Extra rows this module needs in a fresh database; must be idempotent and
+    #: report whether it inserted anything.
     seed: Seed | None = None
 
 
