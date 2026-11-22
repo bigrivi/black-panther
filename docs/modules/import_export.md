@@ -69,17 +69,11 @@ task indicator (P5-2).
 
 ## Known limits
 
-- The export task runs without a request, so the data scope of the requesting
-  user is **not** applied; only the `{module}:export` permission is checked.
-  Rebuilding the caller's request context is required before this is used with
-  row-level scopes.
-- `all_or_nothing` stops at the first failure but does not roll back rows that
-  were already created, because each row goes through
-  `crud_create_one` (which commits). Use `skip_invalid` for now.
 - Rows are accumulated in memory before writing the workbook; peak memory grows
   with the export size (bounded by `EXPORT_MAX_ROWS`).
-- Foreign-key display names are only resolved when exporting through a
-  relationship; imports accept ids, not names.
-- Select/enum labels and dates are passed through as cell text; date parsing
-  relies on the create DTO.
-- Preview files are not garbage-collected yet (only task result files are).
+- Imports accept foreign-key ids, not display names; select/enum labels and
+  dates are passed through as cell text and validated by the create DTO.
+- `all_or_nothing` commits once through the service layer, so a failed row rolls
+  the whole file back. `skip_invalid` keeps the rows that succeeded.
+- Previews expire after `EXPORT_FILE_RETENTION_HOURS` (default 24); expired
+  previews are rejected at commit and removed by the daily 04:40 cleanup.

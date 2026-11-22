@@ -4,6 +4,9 @@ from typing import Literal
 
 from sqlmodel import SQLModel
 
+#: Preview JSON files live under this storage prefix so retention can find them.
+PREVIEW_PREFIX = "import-preview"
+
 
 class ExportQuery(SQLModel):
     s: str | None = None
@@ -57,6 +60,7 @@ class ImportCommitResult(SQLModel):
 
 
 __all__ = [
+    "PREVIEW_PREFIX",
     "ExportQuery",
     "ExportRequest",
     "ExportTaskParams",

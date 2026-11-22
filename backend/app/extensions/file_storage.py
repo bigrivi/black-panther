@@ -9,7 +9,7 @@ client, and every read is checked to stay inside the storage root.
 import re
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
-from datetime import datetime
+from datetime import datetime, timezone
 from functools import partial
 from pathlib import Path
 from typing import BinaryIO
@@ -60,12 +60,13 @@ class StorageBackend(ABC):
     """Where uploaded bytes live: a local folder or an S3-compatible bucket."""
 
     @abstractmethod
-    async def save(self, data: bytes, extension: str) -> str:
+    async def save(self, data: bytes, extension: str, prefix: str = "") -> str:
         """Store ``data`` and return the generated logical key.
 
         Args:
             data: The file contents.
             extension: Lowercase extension without the dot.
+            prefix: Optional folder prefix (``"import-preview/"``).
 
         Returns:
             The key to persist in ``AttachmentFile.path``.
@@ -87,6 +88,17 @@ class StorageBackend(ABC):
     @abstractmethod
     def exists(self, key: str) -> bool:
         """Whether ``key`` is stored and readable."""
+
+    @abstractmethod
+    async def list(self, prefix: str) -> list[tuple[str, datetime]]:
+        """Keys under ``prefix`` with their last-modified time.
+
+        Args:
+            prefix: Folder prefix, with or without a trailing slash.
+
+        Returns:
+            ``(key, modified)`` pairs; empty when nothing matches.
+        """
 
 
 class LocalStorage(StorageBackend):
@@ -114,8 +126,9 @@ class LocalStorage(StorageBackend):
             raise StorageError(f"key escapes the storage root: {key!r}")
         return resolved
 
-    async def save(self, data: bytes, extension: str) -> str:
-        key = f"{datetime.now():%Y%m%d}/{uuid4().hex}.{extension}"
+    async def save(self, data: bytes, extension: str, prefix: str = "") -> str:
+        folder = prefix.strip("/")
+        key = f"{folder + '/' if folder else ''}{datetime.now():%Y%m%d}/{uuid4().hex}.{extension}"
         target = self._resolve(key)
         await to_thread.run_sync(
             partial(target.parent.mkdir, parents=True, exist_ok=True)
@@ -135,6 +148,21 @@ class LocalStorage(StorageBackend):
         except StorageError:
             return False
 
+    async def list(self, prefix: str) -> list[tuple[str, datetime]]:
+        folder = self._resolve(prefix.strip("/"))
+        if not folder.is_dir():
+            return []
+        rows: list[tuple[str, datetime]] = []
+        for path in folder.rglob("*"):
+            if path.is_file():
+                rows.append(
+                    (
+                        path.relative_to(self.root).as_posix(),
+                        datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc),
+                    )
+                )
+        return rows
+
 
 class S3Storage(StorageBackend):
     """Objects in an S3-compatible bucket (AWS S3, MinIO, ...)."""
@@ -151,8 +179,9 @@ class S3Storage(StorageBackend):
             aws_secret_access_key=settings.S3_SECRET_ACCESS_KEY or None,
         )
 
-    async def save(self, data: bytes, extension: str) -> str:
-        key = f"{datetime.now():%Y%m%d}/{uuid4().hex}.{extension}"
+    async def save(self, data: bytes, extension: str, prefix: str = "") -> str:
+        folder = prefix.strip("/")
+        key = f"{folder + '/' if folder else ''}{datetime.now():%Y%m%d}/{uuid4().hex}.{extension}"
         await to_thread.run_sync(
             partial(self._client.put_object, Bucket=self._bucket, Key=key, Body=data)
         )
@@ -181,6 +210,20 @@ class S3Storage(StorageBackend):
         except ClientError:
             return False
         return True
+
+    async def list(self, prefix: str) -> list[tuple[str, datetime]]:
+        folder = prefix.strip("/")
+        folder = f"{folder}/" if folder else ""
+        rows: list[tuple[str, datetime]] = []
+
+        def _collect() -> None:
+            paginator = self._client.get_paginator("list_objects_v2")
+            for page in paginator.paginate(Bucket=self._bucket, Prefix=folder):
+                for item in page.get("Contents", []):
+                    rows.append((item["Key"], item["LastModified"]))
+
+        await to_thread.run_sync(_collect)
+        return rows
 
 
 _backends: dict[str, StorageBackend] = {}

@@ -171,6 +171,7 @@ async def test_template_and_preview(client, make_user, login):
     assert data["total"] == 1
     assert data["valid"] == 1
     assert data["errors"] == []
+    assert data["preview_key"].startswith("import-preview/")
 
     commit = await client.post(
         "/api/import/parameter/commit",
@@ -183,6 +184,38 @@ async def test_template_and_preview(client, make_user, login):
     async with SessionLocal() as session:
         names = list(await session.scalars(select(Parameter.name)))
     assert "imported" in names
+
+    from datetime import datetime, timedelta, timezone
+
+    from app.modules.import_export.retention import purge_previews
+
+    removed = await purge_previews(
+        hours=1, moment=datetime.now(timezone.utc) + timedelta(days=2)
+    )
+    assert removed >= 1
+    assert not get_storage().exists(data["preview_key"])
+
+
+async def test_expired_preview_is_rejected(client, make_user, login):
+    from datetime import datetime, timedelta
+
+    user, headers = await _user(make_user, login, "ie-expired")
+    payload = {
+        "owner_id": user.id,
+        "module": "parameter",
+        "total": 0,
+        "valid": [],
+        "errors": [],
+        "expires_at": (datetime.now() - timedelta(hours=1)).isoformat(),
+    }
+    key = await get_storage().save(json.dumps(payload).encode(), "json")
+    response = await client.post(
+        "/api/import/parameter/commit",
+        headers=headers,
+        json={"preview_id": key, "mode": "skip_invalid"},
+    )
+    assert response.status_code == 400, response.text
+    assert "expired" in response.text
 
 
 async def test_macro_files_are_rejected(client, make_user, login):

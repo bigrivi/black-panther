@@ -16,10 +16,18 @@ from app.exception import errors
 from app.extensions.file_storage import get_storage
 from app.modules.attachment_file.models import AttachmentFile
 from app.modules.task_queue.service import TaskService
+from app.utils.datetime import now
+
+from datetime import datetime, timedelta
 
 from .columns import module_info
 from .importer import parse, template_bytes, validate
-from .models import ExportRequest, ImportCommitParams, ImportPreviewResult
+from .models import (
+    PREVIEW_PREFIX,
+    ExportRequest,
+    ImportCommitParams,
+    ImportPreviewResult,
+)
 
 router = APIRouter()
 tasks = TaskService()
@@ -125,9 +133,14 @@ async def preview_import(
         "total": len(rows),
         "valid": valid,
         "errors": row_errors,
+        "expires_at": (
+            now() + timedelta(hours=settings.EXPORT_FILE_RETENTION_HOURS)
+        ).isoformat(),
     }
     key = await get_storage().save(
-        json.dumps(payload, ensure_ascii=False).encode("utf-8"), "json"
+        json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+        "json",
+        prefix=PREVIEW_PREFIX,
     )
     return response_base.success(
         data=ImportPreviewResult(
@@ -161,6 +174,9 @@ async def commit_import(
         raise errors.NotFoundError(msg="Preview not found")
     if preview.get("module") != module:
         raise errors.BadRequestError(msg="preview belongs to another module")
+    expires_at = preview.get("expires_at")
+    if expires_at and datetime.fromisoformat(expires_at) < now():
+        raise errors.BadRequestError(msg="preview expired, upload the file again")
 
     params = ImportCommitParams(
         module=module,
