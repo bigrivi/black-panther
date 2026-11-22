@@ -1400,6 +1400,9 @@ document and the current code:
   column); unknown and ambiguous names become row errors.
 - P5-8: the editor can change an existing widget size as well as add, reorder,
   remove and save; Vitest covers add/reorder/save and the error placeholder.
+  Module, aggregate, field, date bucket and table columns now come from the UI
+  schema instead of free text; there is still no filter builder or drag and
+  drop.
 - P5-9: `SEARCH_MAX_MODULES` moved to settings; the palette adds "New <module>"
   commands when the identity has `{module}:create`.
 - P5-5: exports stream 1000-row batches into the write-only xlsx sheet or the

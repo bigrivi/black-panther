@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
-import {
-    getWidgetType,
-    type WidgetData,
-} from "@/components/extension-points";
-import { IUser } from "@/interfaces";
+import { getWidgetType, type WidgetData } from "@/components/extension-points";
+import { IUser, UiField } from "@/interfaces";
 import axiosInstance from "@/libs/axios";
 import {
     Box,
@@ -30,8 +27,9 @@ interface WidgetConfig {
     size: "S" | "M" | "L";
     config: {
         module: string;
-        aggregate: { fn: string; field?: string | null };
+        aggregate?: { fn: string; field?: string | null };
         group_by?: { field: string; bucket?: string | null } | null;
+        fields?: string[];
         limit?: number;
     };
 }
@@ -143,8 +141,33 @@ export const DashboardPage = () => {
         fn: "count",
         field: "",
         group: "",
+        bucket: "",
+        fields: [] as string[],
         size: "M" as WidgetConfig["size"],
     });
+    const [modules, setModules] = useState<string[]>([]);
+    const [fields, setFields] = useState<UiField[]>([]);
+
+    useEffect(() => {
+        axiosInstance
+            .get("/schema")
+            .then(({ data }) =>
+                setModules(
+                    (data.data as Array<{ module: string }>).map(
+                        (item) => item.module
+                    )
+                )
+            )
+            .catch(() => setModules([]));
+    }, []);
+
+    useEffect(() => {
+        if (!editing) return;
+        axiosInstance
+            .get(`/schema/${form.module}`)
+            .then(({ data }) => setFields((data.data as { fields: UiField[] }).fields))
+            .catch(() => setFields([]));
+    }, [editing, form.module]);
 
     useEffect(() => {
         const loadSaved = async () => {
@@ -214,6 +237,24 @@ export const DashboardPage = () => {
 
     const add = () => {
         const id = `w${Date.now()}`;
+        const config =
+            form.type === "table"
+                ? {
+                      module: form.module,
+                      fields: form.fields.slice(0, 8),
+                      limit: 20,
+                  }
+                : {
+                      module: form.module,
+                      aggregate: {
+                          fn: form.fn,
+                          field: form.fn === "count" ? null : form.field || null,
+                      },
+                      group_by: form.group
+                          ? { field: form.group, bucket: form.bucket || null }
+                          : null,
+                      limit: 20,
+                  };
         persist([
             ...widgets,
             {
@@ -221,15 +262,7 @@ export const DashboardPage = () => {
                 type: form.type,
                 title: form.title || form.type,
                 size: form.size,
-                config: {
-                    module: form.module,
-                    aggregate: {
-                        fn: form.fn,
-                        field: form.field || null,
-                    },
-                    group_by: form.group ? { field: form.group } : null,
-                    limit: 20,
-                },
+                config,
             },
         ]);
         setEditing(false);
@@ -242,6 +275,12 @@ export const DashboardPage = () => {
         [next[index], next[target]] = [next[target], next[index]];
         persist(next);
     };
+
+    const numericFields = fields.filter((field) => field.type === "number");
+    const groupField = fields.find((field) => field.name === form.group);
+    const dateGroup =
+        groupField?.type === "date" || groupField?.type === "datetime";
+    const moduleOptions = modules.length ? modules : [form.module];
 
     return (
         <Box>
@@ -350,30 +389,128 @@ export const DashboardPage = () => {
                                 </MenuItem>
                             ))}
                         </Select>
-                        <TextField
-                            label="Module"
+                        <Select
                             size="small"
                             value={form.module}
-                            onChange={(e) => setForm({ ...form, module: e.target.value })}
-                        />
-                        <TextField
-                            label="Aggregate (count/sum/avg/min/max)"
-                            size="small"
-                            value={form.fn}
-                            onChange={(e) => setForm({ ...form, fn: e.target.value })}
-                        />
-                        <TextField
-                            label="Field (for sum/avg/...)"
-                            size="small"
-                            value={form.field}
-                            onChange={(e) => setForm({ ...form, field: e.target.value })}
-                        />
-                        <TextField
-                            label="Group by field"
-                            size="small"
-                            value={form.group}
-                            onChange={(e) => setForm({ ...form, group: e.target.value })}
-                        />
+                            onChange={(e) =>
+                                setForm({
+                                    ...form,
+                                    module: e.target.value,
+                                    field: "",
+                                    group: "",
+                                    bucket: "",
+                                    fields: [],
+                                })
+                            }
+                        >
+                            {moduleOptions.map((module) => (
+                                <MenuItem key={module} value={module}>
+                                    {module}
+                                </MenuItem>
+                            ))}
+                        </Select>
+                        {form.type === "table" ? (
+                            <Select
+                                multiple
+                                size="small"
+                                value={form.fields}
+                                onChange={(e) =>
+                                    setForm({
+                                        ...form,
+                                        fields: e.target.value as string[],
+                                    })
+                                }
+                            >
+                                {fields.map((field) => (
+                                    <MenuItem key={field.name} value={field.name}>
+                                        {field.label}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        ) : (
+                            <>
+                                <Select
+                                    size="small"
+                                    value={form.fn}
+                                    onChange={(e) =>
+                                        setForm({
+                                            ...form,
+                                            fn: e.target.value,
+                                            field: "",
+                                        })
+                                    }
+                                >
+                                    {["count", "sum", "avg", "min", "max"].map(
+                                        (fn) => (
+                                            <MenuItem key={fn} value={fn}>
+                                                {fn}
+                                            </MenuItem>
+                                        )
+                                    )}
+                                </Select>
+                                <Select
+                                    size="small"
+                                    displayEmpty
+                                    disabled={form.fn === "count"}
+                                    value={form.field}
+                                    onChange={(e) =>
+                                        setForm({ ...form, field: e.target.value })
+                                    }
+                                >
+                                    <MenuItem value="">
+                                        {form.fn === "count"
+                                            ? "No field"
+                                            : "Select a field"}
+                                    </MenuItem>
+                                    {(form.fn === "sum" || form.fn === "avg"
+                                        ? numericFields
+                                        : fields
+                                    ).map((field) => (
+                                        <MenuItem key={field.name} value={field.name}>
+                                            {field.label}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                                <Select
+                                    size="small"
+                                    displayEmpty
+                                    value={form.group}
+                                    onChange={(e) =>
+                                        setForm({
+                                            ...form,
+                                            group: e.target.value,
+                                            bucket: "",
+                                        })
+                                    }
+                                >
+                                    <MenuItem value="">No grouping</MenuItem>
+                                    {fields.map((field) => (
+                                        <MenuItem key={field.name} value={field.name}>
+                                            {field.label}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                                {dateGroup && (
+                                    <Select
+                                        size="small"
+                                        displayEmpty
+                                        value={form.bucket}
+                                        onChange={(e) =>
+                                            setForm({ ...form, bucket: e.target.value })
+                                        }
+                                    >
+                                        <MenuItem value="">No bucket</MenuItem>
+                                        {["day", "week", "month", "year"].map(
+                                            (bucket) => (
+                                                <MenuItem key={bucket} value={bucket}>
+                                                    {bucket}
+                                                </MenuItem>
+                                            )
+                                        )}
+                                    </Select>
+                                )}
+                            </>
+                        )}
                         <Select
                             size="small"
                             value={form.size}
@@ -389,7 +526,11 @@ export const DashboardPage = () => {
                 </DialogContent>
                 <DialogActions>
                     <Button onClick={() => setEditing(false)}>Cancel</Button>
-                    <Button variant="contained" onClick={add}>
+                    <Button
+                        variant="contained"
+                        disabled={form.type === "table" && form.fields.length === 0}
+                        onClick={add}
+                    >
                         Add
                     </Button>
                 </DialogActions>
