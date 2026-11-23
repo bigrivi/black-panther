@@ -1398,11 +1398,13 @@ document and the current code:
   single foreign keys by display name: a pure number is the id, anything else
   is matched against `__display_field__` (or the target's first text list
   column); unknown and ambiguous names become row errors.
-- P5-8: the editor can change an existing widget size as well as add, reorder,
-  remove and save; Vitest covers add/reorder/save and the error placeholder.
-  Module, aggregate, field, date bucket and table columns now come from the UI
-  schema instead of free text; there is still no filter builder or drag and
-  drop.
+- P5-8: the dashboard has a view/edit mode: `Edit` reveals the add, save, reset
+  and per-widget size/move/remove controls, `Done` hides them. The editor can
+  change an existing widget size as well as add, reorder, remove and save;
+  Vitest covers add/reorder/save, the hidden edit controls and the error
+  placeholder. Module, aggregate, field, date bucket and table columns come from
+  the UI schema instead of free text; there is still no filter builder or drag
+  and drop.
 - P5-9: `SEARCH_MAX_MODULES` moved to settings; the palette adds "New <module>"
   commands when the identity has `{module}:create`. It now groups Pages/
   Records/Actions, highlights the first match, shows a loading bar, and exposes

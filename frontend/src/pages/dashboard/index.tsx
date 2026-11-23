@@ -35,7 +35,11 @@ interface WidgetConfig {
 }
 
 const STORAGE_KEY = "dashboard.widgets";
-const SIZE_COLUMNS: Record<WidgetConfig["size"], number> = { S: 3, M: 6, L: 12 };
+const SIZE_COLUMNS: Record<WidgetConfig["size"], number> = {
+    S: 3,
+    M: 6,
+    L: 12,
+};
 
 const DEFAULT_WIDGETS: WidgetConfig[] = [
     {
@@ -67,7 +71,13 @@ const loadWidgets = (): WidgetConfig[] => {
     }
 };
 
-const WidgetCard = ({ widget, tick }: { widget: WidgetConfig; tick: number }) => {
+const WidgetCard = ({
+    widget,
+    tick,
+}: {
+    widget: WidgetConfig;
+    tick: number;
+}) => {
     const [data, setData] = useState<WidgetData | undefined>();
     const [error, setError] = useState(false);
     const Registered = getWidgetType(widget.type)?.Component;
@@ -112,7 +122,9 @@ const WidgetCard = ({ widget, tick }: { widget: WidgetConfig; tick: number }) =>
                 )}
                 {!error && data?.status !== "forbidden" && Registered && (
                     <Registered
-                        config={widget.config as unknown as Record<string, unknown>}
+                        config={
+                            widget.config as unknown as Record<string, unknown>
+                        }
                         data={data}
                     />
                 )}
@@ -132,6 +144,7 @@ export const DashboardPage = () => {
     const [widgets, setWidgets] = useState<WidgetConfig[]>(loadWidgets);
     const [dashboardId, setDashboardId] = useState<number | null>(null);
     const [editing, setEditing] = useState(false);
+    const [editMode, setEditMode] = useState(false);
     const [autoRefresh, setAutoRefresh] = useState(0);
     const [tick, setTick] = useState(0);
     const [form, setForm] = useState({
@@ -165,7 +178,9 @@ export const DashboardPage = () => {
         if (!editing) return;
         axiosInstance
             .get(`/schema/${form.module}`)
-            .then(({ data }) => setFields((data.data as { fields: UiField[] }).fields))
+            .then(({ data }) =>
+                setFields((data.data as { fields: UiField[] }).fields)
+            )
             .catch(() => setFields([]));
     }, [editing, form.module]);
 
@@ -208,7 +223,10 @@ export const DashboardPage = () => {
 
     useEffect(() => {
         if (!autoRefresh) return;
-        const timer = window.setInterval(() => setTick((value) => value + 1), autoRefresh * 1000);
+        const timer = window.setInterval(
+            () => setTick((value) => value + 1),
+            autoRefresh * 1000
+        );
         return () => window.clearInterval(timer);
     }, [autoRefresh]);
 
@@ -248,7 +266,8 @@ export const DashboardPage = () => {
                       module: form.module,
                       aggregate: {
                           fn: form.fn,
-                          field: form.fn === "count" ? null : form.field || null,
+                          field:
+                              form.fn === "count" ? null : form.field || null,
                       },
                       group_by: form.group
                           ? { field: form.group, bucket: form.bucket || null }
@@ -295,15 +314,29 @@ export const DashboardPage = () => {
             </Card>
 
             <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
-                <Button variant="contained" onClick={() => setEditing(true)}>
-                    Add widget
+                <Button
+                    variant="contained"
+                    onClick={() => setEditMode((value) => !value)}
+                >
+                    {editMode ? "Done" : "Edit"}
                 </Button>
-                <Button onClick={() => void save()}>Save</Button>
-                <Button onClick={() => persist(DEFAULT_WIDGETS)}>Reset</Button>
+                {editMode && (
+                    <>
+                        <Button onClick={() => setEditing(true)}>
+                            Add widget
+                        </Button>
+                        <Button onClick={() => void save()}>Save</Button>
+                        <Button onClick={() => persist(DEFAULT_WIDGETS)}>
+                            Reset
+                        </Button>
+                    </>
+                )}
                 <Select
                     size="small"
                     value={autoRefresh}
-                    onChange={(event) => setAutoRefresh(Number(event.target.value))}
+                    onChange={(event) =>
+                        setAutoRefresh(Number(event.target.value))
+                    }
                     displayEmpty
                 >
                     <MenuItem value={0}>No auto refresh</MenuItem>
@@ -325,45 +358,57 @@ export const DashboardPage = () => {
                         sx={{ gridColumn: `span ${SIZE_COLUMNS[widget.size]}` }}
                     >
                         <WidgetCard widget={widget} tick={tick} />
-                        <Stack direction="row" spacing={1} sx={{ mt: 0.5 }}>
-                            <Select
-                                size="small"
-                                value={widget.size}
-                                onChange={(event) =>
-                                    persist(
-                                        widgets.map((item) =>
-                                            item.id === widget.id
-                                                ? {
-                                                      ...item,
-                                                      size: event.target
-                                                          .value as WidgetConfig["size"],
-                                                  }
-                                                : item
+                        {editMode && (
+                            <Stack direction="row" spacing={1} sx={{ mt: 0.5 }}>
+                                <Select
+                                    size="small"
+                                    value={widget.size}
+                                    onChange={(event) =>
+                                        persist(
+                                            widgets.map((item) =>
+                                                item.id === widget.id
+                                                    ? {
+                                                          ...item,
+                                                          size: event.target
+                                                              .value as WidgetConfig["size"],
+                                                      }
+                                                    : item
+                                            )
                                         )
-                                    )
-                                }
-                                sx={{ minWidth: 56 }}
-                            >
-                                <MenuItem value="S">S</MenuItem>
-                                <MenuItem value="M">M</MenuItem>
-                                <MenuItem value="L">L</MenuItem>
-                            </Select>
-                            <Button size="small" onClick={() => move(index, -1)}>
-                                ↑
-                            </Button>
-                            <Button size="small" onClick={() => move(index, 1)}>
-                                ↓
-                            </Button>
-                            <Button
-                                size="small"
-                                color="error"
-                                onClick={() =>
-                                    persist(widgets.filter((w) => w.id !== widget.id))
-                                }
-                            >
-                                Remove
-                            </Button>
-                        </Stack>
+                                    }
+                                    sx={{ minWidth: 56 }}
+                                >
+                                    <MenuItem value="S">S</MenuItem>
+                                    <MenuItem value="M">M</MenuItem>
+                                    <MenuItem value="L">L</MenuItem>
+                                </Select>
+                                <Button
+                                    size="small"
+                                    onClick={() => move(index, -1)}
+                                >
+                                    ↑
+                                </Button>
+                                <Button
+                                    size="small"
+                                    onClick={() => move(index, 1)}
+                                >
+                                    ↓
+                                </Button>
+                                <Button
+                                    size="small"
+                                    color="error"
+                                    onClick={() =>
+                                        persist(
+                                            widgets.filter(
+                                                (w) => w.id !== widget.id
+                                            )
+                                        )
+                                    }
+                                >
+                                    Remove
+                                </Button>
+                            </Stack>
+                        )}
                     </Box>
                 ))}
             </Box>
@@ -376,18 +421,24 @@ export const DashboardPage = () => {
                             label="Title"
                             size="small"
                             value={form.title}
-                            onChange={(e) => setForm({ ...form, title: e.target.value })}
+                            onChange={(e) =>
+                                setForm({ ...form, title: e.target.value })
+                            }
                         />
                         <Select
                             size="small"
                             value={form.type}
-                            onChange={(e) => setForm({ ...form, type: e.target.value })}
+                            onChange={(e) =>
+                                setForm({ ...form, type: e.target.value })
+                            }
                         >
-                            {["metric", "bar", "line", "pie", "table"].map((type) => (
-                                <MenuItem key={type} value={type}>
-                                    {type}
-                                </MenuItem>
-                            ))}
+                            {["metric", "bar", "line", "pie", "table"].map(
+                                (type) => (
+                                    <MenuItem key={type} value={type}>
+                                        {type}
+                                    </MenuItem>
+                                )
+                            )}
                         </Select>
                         <Select
                             size="small"
@@ -422,7 +473,10 @@ export const DashboardPage = () => {
                                 }
                             >
                                 {fields.map((field) => (
-                                    <MenuItem key={field.name} value={field.name}>
+                                    <MenuItem
+                                        key={field.name}
+                                        value={field.name}
+                                    >
                                         {field.label}
                                     </MenuItem>
                                 ))}
@@ -454,7 +508,10 @@ export const DashboardPage = () => {
                                     disabled={form.fn === "count"}
                                     value={form.field}
                                     onChange={(e) =>
-                                        setForm({ ...form, field: e.target.value })
+                                        setForm({
+                                            ...form,
+                                            field: e.target.value,
+                                        })
                                     }
                                 >
                                     <MenuItem value="">
@@ -466,7 +523,10 @@ export const DashboardPage = () => {
                                         ? numericFields
                                         : fields
                                     ).map((field) => (
-                                        <MenuItem key={field.name} value={field.name}>
+                                        <MenuItem
+                                            key={field.name}
+                                            value={field.name}
+                                        >
                                             {field.label}
                                         </MenuItem>
                                     ))}
@@ -485,7 +545,10 @@ export const DashboardPage = () => {
                                 >
                                     <MenuItem value="">No grouping</MenuItem>
                                     {fields.map((field) => (
-                                        <MenuItem key={field.name} value={field.name}>
+                                        <MenuItem
+                                            key={field.name}
+                                            value={field.name}
+                                        >
                                             {field.label}
                                         </MenuItem>
                                     ))}
@@ -496,13 +559,19 @@ export const DashboardPage = () => {
                                         displayEmpty
                                         value={form.bucket}
                                         onChange={(e) =>
-                                            setForm({ ...form, bucket: e.target.value })
+                                            setForm({
+                                                ...form,
+                                                bucket: e.target.value,
+                                            })
                                         }
                                     >
                                         <MenuItem value="">No bucket</MenuItem>
                                         {["day", "week", "month", "year"].map(
                                             (bucket) => (
-                                                <MenuItem key={bucket} value={bucket}>
+                                                <MenuItem
+                                                    key={bucket}
+                                                    value={bucket}
+                                                >
                                                     {bucket}
                                                 </MenuItem>
                                             )
@@ -515,7 +584,11 @@ export const DashboardPage = () => {
                             size="small"
                             value={form.size}
                             onChange={(e) =>
-                                setForm({ ...form, size: e.target.value as WidgetConfig["size"] })
+                                setForm({
+                                    ...form,
+                                    size: e.target
+                                        .value as WidgetConfig["size"],
+                                })
                             }
                         >
                             <MenuItem value="S">S</MenuItem>
@@ -528,7 +601,9 @@ export const DashboardPage = () => {
                     <Button onClick={() => setEditing(false)}>Cancel</Button>
                     <Button
                         variant="contained"
-                        disabled={form.type === "table" && form.fields.length === 0}
+                        disabled={
+                            form.type === "table" && form.fields.length === 0
+                        }
                         onClick={add}
                     >
                         Add

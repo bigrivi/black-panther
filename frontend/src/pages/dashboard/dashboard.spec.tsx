@@ -37,12 +37,14 @@ describe("dashboard editor", () => {
 
         expect((await screen.findAllByText("Failed to load")).length).toBeGreaterThan(0);
         expect(screen.getByText("Roles by data scope")).toBeTruthy();
+        expect(screen.queryByRole("button", { name: "Add widget" })).toBeNull();
     });
 
     it("adds, reorders and saves a widget", async () => {
         render(<DashboardPage />);
         await screen.findAllByText("Failed to load");
 
+        fireEvent.click(screen.getByRole("button", { name: "Edit" }));
         fireEvent.click(screen.getByRole("button", { name: "Add widget" }));
         fireEvent.click(screen.getByRole("button", { name: "Add" }));
         await waitFor(() => expect(stored()).toHaveLength(3));

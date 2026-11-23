@@ -35,11 +35,12 @@ module service layer.
 `@mui/x-charts`. The editor loads modules from `GET /api/schema` and fields from
 the selected module's list schema: aggregate functions, numeric-only fields for
 `sum`/`avg`, group field plus a date bucket when the field is a date, and a
-multi-field picker for `table` (up to 8). It supports add, move up/down, remove,
-reset, save (creates or updates the caller's default dashboard), and an
-auto-refresh selector (off/30s/60s). `localStorage["dashboard.widgets"]` stays
-as the offline layout. Forbidden modules show a "No permission" placeholder,
-failed requests show an error placeholder.
+multi-field picker for `table` (up to 8). The page starts in view mode: a toolbar
+`Edit` / `Done` toggle reveals the add, save, reset and per-widget size, move and
+remove controls. It also has an auto-refresh selector (off/30s/60s).
+`localStorage["dashboard.widgets"]` stays as the offline layout. Forbidden
+modules show a "No permission" placeholder, failed requests show an error
+placeholder.
 
 ## Not implemented
 
