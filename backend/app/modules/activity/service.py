@@ -28,8 +28,75 @@ def _labels(module: str) -> dict[str, str]:
     return {field["name"]: field["label"] for field in schema["fields"]}
 
 
-def _formatted_changes(module: str, audit: AuditLog) -> list[dict[str, Any]]:
-    labels = _labels(module)
+def _references(module: str) -> dict[str, str]:
+    try:
+        schema = get_module_ui_schema(module, "list")
+    except Exception:
+        return {}
+    return {
+        field["name"]: field["reference"]
+        for field in schema["fields"]
+        if field.get("reference")
+    }
+
+
+async def _reference_names(
+    references: dict[str, str], audits: list[AuditLog]
+) -> dict[tuple[str, str], str]:
+    """Resolve foreign-key ids in audit changes to display names (max 100)."""
+    from app.modules.import_export.columns import display_field, module_info
+
+    wanted: dict[str, set[str]] = {}
+    seen: set[tuple[str, str]] = set()
+    for audit in audits:
+        for change in audit.changes or []:
+            reference = references.get(change.get("field"))
+            if not reference:
+                continue
+            for key in ("old", "new"):
+                value = change.get(key)
+                if value is None or value == "":
+                    continue
+                pair = (reference, str(value))
+                if pair in seen or len(seen) >= 100:
+                    continue
+                seen.add(pair)
+                wanted.setdefault(reference, set()).add(str(value))
+    names: dict[tuple[str, str], str] = {}
+    for reference, values in wanted.items():
+        try:
+            info = module_info(reference)
+        except Exception:
+            continue
+        display = display_field(reference, info.entity)
+        if not display:
+            continue
+        ids = []
+        for value in values:
+            try:
+                ids.append(int(value))
+            except (TypeError, ValueError):
+                continue
+        if not ids:
+            continue
+        primary = getattr(info.entity, info.service.primary_key)
+        async with SessionLocal() as session:
+            rows = await session.execute(
+                sql_select(primary, getattr(info.entity, display)).where(
+                    primary.in_(ids)
+                )
+            )
+        for row_id, label in rows:
+            names[(reference, str(row_id))] = str(label)
+    return names
+
+
+def _formatted_changes(
+    audit: AuditLog,
+    labels: dict[str, str],
+    references: dict[str, str],
+    names: dict[tuple[str, str], str],
+) -> list[dict[str, Any]]:
     formatted = []
     for change in audit.changes or []:
         field = change.get("field")
@@ -42,12 +109,20 @@ def _formatted_changes(module: str, audit: AuditLog) -> list[dict[str, Any]]:
                 }
             )
             continue
+        reference = references.get(field)
+        old = change.get("old")
+        new = change.get("new")
+        if reference:
+            if old is not None:
+                old = names.get((reference, str(old)), old)
+            if new is not None:
+                new = names.get((reference, str(new)), new)
         formatted.append(
             {
                 "field": field,
                 "label": labels.get(field, field),
-                "old": change.get("old"),
-                "new": change.get("new"),
+                "old": old,
+                "new": new,
             }
         )
     return formatted
@@ -98,7 +173,45 @@ async def _users_with_show(session, module: str, ids: set[int] | list[int]) -> s
     return {row for row in rows}
 
 
-async def _resolve_mentions(module: str, ids: list[int]) -> tuple[list[int], list[int]]:
+async def _user_sees_record(module: str, record_id: int, user_id: int) -> bool:
+    """Whether ``user_id`` may see the record under its own data scope."""
+    from types import SimpleNamespace
+
+    from sqlalchemy import select as sa_select
+
+    from app.common.security.data_scope import data_scope_condition
+    from app.common.security.jwt import load_current_user
+    from app.exception.errors import TokenError
+    from app.modules.import_export.columns import module_info
+
+    try:
+        viewer = await load_current_user(user_id)
+    except TokenError:
+        return False
+    info = module_info(module)
+    entity = info.entity
+    condition = data_scope_condition(
+        entity,
+        SimpleNamespace(user=viewer),
+        owner_field=getattr(entity, "__data_scope_owner_field__", "created_by"),
+    )
+    if condition is None:
+        return True
+    statement = sa_select(1).where(
+        getattr(entity, info.service.primary_key) == record_id,
+        condition,
+    )
+    if hasattr(entity, "expiry_at"):
+        statement = statement.where(
+            or_(entity.expiry_at.is_(None), entity.expiry_at > now())
+        )
+    async with SessionLocal() as session:
+        return (await session.execute(statement)).first() is not None
+
+
+async def _resolve_mentions(
+    module: str, ids: list[int], record_id: int
+) -> tuple[list[int], list[int]]:
     if not ids:
         return [], []
     async with SessionLocal() as session:
@@ -112,6 +225,11 @@ async def _resolve_mentions(module: str, ids: list[int]) -> tuple[list[int], lis
             )
         )
         allowed = await _users_with_show(session, module, active)
+    allowed = {
+        uid
+        for uid in allowed
+        if uid in active and await _user_sees_record(module, record_id, uid)
+    }
     return [uid for uid in ids if uid in allowed], [
         uid for uid in ids if uid not in allowed
     ]
@@ -204,6 +322,9 @@ async def timeline(
             }
 
     entries: list[dict[str, Any]] = []
+    labels = _labels(module)
+    references = _references(module)
+    names = await _reference_names(references, audits)
     for audit in audits:
         entries.append(
             {
@@ -214,7 +335,7 @@ async def timeline(
                 "created_at": audit.created_at.isoformat()
                 if audit.created_at
                 else None,
-                "changes": _formatted_changes(module, audit),
+                "changes": _formatted_changes(audit, labels, references, names),
             }
         )
     for comment in comments:
@@ -284,7 +405,7 @@ async def create_comment(
                 or parent.entity_id != record_id
             ):
                 raise errors.BadRequestError(msg="invalid parent comment")
-        mentions, ignored = await _resolve_mentions(module, payload.mentions)
+        mentions, ignored = await _resolve_mentions(module, payload.mentions, record_id)
         attachments = []
         if payload.attachment_ids:
             from app.modules.attachment_file.models import AttachmentFile
@@ -398,6 +519,9 @@ async def mentionable(
         )
     async with SessionLocal() as session:
         allowed = await _users_with_show(session, module, {row.id for row in users})
+    allowed = {
+        uid for uid in allowed if await _user_sees_record(module, record_id, uid)
+    }
     return [
         {"id": row.id, "name": row.user_name or row.login_name}
         for row in users

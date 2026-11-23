@@ -1364,12 +1364,14 @@ document and the current code:
   `LoaderStrategyException`).
 - P5-6: retention job (`notification.purge`, 90 days + 1000/user), browser SSE
   consumer with backoff, preferences UI, and recipient filtering by data scope.
-  Streams above `NOTIFY_MAX_STREAMS_PER_USER` still get 429.
+  Streams above `NOTIFY_MAX_STREAMS_PER_USER` close the oldest stream.
 - P5-7: timeline cursor is now `{created_at}|{last_audit_id}|{last_comment_id}`;
   the old timestamp-only cursor skipped rows that shared a second and
   `next_cursor` was never set when both sources overflowed one page. The panel
   gained filter tabs, load-more, @mention autocomplete, attachments, and
-  edit/delete.
+  edit/delete. Mentions (both on create and in `mentionable`) also check the
+  recipient's row-level data scope for the record, and change entries resolve
+  foreign-key ids to display names (≤ 100 per page).
 - P5-9: custom fields are searchable when the definition is `searchable` and
   readable; the dialect branch was dropped because
   `custom_data[key].as_string()` compiles correctly on both databases.

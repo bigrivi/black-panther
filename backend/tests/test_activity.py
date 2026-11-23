@@ -93,6 +93,62 @@ async def test_mentions_are_filtered_and_reported(client, make_user, login):
     assert denied.id not in ids
 
 
+async def test_mentions_respect_the_recipient_data_scope(client, make_user, login):
+    owner, headers = await _user(make_user, login, "act-owner")
+    scoped = await make_user("act-scoped", "act-scoped-pass", PERMS, data_scope=4)
+    toy_id = await _toy("activity-scope")
+    async with SessionLocal() as session:
+        await session.execute(
+            update(Toy).where(Toy.id == toy_id).values(created_by=owner.id)
+        )
+        await session.commit()
+
+    posted = await client.post(
+        f"/api/activity/toy/{toy_id}/comments",
+        headers=headers,
+        json={"body": "hi", "mentions": [scoped.id]},
+    )
+    assert posted.status_code == 200, posted.text
+    assert posted.json()["data"]["ignored_mentions"] == [scoped.id]
+
+    mentionable = await client.get(
+        f"/api/activity/toy/{toy_id}/mentionable?q=act-scoped",
+        headers=headers,
+    )
+    assert mentionable.status_code == 200, mentionable.text
+    assert scoped.id not in {row["id"] for row in mentionable.json()["data"]}
+
+
+async def test_change_entries_resolve_foreign_key_names(client, make_user, login):
+    _, headers = await _user(make_user, login, "act-fk")
+    toy_id = await _toy("activity-fk")
+    from app.modules.audit_log.models import AuditLog
+
+    async with SessionLocal() as session:
+        target = Position(name="activity-fk-target", code="activity-fk-target")
+        session.add(target)
+        await session.flush()
+        session.add(
+            AuditLog(
+                entity="toy",
+                entity_id=toy_id,
+                action="update",
+                actor_name="alice",
+                changes=[{"field": "position_id", "old": None, "new": target.id}],
+            )
+        )
+        await session.commit()
+        target_name = target.name
+
+    timeline = await client.get(
+        f"/api/activity/toy/{toy_id}?type=changes", headers=headers
+    )
+    assert timeline.status_code == 200, timeline.text
+    changes = timeline.json()["data"]["items"][0]["changes"]
+    assert changes[0]["label"] == "position"
+    assert changes[0]["new"] == target_name
+
+
 async def test_edit_window_and_delete_placeholder(client, make_user, login):
     _, headers = await _user(make_user, login, "act-editor")
     toy_id = await _toy()
