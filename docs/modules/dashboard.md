@@ -35,9 +35,11 @@ module service layer.
 `@mui/x-charts`. The editor loads modules from `GET /api/schema` and fields from
 the selected module's list schema: aggregate functions, numeric-only fields for
 `sum`/`avg`, group field plus a date bucket when the field is a date, and a
-multi-field picker for `table` (up to 8). The page starts in view mode: a toolbar
-`Edit` / `Done` toggle reveals the add, save, reset and per-widget size, move and
-remove controls. It also has an auto-refresh selector (off/30s/60s).
+multi-field picker for `table` (up to 8). Widget filters are added as rows:
+field, one of the whitelisted operators, and a value (omitted for `isnull` /
+`notnull`). The page starts in view mode: a toolbar `Edit` / `Done` toggle
+reveals the add, save, reset and per-widget size, move and remove controls. It
+also has an auto-refresh selector (off/30s/60s).
 `localStorage["dashboard.widgets"]` stays as the offline layout. Forbidden
 modules show a "No permission" placeholder, failed requests show an error
 placeholder.
@@ -45,7 +47,7 @@ placeholder.
 ## Not implemented
 
 - The `layout` JSON is stored but not read back; sizes live on widgets only.
-- The editor does not build `filter` conditions yet; a stored filter is kept and
-  still validated by the backend.
+- Filter values are sent as text; the backend coerces them to the column type
+  (`in` / `between` take comma-separated values).
 - Ordering uses up/down buttons, not drag and drop.
 - Themed `@mui/x-charts` uses MUI palette colors only.

@@ -27,12 +27,34 @@ interface WidgetConfig {
     size: "S" | "M" | "L";
     config: {
         module: string;
+        filter?: { field: string; op: string; value: string | null }[];
         aggregate?: { fn: string; field?: string | null };
         group_by?: { field: string; bucket?: string | null } | null;
         fields?: string[];
         limit?: number;
     };
 }
+
+interface FilterDraft {
+    field: string;
+    op: string;
+    value: string;
+}
+
+const FILTER_OPS = [
+    "eq",
+    "ne",
+    "gt",
+    "gte",
+    "lt",
+    "lte",
+    "in",
+    "between",
+    "cont",
+    "isnull",
+    "notnull",
+];
+const NO_VALUE_OPS = new Set(["isnull", "notnull"]);
 
 const STORAGE_KEY = "dashboard.widgets";
 const SIZE_COLUMNS: Record<WidgetConfig["size"], number> = {
@@ -156,6 +178,7 @@ export const DashboardPage = () => {
         group: "",
         bucket: "",
         fields: [] as string[],
+        filters: [] as FilterDraft[],
         size: "M" as WidgetConfig["size"],
     });
     const [modules, setModules] = useState<string[]>([]);
@@ -255,15 +278,24 @@ export const DashboardPage = () => {
 
     const add = () => {
         const id = `w${Date.now()}`;
+        const filter = form.filters
+            .filter((item) => item.field)
+            .map((item) => ({
+                field: item.field,
+                op: item.op,
+                value: NO_VALUE_OPS.has(item.op) ? null : item.value,
+            }));
         const config =
             form.type === "table"
                 ? {
                       module: form.module,
+                      filter,
                       fields: form.fields.slice(0, 8),
                       limit: 20,
                   }
                 : {
                       module: form.module,
+                      filter,
                       aggregate: {
                           fn: form.fn,
                           field:
@@ -294,6 +326,29 @@ export const DashboardPage = () => {
         [next[index], next[target]] = [next[target], next[index]];
         persist(next);
     };
+
+    const addFilter = () =>
+        setForm({
+            ...form,
+            filters: [
+                ...form.filters,
+                { field: fields[0]?.name ?? "", op: "eq", value: "" },
+            ],
+        });
+
+    const updateFilter = (index: number, patch: Partial<FilterDraft>) =>
+        setForm({
+            ...form,
+            filters: form.filters.map((item, position) =>
+                position === index ? { ...item, ...patch } : item
+            ),
+        });
+
+    const removeFilter = (index: number) =>
+        setForm({
+            ...form,
+            filters: form.filters.filter((_, position) => position !== index),
+        });
 
     const numericFields = fields.filter((field) => field.type === "number");
     const groupField = fields.find((field) => field.name === form.group);
@@ -451,6 +506,7 @@ export const DashboardPage = () => {
                                     group: "",
                                     bucket: "",
                                     fields: [],
+                                    filters: [],
                                 })
                             }
                         >
@@ -580,6 +636,80 @@ export const DashboardPage = () => {
                                 )}
                             </>
                         )}
+                        <Typography variant="caption" color="text.secondary">
+                            Filters
+                        </Typography>
+                        {form.filters.map((filter, index) => (
+                            <Stack
+                                key={index}
+                                direction="row"
+                                spacing={1}
+                                alignItems="center"
+                            >
+                                <Select
+                                    size="small"
+                                    displayEmpty
+                                    value={filter.field}
+                                    onChange={(e) =>
+                                        updateFilter(index, {
+                                            field: e.target.value,
+                                        })
+                                    }
+                                >
+                                    <MenuItem value="">Field</MenuItem>
+                                    {fields
+                                        .filter((field) => field.type)
+                                        .map((field) => (
+                                            <MenuItem
+                                                key={field.name}
+                                                value={field.name}
+                                            >
+                                                {field.label}
+                                            </MenuItem>
+                                        ))}
+                                </Select>
+                                <Select
+                                    size="small"
+                                    value={filter.op}
+                                    onChange={(e) =>
+                                        updateFilter(index, {
+                                            op: e.target.value,
+                                        })
+                                    }
+                                >
+                                    {FILTER_OPS.map((op) => (
+                                        <MenuItem key={op} value={op}>
+                                            {op}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                                {!NO_VALUE_OPS.has(filter.op) && (
+                                    <TextField
+                                        size="small"
+                                        label="Value"
+                                        value={filter.value}
+                                        onChange={(e) =>
+                                            updateFilter(index, {
+                                                value: e.target.value,
+                                            })
+                                        }
+                                    />
+                                )}
+                                <Button
+                                    size="small"
+                                    onClick={() => removeFilter(index)}
+                                >
+                                    ×
+                                </Button>
+                            </Stack>
+                        ))}
+                        <Button
+                            size="small"
+                            disabled={fields.length === 0}
+                            onClick={addFilter}
+                        >
+                            Add filter
+                        </Button>
                         <Select
                             size="small"
                             value={form.size}

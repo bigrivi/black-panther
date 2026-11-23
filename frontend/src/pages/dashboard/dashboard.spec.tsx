@@ -19,6 +19,9 @@ const stored = () =>
     JSON.parse(localStorage.getItem("dashboard.widgets") ?? "[]") as Array<{
         title: string;
         size: string;
+        config?: {
+            filter?: Array<{ field: string; op: string; value: string | null }>;
+        };
     }>;
 
 describe("dashboard editor", () => {
@@ -35,7 +38,9 @@ describe("dashboard editor", () => {
     it("shows an error placeholder and still renders other widgets", async () => {
         render(<DashboardPage />);
 
-        expect((await screen.findAllByText("Failed to load")).length).toBeGreaterThan(0);
+        expect(
+            (await screen.findAllByText("Failed to load")).length
+        ).toBeGreaterThan(0);
         expect(screen.getByText("Roles by data scope")).toBeTruthy();
         expect(screen.queryByRole("button", { name: "Add widget" })).toBeNull();
     });
@@ -61,9 +66,55 @@ describe("dashboard editor", () => {
                 expect.objectContaining({ widgets: expect.any(Array) })
             )
         );
-        const payload = vi.mocked(axiosInstance.post).mock.calls.find(
-            ([url]) => url === "/dashboards"
-        )?.[1] as { widgets: unknown[] };
+        const payload = vi
+            .mocked(axiosInstance.post)
+            .mock.calls.find(([url]) => url === "/dashboards")?.[1] as {
+            widgets: unknown[];
+        };
         expect(payload.widgets).toHaveLength(3);
+    });
+
+    it("adds a filter condition from the module schema", async () => {
+        vi.mocked(axiosInstance.get).mockImplementation((url: string) => {
+            if (url === "/schema")
+                return Promise.resolve({
+                    data: { data: [{ module: "role" }] },
+                });
+            if (url === "/schema/role")
+                return Promise.resolve({
+                    data: {
+                        data: {
+                            fields: [
+                                { name: "name", label: "Name", type: "text" },
+                            ],
+                        },
+                    },
+                });
+            return Promise.reject(new Error("no data"));
+        });
+        render(<DashboardPage />);
+        await screen.findAllByText("Failed to load");
+
+        fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+        fireEvent.click(screen.getByRole("button", { name: "Add widget" }));
+        await waitFor(() =>
+            expect(
+                (
+                    screen.getByRole("button", {
+                        name: "Add filter",
+                    }) as HTMLButtonElement
+                ).disabled
+            ).toBe(false)
+        );
+        fireEvent.click(screen.getByRole("button", { name: "Add filter" }));
+        fireEvent.change(screen.getByLabelText("Value"), {
+            target: { value: "admin" },
+        });
+        fireEvent.click(screen.getByRole("button", { name: "Add" }));
+
+        await waitFor(() => expect(stored()).toHaveLength(3));
+        expect(stored()[2].config?.filter).toEqual([
+            { field: "name", op: "eq", value: "admin" },
+        ]);
     });
 });
