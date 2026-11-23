@@ -58,4 +58,77 @@ describe("activity panel", () => {
 
         await waitFor(() => expect(input.value).toBe("@Alice "));
     });
+
+    it("edits and deletes an own comment", async () => {
+        vi.mocked(axiosInstance.get).mockResolvedValue({
+            data: {
+                data: {
+                    items: [
+                        {
+                            kind: "comment",
+                            id: "c1",
+                            comment_id: 7,
+                            author: "alice",
+                            body: "hi",
+                            created_at: "2026-01-01T00:00:00",
+                            can_edit: true,
+                            can_delete: true,
+                        },
+                    ],
+                    next_cursor: null,
+                },
+            },
+        });
+        vi.mocked(axiosInstance.put).mockResolvedValue({ data: {} });
+        vi.mocked(axiosInstance.delete).mockResolvedValue({ data: {} });
+        render(<ActivityPanel module="toy" id={1} />);
+
+        fireEvent.click(await screen.findByText("Edit"));
+        fireEvent.change(screen.getByDisplayValue("hi"), {
+            target: { value: "edited" },
+        });
+        fireEvent.click(screen.getByText("Save"));
+        await waitFor(() =>
+            expect(axiosInstance.put).toHaveBeenCalledWith(
+                "/activity/comments/7",
+                { body: "edited" }
+            )
+        );
+
+        fireEvent.click(screen.getByText("Delete"));
+        await waitFor(() =>
+            expect(axiosInstance.delete).toHaveBeenCalledWith(
+                "/activity/comments/7"
+            )
+        );
+    });
+
+    it("uploads an attachment and sends its id", async () => {
+        vi.mocked(axiosInstance.get).mockResolvedValue(timeline("hi"));
+        vi.mocked(axiosInstance.post).mockImplementation(async (url: string) =>
+            url === "/attachment_file/upload"
+                ? { data: { data: { id: 9, name: "note.txt" } } }
+                : { data: {} }
+        );
+        render(<ActivityPanel module="toy" id={1} />);
+
+        const file = new File(["hello"], "note.txt", { type: "text/plain" });
+        const input = document.querySelector(
+            'input[type="file"]'
+        ) as HTMLInputElement;
+        fireEvent.change(input, { target: { files: [file] } });
+        await screen.findByText("note.txt");
+
+        fireEvent.change(
+            screen.getByPlaceholderText("Write a comment (plain text)"),
+            { target: { value: "see file" } }
+        );
+        fireEvent.click(screen.getByText("Comment"));
+        await waitFor(() =>
+            expect(axiosInstance.post).toHaveBeenCalledWith(
+                "/activity/toy/1/comments",
+                expect.objectContaining({ attachment_ids: [9] })
+            )
+        );
+    });
 });
