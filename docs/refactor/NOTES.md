@@ -1405,7 +1405,8 @@ document and the current code:
   operators; Vitest covers add/reorder/save, a filter condition, the hidden edit
   controls and the error placeholder. Module, aggregate, field, date bucket and
   table columns come from the UI schema instead of free text; there is still no
-  drag and drop.
+  drag and drop. `widget_data` is guarded by the shared limiter (60/min, keyed
+  by client IP like the search endpoint, not by user id).
 - P5-9: `SEARCH_MAX_MODULES` moved to settings; the palette adds "New <module>"
   commands when the identity has `{module}:create`. It now groups Pages/
   Records/Actions, highlights the first match, shows a loading bar, and exposes

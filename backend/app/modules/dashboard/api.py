@@ -6,6 +6,7 @@ from fastapi import APIRouter, Body, Depends, Request
 
 from app.common.response import ResponseModel, response_base
 from app.common.security import AllowAuthenticated, DependsJwtAuth, DependsRBAC
+from app.common.security.rate_limit import rate_limit
 from app.database.core import SessionLocal
 from app.exception import errors
 
@@ -13,11 +14,17 @@ from .models import DashboardWidget
 from .service import widget_data
 
 router = APIRouter()
+widget_rate = rate_limit(60, 60, scope="dashboard_widget_data")
 
 
 @router.post(
     "/widget_data",
-    dependencies=[DependsJwtAuth, Depends(AllowAuthenticated()), DependsRBAC],
+    dependencies=[
+        DependsJwtAuth,
+        Depends(AllowAuthenticated()),
+        DependsRBAC,
+        Depends(widget_rate),
+    ],
     response_model=ResponseModel[dict],
 )
 async def widget_data_endpoint(

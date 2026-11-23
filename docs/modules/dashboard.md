@@ -19,6 +19,9 @@ module service layer.
     `DASHBOARD_CACHE_TTL_SECONDS`.
 - Settings: `DASHBOARD_CACHE_TTL_SECONDS`, `DASHBOARD_QUERY_TIMEOUT_SECONDS`
   (both enforced with `asyncio.wait_for`).
+- `POST /api/dashboard/widget_data` is limited by the shared limiter to 60
+  requests per minute; the limiter keys on the client IP (same helper as the
+  global search endpoint).
 - Time series (`group_by.bucket`) is rejected above 366 buckets.
 - Saved dashboards: `GET/POST /api/dashboards`, `PUT/DELETE /api/dashboards/{id}`
   (`dashboard:list/create/edit/delete`; editing someone else's needs
