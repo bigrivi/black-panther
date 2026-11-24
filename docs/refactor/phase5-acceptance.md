@@ -3,15 +3,15 @@
 - 分支：`refactor/full-refactor`
 - 提交范围：`e1584a0`（Phase 5 依赖）… `f7440d1`（P5-7 补强）
 - 数据库矩阵：MariaDB 本地 + PostgreSQL（socket 集群）
-- 结论：九个任务全部完成；双库全量 **428 passed / 7 skipped**，前端 **58 passed**，
+- 结论：九个任务全部完成；双库全量 **429 passed / 7 skipped**，前端 **58 passed**，
   `uv run check` 与双库 `alembic check` 通过。
 
 ## 总体验证
 
 | 项目 | 命令 | 结果 |
 |---|---|---|
-| 后端 MariaDB | `cd backend && .venv/bin/python -m pytest -q` | 428 passed, 7 skipped |
-| 后端 PostgreSQL | `TEST_DATABASE_URL='postgresql+asyncpg://postgres@/photinia_scope_test?host=<socket>' .venv/bin/python -m pytest -q` | 428 passed, 7 skipped |
+| 后端 MariaDB | `cd backend && .venv/bin/python -m pytest -q` | 429 passed, 7 skipped |
+| 后端 PostgreSQL | `TEST_DATABASE_URL='postgresql+asyncpg://postgres@/photinia_scope_test?host=<socket>' .venv/bin/python -m pytest -q` | 429 passed, 7 skipped |
 | Lint/格式 | `cd backend && uv run check` | 通过（332 files） |
 | 迁移（MariaDB） | `DATABASE_URL='mysql+aiomysql://root:***@127.0.0.1:3306/photinia_db_test' .venv/bin/alembic check` | No new upgrade operations |
 | 迁移（PostgreSQL） | `DATABASE_URL='postgresql+asyncpg://postgres@/alembic_pg_test?host=<socket>' .venv/bin/alembic check` | No new upgrade operations |
@@ -169,7 +169,7 @@ Phase 5 的导入导出、仪表盘、搜索依赖行级数据范围与自定义
     `{created_at}|{last_audit_id}|{last_comment_id}`；先经服务层加载记录。
   - 变更条目标签取自 UI schema；`password`/`custom_data` 仅显示“已变更”；
     外键批量解析显示名（每页 ≤ 100 个）。
-  - 评论 CRUD、编辑窗口、`activity:moderate`、纯文本存储、限流。
+  - 评论 CRUD、编辑窗口、`activity:moderate`、纯文本存储、按用户限流。
   - @提及校验用户存在/启用/`{module}:show`/记录级数据范围；`ignored_mentions`
     返回被忽略者；`mentionable` 只返回能看见该记录的用户。
   - 发布 `comment.created` / `comment.mentioned`。
@@ -195,7 +195,7 @@ Phase 5 的导入导出、仪表盘、搜索依赖行级数据范围与自定义
   - `dashboard` / `dashboard_widget`（迁移
     `20261121_d1e2f3a4b5c6_dashboards.py`）；S/M/L → 3/6/12 列。
   - `POST /api/dashboard/widget_data`：`{widget_id}` 或 `{config}`；`{module}:list`
-    前置，禁止返回 `status: "forbidden"` 且无数据。
+    前置，禁止返回 `status: "forbidden"` 且无数据；按用户限流 60 次/分钟。
   - 配置白名单校验：模块、字段、运算符、`sum/avg` 数值字段、日期分桶；
     无原始 SQL/表达式。
   - 日期分桶用方言分支（MariaDB `DATE_FORMAT`、PostgreSQL `date_trunc`）；
@@ -220,9 +220,10 @@ Phase 5 的导入导出、仪表盘、搜索依赖行级数据范围与自定义
 - 已完成：
   - `Field(searchable=...)` 与自定义字段 `searchable` 进入 UI schema；
     `__search_link__` 链接模板。
-  - `GET /api/search`：`q` ≥ 2、`%`/`_` 转义、大小写不敏感、软删除与数据权限
+  - `GET /api/search`：`q` 去空白后 ≥ 2（否则 400）、`%`/`_` 转义、大小写不敏感、
+    软删除与数据权限
     经服务层生效；每模块 5 条、单模块 1.5 秒超时、`SEARCH_MAX_MODULES` 并发上限、
-    超时标记 `partial`；限流 20 次/分钟；日志不写查询文本。
+    超时标记 `partial`；按用户限流 20 次/分钟；日志不写查询文本。
   - 前端 `Cmd/Ctrl+K`：Pages / Records / Actions 分组、防抖 200ms +
     `AbortController`、↑/↓/Enter/Esc、加载/空状态、首匹配高亮、
     `role="listbox"`/`aria-activedescendant`；页面与记录跳转、内置命令、
@@ -283,14 +284,18 @@ Phase 5 的导入导出、仪表盘、搜索依赖行级数据范围与自定义
 
 ## 需要人工决定
 
-1. 搜索短查询目前由 FastAPI 校验返回 **422**，规范验收写的是 **400**；是否改为
-   处理函数内显式 400？
-2. 搜索/仪表盘/评论限流沿用共享的按客户端 IP 计数器，规范写作“每用户”；是否
-   改为按用户 id（需扩展共享限流器）？
-3. 通知模板只有 `en`，规范未要求选择用户语言；是否引入用户 locale？
-4. 仪表盘 `layout` 是否要读回（当前只存不读，顺序由 `order` 决定）？
-5. 导入是否支持 `referenceArray`（当前明确不支持）？
-6. 开发库 `photinia_db` 的漂移是否修复（涉及删改索引/列，需先确认备份）。
+1. 通知模板只有 `en`，规范未要求选择用户语言；是否引入用户 locale？
+2. 仪表盘 `layout` 是否要读回（当前只存不读，顺序由 `order` 决定）？
+3. 导入是否支持 `referenceArray`（当前明确不支持）？
+4. 开发库 `photinia_db` 的漂移是否修复（涉及删改索引/列，需先确认备份）。
+
+已处理（原待决定项）：
+
+- 搜索短查询不再依赖 FastAPI 校验，处理函数内显式返回 **400**；`q` 去空白后
+  少于 2 个字符即拒绝，`tests/test_search.py` 断言 400。
+- 搜索 20 次/分、仪表盘 60 次/分、评论 30 次/分改为按用户 id 计数
+  （`rate_limit(..., per_user=True)`），`tests/test_rate_limit.py` 覆盖同一 IP
+  下不同用户互不影响。
 
 ## 破坏性变更与迁移说明
 

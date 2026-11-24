@@ -14,7 +14,7 @@ text; one reply level; soft-deleted comments stay visible as a placeholder.
 | `GET /api/activity/{module}/{id}/mentionable?q=` | `{module}:comment` | ≤ 10 users who may see the record; `q` ≥ 1 |
 | `POST /api/notification...` | — | `comment.created` / `comment.mentioned` publish through the outbox |
 
-Rate limit: `COMMENT_RATE_PER_MINUTE` (default 30/min per IP) on create and
+Rate limit: `COMMENT_RATE_PER_MINUTE` (default 30/min per user) on create and
 mention lookup. Excluded modules come from `ACTIVITY_EXCLUDE` (logs, event, task).
 
 Change entries resolve labels from the list UI schema; `password` and

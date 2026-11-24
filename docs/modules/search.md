@@ -6,8 +6,9 @@ engine.
 ## Backend
 
 - `Field(..., searchable=True)` is emitted as `searchable` in the UI schema.
-- `GET /api/search?q=&limit=` (authenticated, rate limit 20/min/IP):
-  - `q` ≥ 2; `%`, `_` and `\` are escaped and matched literally.
+- `GET /api/search?q=&limit=` (authenticated, rate limit 20/min per user):
+  - `q` must be at least 2 characters after trimming (short input returns 400);
+    `%`, `_` and `\` are escaped and matched literally.
   - Only modules the caller may `{module}:list` and that declare searchable
     fields are queried, at most `SEARCH_MAX_MODULES` (default 8).
   - Each module is limited to 5 rows and 1.5 s; a timeout sets `partial: true`.

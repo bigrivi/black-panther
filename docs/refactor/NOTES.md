@@ -1407,8 +1407,8 @@ document and the current code:
   operators; Vitest covers add/reorder/save, a filter condition, the hidden edit
   controls and the error placeholder. Module, aggregate, field, date bucket and
   table columns come from the UI schema instead of free text; there is still no
-  drag and drop. `widget_data` is guarded by the shared limiter (60/min, keyed
-  by client IP like the search endpoint, not by user id).
+  drag and drop. `widget_data` is guarded by the shared limiter (60/min per
+  user; `rate_limit(..., per_user=True)`).
 - P5-9: `SEARCH_MAX_MODULES` moved to settings; the palette adds "New <module>"
   commands when the identity has `{module}:create`. It now groups Pages/
   Records/Actions, highlights the first match, shows a loading bar, and exposes
@@ -1420,3 +1420,7 @@ document and the current code:
   column picker; the import dialog downloads the template and selects
   `skip_invalid` / `all_or_nothing`. The xlsx template adds an inline dropdown
   for select options.
+- Follow-up: the search, dashboard and comment limiters key on the user id
+  (`per_user=True`) instead of the client IP, and a search `q` shorter than two
+  characters after trimming returns 400 from the handler rather than a 422 from
+  FastAPI validation.
