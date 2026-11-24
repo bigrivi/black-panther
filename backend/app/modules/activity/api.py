@@ -21,7 +21,7 @@ from .service import (
 router = APIRouter()
 
 comment_rate = rate_limit(
-    settings.COMMENT_RATE_PER_MINUTE, 60, scope="activity_comment"
+    settings.COMMENT_RATE_PER_MINUTE, 60, scope="activity_comment", per_user=True
 )
 
 

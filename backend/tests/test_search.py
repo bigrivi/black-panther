@@ -50,8 +50,9 @@ async def test_special_characters_are_literal(_database):
 async def test_short_query_is_rejected(client, make_user, login):
     await make_user("search-user", "search-user-pass", ["parameter:list"])
     _, headers = await login("search-user", "search-user-pass")
-    response = await client.get("/api/search?q=a", headers=headers)
-    assert response.status_code == 422, response.text
+    for value in ("a", "   "):
+        response = await client.get("/api/search", params={"q": value}, headers=headers)
+        assert response.status_code == 400, response.text
 
 
 async def test_search_covers_searchable_custom_fields_only(_database, monkeypatch):

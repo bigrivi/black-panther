@@ -1,4 +1,4 @@
-"""Tests for the per-IP rate limiter dependency."""
+"""Tests for the rate limiter dependency."""
 
 import asyncio
 from types import SimpleNamespace
@@ -11,10 +11,11 @@ from app.common.security.rate_limit import rate_limit
 from app.exception.errors import TooManyRequestsError
 
 
-def _fake_request() -> SimpleNamespace:
+def _fake_request(user_id: int | None = None) -> SimpleNamespace:
     return SimpleNamespace(
         client=SimpleNamespace(host="1.2.3.4"),
         url=SimpleNamespace(path="/login"),
+        user=SimpleNamespace(id=user_id) if user_id is not None else None,
     )
 
 
@@ -45,6 +46,20 @@ def test_rate_limit_scopes_are_independent(fake_redis) -> None:
     async def scenario() -> None:
         await rate_limit(times=1, seconds=60, scope="a")(_fake_request())
         await rate_limit(times=1, seconds=60, scope="b")(_fake_request())
+
+    asyncio.run(scenario())
+
+
+def test_rate_limit_can_key_by_user(fake_redis) -> None:
+    async def scenario() -> None:
+        check = rate_limit(times=1, seconds=60, scope="search", per_user=True)
+        await check(_fake_request(1))
+        await check(_fake_request(2))
+        try:
+            await check(_fake_request(1))
+        except TooManyRequestsError:
+            return
+        raise AssertionError("expected TooManyRequestsError for the same user")
 
     asyncio.run(scenario())
 

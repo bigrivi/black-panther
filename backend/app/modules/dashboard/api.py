@@ -14,7 +14,7 @@ from .models import DashboardWidget
 from .service import widget_data
 
 router = APIRouter()
-widget_rate = rate_limit(60, 60, scope="dashboard_widget_data")
+widget_rate = rate_limit(60, 60, scope="dashboard_widget_data", per_user=True)
 
 
 @router.post(
