@@ -9,6 +9,8 @@ import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import List from "@mui/material/List";
 import Paper from "@mui/material/Paper";
+import SvgIcon from "@mui/material/SvgIcon";
+import Typography from "@mui/material/Typography";
 import {
     CanAccess,
     type TreeMenuItem,
@@ -16,16 +18,57 @@ import {
     useLink,
     useLogout,
     useMenu,
+    useRefineOptions,
     useTranslate,
     useWarnAboutChange,
 } from "@refinedev/core";
 import {
     RefineThemedLayoutSiderProps,
-    ThemedTitle,
     useThemedLayoutContext,
 } from "@refinedev/mui";
 
 import useStyles from "./styles";
+
+/**
+ * Sider title with a single anchor. `@refinedev/mui`'s ThemedTitle nests an
+ * MUI Link inside the router Link, which React flags as invalid <a> nesting.
+ */
+const SiderTitle: React.FC<{ collapsed?: boolean }> = ({ collapsed }) => {
+    const Link = useLink();
+    const {
+        title: { icon, text } = {},
+    } = useRefineOptions();
+    return (
+        <Link
+            to="/"
+            style={{
+                textDecoration: "none",
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+            }}
+        >
+            <SvgIcon
+                sx={{ height: "24px", width: "24px" }}
+                color="primary"
+            >
+                {icon}
+            </SvgIcon>
+            {!collapsed && (
+                <Typography
+                    variant="h6"
+                    fontWeight={700}
+                    color="text.primary"
+                    fontSize="inherit"
+                    textOverflow="ellipsis"
+                    overflow="hidden"
+                >
+                    {text}
+                </Typography>
+            )}
+        </Link>
+    );
+};
 
 export const AppSider: React.FC<RefineThemedLayoutSiderProps> = ({
     Title: TitleFromProps,
@@ -51,7 +94,7 @@ export const AppSider: React.FC<RefineThemedLayoutSiderProps> = ({
     const isExistAuthentication = useIsExistAuthentication();
     const { warnWhen, setWarnWhen } = useWarnAboutChange();
     const { mutate: mutateLogout } = useLogout();
-    const RenderToTitle = TitleFromProps ?? ThemedTitle;
+    const RenderToTitle = TitleFromProps ?? SiderTitle;
 
     const selectedKeyByPath = selectedKey
         .split("/")
