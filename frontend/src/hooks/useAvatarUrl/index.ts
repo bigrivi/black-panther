@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 
 import { API_URL } from "@/constants";
+import { IUser } from "@/interfaces";
 import axiosInstance from "@/libs/axios";
+import { useGetIdentity } from "@refinedev/core";
 
 const listeners = new Set<() => void>();
 
@@ -18,6 +20,15 @@ export const refreshAvatars = () => {
 export const useAvatarUrl = () => {
     const [version, setVersion] = useState(0);
     const [url, setUrl] = useState<string | null>(null);
+    const { data: identity } = useGetIdentity<IUser>();
+    // Known to have no avatar: skip the request (it would 404). An explicit
+    // refresh after saving a new avatar (version > 0) always fetches, because
+    // the cached identity may not have caught up yet.
+    const knownNone =
+        identity !== undefined &&
+        identity !== null &&
+        !identity.avatar_id &&
+        version === 0;
 
     useEffect(() => {
         const listener = () => setVersion((current) => current + 1);
@@ -28,6 +39,10 @@ export const useAvatarUrl = () => {
     }, []);
 
     useEffect(() => {
+        if (knownNone) {
+            setUrl(null);
+            return;
+        }
         let objectUrl: string | null = null;
         let cancelled = false;
         axiosInstance
@@ -50,7 +65,7 @@ export const useAvatarUrl = () => {
                 URL.revokeObjectURL(objectUrl);
             }
         };
-    }, [version]);
+    }, [version, knownNone]);
 
     return url;
 };
