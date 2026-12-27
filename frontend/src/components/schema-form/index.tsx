@@ -1,57 +1,46 @@
-import { IFieldSchema, Schema } from "@/interfaces";
 import { useMemo } from "react";
 import { UseFormReturn } from "react-hook-form";
+
+import { UiField, UiSchema } from "@/interfaces";
+import { useTranslate } from "@refinedev/core";
+
+import { isFieldHidden } from "../crud/overrides";
 import { Form, FormItem } from "../form";
+
 import { fieldFactory } from "./field-factory";
+import { labelOf } from "./registry";
 
 interface SchemaFormProps {
     formContext?: UseFormReturn;
-    schema: Schema;
+    schema: UiSchema;
 }
-
-const getRefSchema = (ref: string, schemaDefs: object) => {
-    return schemaDefs[ref.split("/").pop()!];
-};
 
 export const SchemaForm: React.FC<SchemaFormProps> = ({
     formContext,
     schema,
 }) => {
+    const t = useTranslate();
     const fields = useMemo(() => {
-        return Object.keys(schema.properties)
-            .sort((a, b) => {
-                const p1 = schema.properties[a].priority ?? 0;
-                const p2 = schema.properties[b].priority ?? 0;
-                return p2 - p1;
-            })
-            .map((key): IFieldSchema => {
-                const propertyData = schema?.properties[key];
-                const isArray = propertyData.type == "array";
-                return {
-                    ...propertyData,
-                    ...(isArray && {
-                        valueType: propertyData.valueType ?? "listTable",
-                        schema: getRefSchema(
-                            propertyData.items!.$ref,
-                            schema.$defs!
-                        ),
-                    }),
-                    name: key,
-                };
-            });
+        return [...schema.fields]
+            .filter((field) => !isFieldHidden(schema.module, field.name))
+            .sort((a, b) => b.priority - a.priority);
     }, [schema]);
 
     return (
         <Form formContext={formContext}>
-            {fields.map((field) => {
+            {fields.map((field: UiField) => {
                 return (
                     <FormItem
                         key={field.name}
-                        label={field.title}
-                        required={schema.required?.includes(field.name)}
+                        label={labelOf(field, t)}
+                        required={field.required}
                         htmlFor={field.name}
                     >
-                        {fieldFactory(field)}
+                        {fieldFactory({
+                            field,
+                            name: field.name,
+                            module: schema.module,
+                        })}
                     </FormItem>
                 );
             })}

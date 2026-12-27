@@ -1,0 +1,17 @@
+[
+  "text",
+  "textarea",
+  "password",
+  "switch",
+  "checkbox",
+  "checkboxGroup",
+  "select",
+  "multiSelect",
+  "listTable",
+  "reference",
+  "referenceNode",
+  "referenceArray",
+  "number",
+  "date",
+  "datetime"
+]

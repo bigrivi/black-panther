@@ -1,10 +1,11 @@
-from enum import IntEnum
-
 from enum import Enum as PyEnum
+from enum import IntEnum
 from typing import Any
+
 from sqlalchemy import TypeDecorator
-from sqlalchemy.dialects.mysql import TINYINT
 from sqlmodel import Field
+
+from app.common.model.types import TINY_INT
 
 
 class IntNameEnum(IntEnum):
@@ -26,6 +27,10 @@ class IntNameEnum(IntEnum):
             return NotImplemented
         return self.value != other.value
 
+    def __hash__(self) -> int:
+        # Defining ``__eq__`` drops the inherited hash; sets of scopes need it.
+        return hash(self.value)
+
     @classmethod
     def of_name(cls, name):
         for item in cls:
@@ -45,8 +50,7 @@ def IntEnumField(enum: Any, **kwargs: Any) -> Any:
 
 
 class IntEnumType(TypeDecorator):
-
-    impl = TINYINT
+    impl = TINY_INT
     cache_ok = True
 
     def __init__(self, enum_class: type[PyEnum] | None = None, *args, **kwargs) -> None:

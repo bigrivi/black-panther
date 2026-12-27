@@ -1,12 +1,14 @@
+import { FC, SyntheticEvent, useMemo } from "react";
+
 import { Search } from "@mui/icons-material";
 import {
-    AutocompleteProps,
     Autocomplete as MUIAutoComplete,
+    AutocompleteProps,
     styled,
     TextField,
 } from "@mui/material";
 import { useTranslate } from "@refinedev/core";
-import { FC, SyntheticEvent, useMemo } from "react";
+
 import { usePolicyProviderContext } from "../../context";
 type FilterProps = {
     onChange: (value: string[]) => void;

@@ -1,4 +1,9 @@
+import { FC } from "react";
+
 import { SchemaForm } from "@/components";
+import { ChangeHistoryButton } from "@/components/change-history";
+import { getModuleOverride } from "@/components/crud/overrides";
+import { ExtensionSlot } from "@/components/extension-points";
 import CloseIcon from "@mui/icons-material/Close";
 import {
     Button,
@@ -9,8 +14,8 @@ import {
     IconButton,
     Stack,
 } from "@mui/material";
-import { BaseKey, useTranslate } from "@refinedev/core";
-import { FC } from "react";
+import { BaseKey, useResource, useTranslate } from "@refinedev/core";
+
 import { useModuleForm } from "../../hooks/useModuleForm";
 
 type Props = {
@@ -20,8 +25,11 @@ type Props = {
 
 export const CrudDialogForm: FC<Props> = ({ action }) => {
     const t = useTranslate();
-    const { onClose, methods, saveButtonProps, schema, title } =
+    const { resource } = useResource();
+    const { id, onClose, methods, saveButtonProps, schema, title } =
         useModuleForm(action);
+    const panelsEnabled =
+        getModuleOverride(resource?.name)?.extensions?.panels !== false;
 
     return (
         <Dialog
@@ -48,9 +56,19 @@ export const CrudDialogForm: FC<Props> = ({ action }) => {
             </IconButton>
             <DialogContent dividers>
                 {schema && <SchemaForm schema={schema} formContext={methods} />}
+                {action === "edit" &&
+                    id !== undefined &&
+                    panelsEnabled && (
+                        <ExtensionSlot
+                            name="record.panels"
+                            module={resource?.name ?? ""}
+                            id={id}
+                        />
+                    )}
             </DialogContent>
             <DialogActions>
-                <Stack direction="row">
+                <Stack direction="row" spacing={1}>
+                    {action === "edit" && <ChangeHistoryButton />}
                     <Button onClick={onClose}>{t("buttons.cancel")}</Button>
                     <Button
                         {...saveButtonProps}

@@ -1,5 +1,7 @@
-import type { CrudFilters, CrudFilter } from "@refinedev/core";
+import type { CrudFilter,CrudFilters } from "@refinedev/core";
+
 import { BetterCRUDQuery, SCondition } from "../types";
+
 import { mapOperator } from "./mapOperator";
 
 function isEmpty(value: any) {

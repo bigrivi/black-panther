@@ -1,7 +1,7 @@
--- Add business fields to the operation log table: business description,
--- operation type and business object identifier.
--- For a fresh database just import backend/data.sql; this file is only needed
--- for existing databases.
+-- Historical, pre-Alembic migration: adds business fields to the operation log.
+-- Kept only for databases created before Alembic was introduced; the initial
+-- Alembic revision already contains these columns, so new databases do not need
+-- this file. Run `alembic upgrade head` instead.
 ALTER TABLE `sys_operation_log`
   ADD COLUMN `operation_desc` varchar(255) DEFAULT NULL
     COMMENT 'Business description, e.g. create user; distinct from title (endpoint description)' AFTER `device`,

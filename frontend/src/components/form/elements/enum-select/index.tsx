@@ -1,5 +1,7 @@
-import { useAutocomplete } from "@refinedev/mui";
 import { FieldPath, FieldValues, UseControllerProps } from "react-hook-form";
+
+import { useAutocomplete } from "@refinedev/mui";
+
 import AutocompleteElement from "../autocomplete";
 
 export type EnumSelectElementProps<
@@ -48,7 +50,7 @@ const EnumSelectElement = <
 
     return (
         <AutocompleteElement
-            options={autocompleteProps.options}
+            options={autocompleteProps.options as any}
             name={name}
             required={required}
             rules={rules}

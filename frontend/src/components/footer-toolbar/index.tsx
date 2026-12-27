@@ -1,5 +1,6 @@
-import { alpha, darken, lighten, styled } from "@mui/material";
 import type { FC, PropsWithChildren } from "react";
+
+import { alpha, darken, lighten, styled } from "@mui/material";
 
 type Props = {
     children?: React.ReactNode;

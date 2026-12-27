@@ -1,3 +1,5 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+
 import { FooterToolbar, RefineListView } from "@/components";
 import { IResource, IRole } from "@/interfaces";
 import { Save } from "@mui/icons-material";
@@ -10,7 +12,7 @@ import {
     useList,
     useTranslate,
 } from "@refinedev/core";
-import { useEffect, useMemo, useRef, useState } from "react";
+
 import { Filter } from "./components/filter";
 import { FlattenEditor } from "./components/flatten-editor";
 import { NestedEditor } from "./components/nested-editor";

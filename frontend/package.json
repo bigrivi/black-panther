@@ -1,15 +1,17 @@
 {
-    "name": "twenty-pants-boil",
+    "name": "black-panther-frontend",
     "version": "0.1.0",
     "private": true,
     "type": "module",
     "dependencies": {
-        "@emotion/react": "^11.14.0",
-        "@emotion/styled": "^11.14.0",
-        "@mui/icons-material": "^7.1.0",
+        "@emotion/react": "^11.13.5",
+        "@emotion/styled": "^11.13.5",
+        "@mui/icons-material": "^6.4.11",
         "@mui/lab": "^6.0.0-beta.14",
-        "@mui/material": "^7.1.0",
-        "@mui/x-date-pickers": "^8.4.0",
+        "@mui/material": "^6.4.11",
+        "@mui/system": "^6.4.11",
+        "@mui/x-charts": "^7.29.1",
+        "@mui/x-date-pickers": "^7.29.4",
         "@mui/x-tree-view": "^7.0.0",
         "@refinedev/cli": "^2.16.21",
         "@refinedev/core": "^4.47.1",
@@ -18,8 +20,8 @@
         "@refinedev/mui": "^6.0.0",
         "@refinedev/react-hook-form": "^4.8.14",
         "@refinedev/react-router": "^1.0.0",
-        "@refinedev/simple-rest": "^5.0.1",
         "autosuggest-highlight": "^3.3.4",
+        "axios": "^1.21.1",
         "classnames": "^2.5.1",
         "i18next": "^24.2.3",
         "i18next-browser-languagedetector": "^8.0.4",
@@ -38,6 +40,7 @@
         "tss-react": "^4.9.18"
     },
     "devDependencies": {
+        "@testing-library/react": "^16.3.3",
         "@types/node": "^18.16.2",
         "@types/react": "^18.0.0",
         "@types/react-dom": "^18.0.0",
@@ -49,13 +52,17 @@
         "eslint-plugin-react-hooks": "^4.6.0",
         "eslint-plugin-react-refresh": "^0.3.4",
         "eslint-plugin-simple-import-sort": "^12.1.1",
+        "jsdom": "^31.0.1",
         "typescript": "^5.4.2",
-        "vite": "^4.3.1"
+        "vite": "^4.3.1",
+        "vitest": "^2.1.9"
     },
     "scripts": {
         "dev": "refine dev",
         "build": "tsc && refine build",
         "start": "refine start",
+        "lint": "eslint src --ext .ts,.tsx",
+        "test": "vitest run",
         "refine": "refine"
     },
     "browserslist": {

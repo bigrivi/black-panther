@@ -1,4 +1,5 @@
 import type { CrudSorting } from "@refinedev/core";
+
 import { BetterCRUDQuery } from "../types";
 
 export const handleSort = (query: BetterCRUDQuery, sorters?: CrudSorting) => {

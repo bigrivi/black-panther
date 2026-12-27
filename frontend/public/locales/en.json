@@ -9,7 +9,16 @@
         "system.resource": "Resource",
         "system.policy": "Policy",
         "system.enum": "Enum",
-        "system.parameterSetting": "Parameter Setting"
+        "system.parameterSetting": "Parameter Setting",
+        "business": "Business Modules",
+        "system.loginLog": "Login Log",
+        "system.operationLog": "Operation Log",
+        "system.auditLog": "Audit Log",
+        "system.onlineUser": "Online Users",
+        "system.attachment": "Files",
+        "system.job": "Scheduled Jobs",
+        "system.announcement": "Announcements",
+        "system.monitor": "Monitor"
     },
     "pages": {
         "login": {
@@ -128,7 +137,30 @@
         "placeholder": "Search"
     },
     "errors": {
-        "required": "This field is required"
+        "required": "This field is required",
+        "auth": {
+            "invalid_credentials": "Invalid username or password",
+            "captcha_expired": "The captcha expired, please get a new one",
+            "captcha_invalid": "The captcha is incorrect",
+            "account_inactive": "This account is not activated, please contact an administrator",
+            "account_locked": "The account is locked, please try again later",
+            "not_authenticated": "Please sign in first",
+            "token_expired": "Your session expired, please sign in again",
+            "token_invalid": "Invalid session, please sign in again"
+        },
+        "permission": {
+            "denied": "You do not have permission to do that"
+        },
+        "request": {
+            "rate_limited": "Too many requests, please try again later",
+            "duplicate_submit": "Duplicate submit, please do not resend"
+        },
+        "user": {
+            "avatar_invalid": "The avatar must be an image you uploaded"
+        },
+        "role": {
+            "not_found": "The role does not exist"
+        }
     },
     "warnWhenUnsavedChanges": "Are you sure you want to leave? You have unsaved changes.",
     "notifications": {
@@ -152,7 +184,12 @@
         "createdAt": "Created At"
     },
     "dashboard": {
-        "title": "Dashboard"
+        "title": "Dashboard",
+        "welcome": "Welcome, {{name}}",
+        "roles": "Roles",
+        "lastLogin": "Last login",
+        "never": "Never",
+        "none": "None"
     },
     "common": {
         "deleteConfirm": {
@@ -172,7 +209,9 @@
             "department": "Department",
             "roles": "Roles",
             "positions": "Positions",
-            "gender": "Gender"
+            "gender": "Gender",
+            "phone": "Phone",
+            "avatar": "Avatar"
         },
         "actions": {
             "add": "Create User",
@@ -187,7 +226,14 @@
         "fields": {
             "name": "Role Name",
             "code": "Role Code",
-            "description": "Description"
+            "description": "Description",
+            "data_scope": "Data Scope"
+        },
+        "dataScope": {
+            "all": "All data",
+            "department_and_below": "Own department and below",
+            "department": "Own department",
+            "self": "Own records"
         },
         "actions": {
             "add": "Create Role",
@@ -298,10 +344,255 @@
         },
         "unSaveChangesCounts": "{{changedCount}} unsaved changes"
     },
-    "toy": {
+    "logs": {
+        "fields": {
+            "loginTime": "Login Time",
+            "operationTime": "Operation Time",
+            "userName": "User",
+            "ip": "IP",
+            "browser": "Browser",
+            "os": "OS",
+            "device": "Device",
+            "status": "Status",
+            "msg": "Message",
+            "method": "Method",
+            "path": "Path",
+            "title": "Title",
+            "code": "Code",
+            "costTime": "Cost",
+            "args": "Arguments"
+        },
+        "status": {
+            "success": "Success",
+            "failure": "Failure"
+        },
+        "detail": {
+            "title": "Operation Log Detail"
+        }
+    },
+    "profile": {
+        "title": "My Profile",
+        "tabs": {
+            "basic": "Basic Info",
+            "password": "Change Password",
+            "loginLogs": "Login History",
+            "sessions": "Online Sessions",
+            "tokens": "Access Tokens",
+            "preferences": "Preferences"
+        },
+        "fields": {
+            "userName": "User Name",
+            "email": "Email",
+            "phone": "Phone",
+            "gender": "Gender",
+            "oldPassword": "Current Password",
+            "newPassword": "New Password",
+            "confirmPassword": "Confirm Password"
+        },
         "actions": {
-            "add": "Create Toy",
-            "edit": "Edit Toy"
+            "uploadAvatar": "Upload Avatar"
+        },
+        "messages": {
+            "saved": "Profile saved",
+            "saveFailed": "Could not save the profile",
+            "avatarSaved": "Avatar updated",
+            "passwordChanged": "Password changed",
+            "passwordFailed": "Could not change the password"
+        },
+        "tokens": {
+            "createTitle": "Create Access Token",
+            "createdTitle": "Token Created",
+            "createdHint": "Copy this token now. It is shown only once and cannot be retrieved again.",
+            "revokeConfirm": "Revoke this token? Programs using it will stop working immediately.",
+            "revoked": "Token revoked",
+            "revokeFailed": "Could not revoke the token",
+            "createFailed": "Could not create the token",
+            "fields": {
+                "name": "Name",
+                "prefix": "Prefix",
+                "createdAt": "Created",
+                "expiresAt": "Expires",
+                "lastUsedAt": "Last Used",
+                "actions": "Actions"
+            },
+            "actions": {
+                "create": "Create",
+                "cancel": "Cancel",
+                "done": "Done",
+                "revoke": "Revoke"
+            }
+        },
+        "preferences": {
+            "primaryColor": "Theme color",
+            "default": "Default",
+            "tabs": "Page tabs",
+            "tabsHint": "Show a tab for every page you opened. Turn off to hide the tab bar."
+        }
+    },
+    "audit": {
+        "history": {
+            "button": "Change History",
+            "title": "Change History",
+            "empty": "No changes recorded"
+        },
+        "detail": {
+            "title": "Audit Log Detail"
+        },
+        "fields": {
+            "createdAt": "Time",
+            "entity": "Entity",
+            "entityId": "Record ID",
+            "action": "Action",
+            "actor": "Actor",
+            "traceId": "Trace ID",
+            "changes": "Changes"
+        },
+        "actions": {
+            "create": "Create",
+            "update": "Update",
+            "delete": "Delete"
+        },
+        "actors": {
+            "human": "User",
+            "agent": "Agent",
+            "system": "System"
+        }
+    },
+    "sessions": {
+        "current": "This device",
+        "kick": "Log this device out",
+        "kickConfirm": "Log this device out? It will have to sign in again.",
+        "kicked": "Session revoked",
+        "kickFailed": "Could not revoke the session",
+        "fields": {
+            "lastSeen": "Last Active"
+        }
+    },
+    "attachments": {
+        "fields": {
+            "name": "File",
+            "size": "Size",
+            "type": "Type",
+            "author": "Uploaded By",
+            "status": "Status",
+            "createdAt": "Uploaded At"
+        },
+        "used": "In use",
+        "unused": "Unused",
+        "preview": "Preview",
+        "download": "Download",
+        "downloadFailed": "Download failed"
+    },
+    "announcements": {
+        "title": "Announcements",
+        "createTitle": "New announcement",
+        "editTitle": "Edit announcement",
+        "pinned": "Pinned",
+        "fields": {
+            "title": "Title",
+            "body": "Body",
+            "pinned": "Pinned",
+            "scope": "Scope",
+            "scopeIds": "Scope IDs",
+            "createdAt": "Published"
+        },
+        "scope": {
+            "all": "Everyone",
+            "department": "Departments",
+            "users": "Users"
+        },
+        "scopeIdsHelp": "Comma-separated department or user IDs",
+        "actions": {
+            "read": "Mark read"
+        },
+        "messages": {
+            "failed": "Could not save the announcement"
+        }
+    },
+    "monitor": {
+        "server": {
+            "title": "Server",
+            "hostname": "Hostname",
+            "platform": "Platform",
+            "python": "Python",
+            "cpuCount": "CPU cores",
+            "loadAverage": "Load average",
+            "processMemory": "Process memory",
+            "processUptime": "Process uptime (s)",
+            "disk": "Disk"
+        },
+        "cache": {
+            "title": "Cache (Redis)",
+            "unavailable": "Cache is unavailable",
+            "version": "Version",
+            "uptime": "Uptime (s)",
+            "memory": "Used memory",
+            "clients": "Connected clients",
+            "ops": "Ops/sec",
+            "keys": "Keys",
+            "hits": "Keyspace hits",
+            "misses": "Keyspace misses"
+        }
+    },
+    "jobs": {
+        "fields": {
+            "jobId": "Job",
+            "crontab": "Cron",
+            "nextRunAt": "Next Run",
+            "enabled": "Enabled",
+            "lastRunAt": "Last Run",
+            "lastStatus": "Last Result"
+        },
+        "status": {
+            "success": "Success",
+            "failure": "Failure",
+            "skipped": "Skipped"
+        },
+        "actions": {
+            "editCron": "Edit",
+            "run": "Run now",
+            "logs": "Run logs"
+        },
+        "cron": {
+            "title": "Edit the cron expression",
+            "help": "Five fields: minute hour day month weekday, e.g. 30 4 * * * is 04:30 daily",
+            "preset": "Preset",
+            "presetPlaceholder": "Pick a preset (optional)",
+            "presets": {
+                "everyMinute": "Every minute",
+                "hourly": "Hourly on the hour",
+                "dailyMidnight": "Daily at midnight",
+                "weeklyMonday": "Weekly on Monday 00:00",
+                "monthlyFirst": "Monthly on the 1st at 00:00"
+            }
+        },
+        "logs": {
+            "title": "Run logs: {{job}}",
+            "empty": "No runs recorded"
+        },
+        "messages": {
+            "saved": "Job saved",
+            "saveFailed": "Could not save the job",
+            "cronInvalid": "Invalid cron expression",
+            "runFailed": "Could not run the job"
+        }
+    },
+    "tabs": {
+        "close": "Close",
+        "closeOthers": "Close other tabs",
+        "refresh": "Refresh current page"
+    },
+    "taskIndicator": {
+        "title": "Background tasks",
+        "empty": "No tasks yet",
+        "cancel": "Cancel",
+        "download": "Download",
+        "status": {
+            "queued": "Queued",
+            "running": "Running",
+            "succeeded": "Done",
+            "failed": "Failed",
+            "canceled": "Canceled"
         }
     }
 }

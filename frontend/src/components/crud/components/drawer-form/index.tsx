@@ -1,8 +1,10 @@
+import { FC } from "react";
+
 import { SchemaForm } from "@/components";
 import { Drawer, DrawerContent, DrawerFooter } from "@/components/drawer";
 import { Button, Stack } from "@mui/material";
 import { BaseKey, useTranslate } from "@refinedev/core";
-import { FC } from "react";
+
 import { useModuleForm } from "../../hooks/useModuleForm";
 
 type Props = {

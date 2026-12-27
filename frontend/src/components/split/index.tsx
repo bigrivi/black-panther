@@ -1,5 +1,5 @@
-import classNames from "classnames";
 import { FC, PropsWithChildren, useRef, useState } from "react";
+import classNames from "classnames";
 import { createPortal } from "react-dom";
 import RSplit from "react-split";
 

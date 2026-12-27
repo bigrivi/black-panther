@@ -1,6 +1,12 @@
-import { Nullable, Schema, SchemeDataType } from "@/interfaces";
+import { useEffect, useMemo } from "react";
+import { UseFormReturn } from "react-hook-form";
+import { useSearchParams } from "react-router";
+
+import { defaultValueOf } from "@/components/schema-form/registry";
+import { Nullable, UiSchema } from "@/interfaces";
 import { confirm } from "@/utils/confirm";
 import {
+    BaseKey,
     HttpError,
     useCustom,
     useGetToPath,
@@ -10,45 +16,14 @@ import {
     useWarnAboutChange,
 } from "@refinedev/core";
 import { useForm } from "@refinedev/react-hook-form";
-import { useEffect, useMemo } from "react";
-import { UseFormReturn } from "react-hook-form";
-import { useSearchParams } from "react-router";
 
-const guessDefaultValue = (fieldKey: string, schema: Schema) => {
-    const property = schema.properties[fieldKey];
-    if (typeof property.default != "undefined" && property.default != null) {
-        return property.default;
-    }
-    let type: SchemeDataType | undefined = undefined;
-    if (property.type) {
-        type = property.type;
-    } else if (property.anyOf) {
-        const refItem = property.anyOf.find((ele) => ele.$ref);
-        if (refItem) {
-            const refSchema = schema.$defs![refItem.$ref!.split("/").pop()!];
-            type = refSchema.type;
-        } else {
-            const typeItem = property.anyOf.find((ele) => ele.type != "null");
-            if (typeItem) {
-                type = typeItem.type;
-            }
-        }
-    }
-    const typeDefaultMap: Record<SchemeDataType, any> = {
-        array: [],
-        boolean: false,
-        integer: null,
-        null: null,
-        object: null,
-        string: "",
-    };
-    if (type) {
-        return typeDefaultMap[type];
-    }
-    return null;
-};
+// Side effect: registers the built-in field types, so defaultValueOf works
+// even when this hook is used without rendering a SchemaForm first.
+import "@/components/schema-form/field-types";
+
 interface UseModuleFormHookResult {
-    schema?: Schema;
+    schema?: UiSchema;
+    id?: BaseKey;
     onClose: () => void;
     methods: UseFormReturn;
     title: string;
@@ -66,7 +41,7 @@ export const useModuleForm = (
     const { resource } = useResource();
     const go = useGo();
     const { warnWhen, setWarnWhen } = useWarnAboutChange();
-    const { data: schemaData } = useCustom<Schema>({
+    const { data: schemaData } = useCustom<UiSchema>({
         url: `schema/${resource?.name}`,
         method: "get",
         config: {
@@ -80,12 +55,13 @@ export const useModuleForm = (
 
     const defaultValues = useMemo(() => {
         if (schema) {
-            return Object.keys(schema.properties).reduce((acc, key) => {
-                return {
+            return schema.fields.reduce(
+                (acc, field) => ({
                     ...acc,
-                    [key]: guessDefaultValue(key, schema),
-                };
-            }, {});
+                    [field.name]: defaultValueOf(field),
+                }),
+                {}
+            );
         }
         return {};
     }, [schema]);
@@ -146,11 +122,21 @@ export const useModuleForm = (
         }
         back();
     };
+    const resourceName = resource?.name ?? "";
+    const moduleTitle = t(`${resourceName}.title`, {
+        defaultValue: resourceName,
+    });
+    // Fall back to "<generic action> <module>" when the module has no title key.
     const title = id
-        ? t(`${resource?.name}.actions.edit`)
-        : t(`${resource?.name}.actions.add`);
+        ? t(`${resourceName}.actions.edit`, {
+              defaultValue: `${t("actions.edit")} ${moduleTitle}`,
+          })
+        : t(`${resourceName}.actions.add`, {
+              defaultValue: `${t("actions.create")} ${moduleTitle}`,
+          });
     return {
         schema,
+        id,
         onClose,
         methods,
         saveButtonProps,

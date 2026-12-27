@@ -1,4 +1,3 @@
-import { BaseRecord } from "@refinedev/core";
 import { useEffect } from "react";
 import {
     FieldPath,
@@ -6,6 +5,9 @@ import {
     useFormContext,
     useWatch,
 } from "react-hook-form";
+
+import { BaseRecord } from "@refinedev/core";
+
 import MultiSelectElement, { MultiSelectElementProps } from "../multi-select";
 
 export type SelectArrayElementProps<

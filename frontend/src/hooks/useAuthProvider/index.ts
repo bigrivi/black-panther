@@ -1,7 +1,9 @@
-import type { AuthProvider } from "@refinedev/core";
-import { AxiosInstance } from "axios";
 import { useCallback, useState } from "react";
-import { API_URL, TOKEN_KEY } from "../../constants";
+import { AxiosInstance } from "axios";
+
+import type { AuthProvider } from "@refinedev/core";
+
+import { API_URL, REFRESH_TOKEN_KEY, TOKEN_KEY } from "../../constants";
 
 interface AuthProviderHookResult {
     authProvider: AuthProvider;
@@ -32,6 +34,7 @@ export const useAuthProvider = (
                     }
                 );
                 localStorage.setItem(TOKEN_KEY, data.access_token);
+                localStorage.setItem(REFRESH_TOKEN_KEY, data.refresh_token);
                 return {
                     success: true,
                     redirectTo: "/",
@@ -39,17 +42,27 @@ export const useAuthProvider = (
             } catch (error: any) {
                 return {
                     success: false,
-                    unlockDate: error.response.data.data?.unlock_date,
+                    unlockDate: error.response?.data?.data?.unlock_date,
                     error: {
                         name: "LoginError",
-                        message: error.response.data.msg,
+                        // Translated by the axios interceptor (P4-14).
+                        message:
+                            error.message ?? error.response?.data?.msg ?? "",
                     },
                 };
             }
         },
         logout: async () => {
+            try {
+                await axiosInstance.post(`${API_URL}/auth/logout`, {
+                    refresh_token: localStorage.getItem(REFRESH_TOKEN_KEY),
+                });
+            } catch {
+                // Best effort: clear local state even if the server call fails.
+            }
             setUser(null);
             localStorage.removeItem(TOKEN_KEY);
+            localStorage.removeItem(REFRESH_TOKEN_KEY);
             return {
                 success: true,
                 redirectTo: "/login",

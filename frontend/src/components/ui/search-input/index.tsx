@@ -1,3 +1,6 @@
+import React, { FC, useRef, useState } from "react";
+import classNames from "classnames";
+
 import { CloseOutlined } from "@mui/icons-material";
 import Search from "@mui/icons-material/Search";
 import {
@@ -6,8 +9,6 @@ import {
     InputAdornment,
     OutlinedInput,
 } from "@mui/material";
-import classNames from "classnames";
-import React, { FC, useRef, useState } from "react";
 
 interface SearchInputProps {
     value: string;

@@ -1,23 +1,83 @@
-from uuid import uuid4
-import hashlib
-import random
-import time
-from typing import List, TypeVar, Callable, Optional
-import json
-import re
 import datetime
-from decimal import Decimal, ROUND_HALF_UP
-from app.extensions.redis import redis_client, incr_value
+import hashlib
+import json
+import random
+import re
+import time
+from collections.abc import Callable
+from decimal import ROUND_HALF_UP, Decimal
+from typing import TypeVar
+from uuid import uuid4
 
-FindType = TypeVar('FindType')
+from app.extensions.redis import incr_value, redis_client
+
+FindType = TypeVar("FindType")
 
 
-uuidChars = ("a", "b", "c", "d", "e", "f",
-             "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s",
-             "t", "u", "v", "w", "x", "y", "z", "0", "1", "2", "3", "4", "5",
-             "6", "7", "8", "9", "A", "B", "C", "D", "E", "F", "G", "H", "I",
-             "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V",
-             "W", "X", "Y", "Z")
+uuidChars = (
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h",
+    "i",
+    "j",
+    "k",
+    "l",
+    "m",
+    "n",
+    "o",
+    "p",
+    "q",
+    "r",
+    "s",
+    "t",
+    "u",
+    "v",
+    "w",
+    "x",
+    "y",
+    "z",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "S",
+    "T",
+    "U",
+    "V",
+    "W",
+    "X",
+    "Y",
+    "Z",
+)
 
 
 def gen_uuid():
@@ -25,46 +85,46 @@ def gen_uuid():
 
 
 def get_timestamp():
-    '''
+    """
     Get 13-digit unix timestamp, to milliseconds
-    '''
+    """
     return int(round(time.time() * 1000))
 
 
 def gen_id():
     rnd = random.randint(100000, 999999)
-    return str(get_timestamp())+str(rnd)
+    return str(get_timestamp()) + str(rnd)
 
 
 def gen_id_by_rnd(rnd):
-    return str(get_timestamp())+str(rnd)
+    return str(get_timestamp()) + str(rnd)
 
 
 def gen_rnd_list(count):
-    '''
+    """
     Generate a list of 6-digit random numbers
-    '''
+    """
     return random.sample(range(100000, 999999), count)
 
 
 def gen_app_secret():
     data = uuid4().hex
     md5 = hashlib.md5()
-    md5.update(data.encode(encoding='UTF-8'))
+    md5.update(data.encode(encoding="UTF-8"))
     return md5.hexdigest()
 
 
 def short_uuid():
-    uuid = str(uuid4()).replace('-', '')
-    result = ''
-    for i in range(0, 8):
-        sub = uuid[i * 4: i * 4 + 4]
+    uuid = str(uuid4()).replace("-", "")
+    result = ""
+    for i in range(8):
+        sub = uuid[i * 4 : i * 4 + 4]
         x = int(sub, 16)
         result += uuidChars[x % 0x3E]
     return result
 
 
-def find(data: List[FindType], fun: Callable[[FindType], bool]) -> FindType:
+def find(data: list[FindType], fun: Callable[[FindType], bool]) -> FindType:
     for item in data:
         if fun(item):
             return item
@@ -79,7 +139,7 @@ def hum_convert(value):
         value = value / size
 
 
-def drop_duplicates(data_list: List, check_fn) -> List:
+def drop_duplicates(data_list: list, check_fn) -> list:
     unique_list = []
     for item in data_list:
         exist = find(unique_list, lambda x: check_fn(x, item))
@@ -116,30 +176,33 @@ def round2(number, ndigits: int = 0):
         return 0
     decimal = "0"
     if ndigits > 0:
-        decimal = "0."+'0' * ndigits
+        decimal = "0." + "0" * ndigits
     n = float(Decimal(str(number)).quantize(Decimal(decimal), ROUND_HALF_UP))
     if ndigits == 0:
         return round(n)
     return n
 
 
-async def generate_seq_numbers(cache_prefix: str, prefix: str, count: int, fmt: str = "%08d") -> List[str]:
+async def generate_seq_numbers(
+    cache_prefix: str, prefix: str, count: int, fmt: str = "%08d"
+) -> list[str]:
     async with redis_client.lock("generate_seq_numbers"):
         bill_nos = []
         for _ in range(count):
             incr_no = await incr_value(f"{cache_prefix}", fmt=fmt)
-            bill_nos.append(prefix+incr_no)
+            bill_nos.append(prefix + incr_no)
         return bill_nos
 
 
 def format_sum_formula(formula):
     if "=SUM" not in formula:
         return formula
-    RE_VAR_PATTERN = r'(\w*!*[A-Za-z]{1,3}\d+):(\w*!*[A-Za-z]{1,3}\d+)'
+    RE_VAR_PATTERN = r"(\w*!*[A-Za-z]{1,3}\d+):(\w*!*[A-Za-z]{1,3}\d+)"
 
     def replace_fn(matched):
         addr_str = matched.group(0)
         first, second = addr_str.split(":")
-        return first+":"+second.split("!")[1]
+        return first + ":" + second.split("!")[1]
+
     new_formula = re.sub(RE_VAR_PATTERN, replace_fn, formula)
     return new_formula

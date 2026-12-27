@@ -1,5 +1,7 @@
-import { IResource, IRole } from "@/interfaces";
 import { createContext, useContext } from "react";
+
+import { IResource, IRole } from "@/interfaces";
+
 import { SelectedRoleActionsMap } from "./types";
 
 type PolicyProviderType = {

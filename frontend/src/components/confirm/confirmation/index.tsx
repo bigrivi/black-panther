@@ -1,4 +1,5 @@
 import { confirmable, ConfirmDialog as RConfirmDialog } from "react-confirm";
+
 import { ConfirmDialog } from "../dialog";
 
 export interface Props {

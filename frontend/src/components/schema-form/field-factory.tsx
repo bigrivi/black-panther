@@ -1,143 +1,67 @@
-import { IFieldSchema } from "@/interfaces";
-import { Typography } from "@mui/material";
-import {
-    CheckboxElement,
-    SelectElement,
-    TextareaAutosizeElement,
-    TextFieldElement,
-} from "react-hook-form-mui";
-import {
-    AutocompleteArrayElement,
-    AutocompleteElement,
-    ReferenceArrayElement,
-    ReferenceElement,
-    ReferenceNodeElement,
-    SwitchElement,
-    TreeSelectFieldElement,
-} from "../form/elements";
-import { ListTable } from "./list-table";
+import { TextFieldElement } from "react-hook-form-mui";
 
+import { Box, Typography } from "@mui/material";
+
+import { fieldTypeFor } from "../crud/overrides";
+
+import { FormFieldProps, helperTextOf } from "./registry";
+
+import "./field-types";
+
+const MissingType = ({ type }: { type: string }) => (
+    <Box
+        sx={{
+            border: "1px dashed",
+            borderColor: "error.main",
+            borderRadius: 1,
+            p: 1,
+        }}
+    >
+        <Typography color="error" variant="body2">
+            Unregistered field type: {type}
+        </Typography>
+    </Box>
+);
+
+/**
+ * Render the form control for a field, looking its type up in the registry.
+ *
+ * An unregistered type is loud in development and degrades to a plain text
+ * input in production, so a missing registration never blocks a save.
+ */
 export const fieldFactory = ({
+    field,
     name,
-    valueType,
-    options,
-    schema,
-    reference,
     required,
-    description,
     renderHelp = true,
-}: IFieldSchema & { required?: boolean; renderHelp?: boolean }) => {
-    const renderBasic = () => {
-        switch (valueType) {
-            case "switch":
-                return (
-                    <SwitchElement
-                        helperText={renderHelp ? description : undefined}
-                        required={required}
-                        style={{ width: 50 }}
-                        label=""
-                        name={name}
-                    />
-                );
-            case "checkbox":
-                return (
-                    <CheckboxElement
-                        helperText={renderHelp ? description : undefined}
-                        required={required}
-                        name={name}
-                    />
-                );
-            case "select":
-                return (
-                    <SelectElement
-                        name={name}
-                        helperText={renderHelp ? description : undefined}
-                        required={required}
-                        fullWidth
-                        labelKey="label"
-                        valueKey="value"
-                        options={options}
-                    />
-                );
-            case "textarea":
-                return (
-                    <TextareaAutosizeElement
-                        hiddenLabel
-                        required={required}
-                        maxRows={3}
-                        helperText={renderHelp ? description : undefined}
-                        name={name}
-                        id={name}
-                    />
-                );
-            case "listTable":
-                return (
-                    <ListTable
-                        required={required}
-                        description={description}
-                        name={name}
-                        schema={schema}
-                    />
-                );
-            default:
-                return (
-                    <TextFieldElement
-                        helperText={renderHelp ? description : undefined}
-                        required={required}
-                        name={name}
-                        id={name}
-                    />
-                );
-        }
-    };
-
-    const renderReferenceChild = () => {
-        switch (valueType) {
-            case "select":
-                return (
-                    <SelectElement
-                        name={name}
-                        helperText={renderHelp ? description : undefined}
-                        required={required}
-                        fullWidth
-                        labelKey="name"
-                        valueKey="id"
-                        options={options}
-                    />
-                );
-            case "referenceNode":
-                return (
-                    <TreeSelectFieldElement
-                        helperText={renderHelp ? description : undefined}
-                        required={required}
-                    />
-                );
-            case "reference":
-                return <AutocompleteElement />;
-            case "referenceArray":
-                return <AutocompleteArrayElement />;
-            default:
-                return (
-                    <Typography color="error">
-                        unknow reference type {valueType}
-                    </Typography>
-                );
-        }
-    };
-
-    if (reference) {
-        let ReferenceComponent = ReferenceElement;
-        if (valueType == "referenceNode") {
-            ReferenceComponent = ReferenceNodeElement;
-        } else if (valueType == "referenceArray") {
-            ReferenceComponent = ReferenceArrayElement;
+    module,
+}: FormFieldProps) => {
+    const def = fieldTypeFor(module, field);
+    if (!def) {
+        if (import.meta.env.DEV) {
+            console.error(
+                `No renderer registered for field type "${field.type}" (field "${field.name}"). ` +
+                    "Call registerFieldType() to add one."
+            );
+            return <MissingType type={field.type ?? "null"} />;
         }
         return (
-            <ReferenceComponent name={name} resource={reference}>
-                {renderReferenceChild()}
-            </ReferenceComponent>
+            <TextFieldElement
+                helperText={helperTextOf(field, renderHelp)}
+                required={required}
+                name={name}
+                id={name}
+            />
         );
     }
 
-    return renderBasic();
+    const Form = def.Form;
+    return (
+        <Form
+            field={field}
+            name={name}
+            required={required}
+            renderHelp={renderHelp}
+        />
+    );
 };

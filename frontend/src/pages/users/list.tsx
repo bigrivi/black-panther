@@ -1,4 +1,18 @@
-import { DeleteButton, Paper, ReferenceFilter, Split } from "@/components";
+import { PropsWithChildren, useMemo, useState } from "react";
+import { MaterialReactTable, MRT_ColumnDef } from "material-react-table";
+
+import {
+    DeleteButton,
+    DictLabel,
+    Paper,
+    ReferenceFilter,
+    Split,
+} from "@/components";
+import { getModuleOverride } from "@/components/crud/overrides";
+import {
+    ExtensionSlot,
+    getListToolbarActions,
+} from "@/components/extension-points";
 import { EnumFilter, ReferenceNodeFilter } from "@/components/filter";
 import { RefineListView } from "@/components/refine-list-view";
 import { Status } from "@/components/status";
@@ -14,8 +28,7 @@ import {
     EditButton,
     RefreshButton,
 } from "@refinedev/mui";
-import { MaterialReactTable, MRT_ColumnDef } from "material-react-table";
-import { PropsWithChildren, useMemo, useState } from "react";
+
 import { OrgSider } from "./components/org-sider";
 import { PasswordModifyForm } from "./components/password";
 
@@ -48,7 +61,13 @@ export const UserList = ({ children }: PropsWithChildren) => {
                 filterFn: "equals",
                 enableSorting: true,
                 Cell: function render({ row }) {
-                    return row.original.gender?.name ?? "";
+                    return (
+                        <DictLabel
+                            enumKey="SYS_USER_GENDER"
+                            value={row.original.gender_id}
+                            fallback={row.original.gender?.name ?? ""}
+                        />
+                    );
                 },
                 Filter: ({ header }) => (
                     <EnumFilter header={header} enumKey="SYS_USER_GENDER" />
@@ -230,8 +249,21 @@ export const UserList = ({ children }: PropsWithChildren) => {
         <>
             <RefineListView
                 headerButtons={(props) => {
+                    const extensionsEnabled =
+                        getModuleOverride(table.listCtx.module)?.extensions
+                            ?.toolbar !== false;
                     return [
                         <CreateButton key={"create"} />,
+                        ...(extensionsEnabled &&
+                        getListToolbarActions().length > 0
+                            ? [
+                                  <ExtensionSlot
+                                      key={"extensions"}
+                                      name="list.toolbar"
+                                      ctx={table.listCtx}
+                                  />,
+                              ]
+                            : []),
                         <RefreshButton
                             onClick={() => tableQuery.refetch()}
                             key={"refresh"}

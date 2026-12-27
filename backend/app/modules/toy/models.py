@@ -1,14 +1,18 @@
-from typing import Optional, List
 from datetime import datetime
-from sqlmodel import SQLModel, Relationship, BIGINT
-from app.common.model import BaseMixin
+from typing import Any, ClassVar
+
+from sqlmodel import BIGINT, Relationship, SQLModel
+
+from app.common.model import BaseMixin, CustomFieldsMixin, OwnedMixin
 from app.common.model.field import Field
 from app.common.model.helper import partial_model
+from app.common.value_types import ValueType
 from app.enums import IntNameEnum
 from app.modules.department.models import Department, DepartmentPublic
 from app.modules.position.models import Position, PositionPublic
-from .detail.models import ToyDetail, ToyDetailCreate, ToyDetailPublic
 from app.modules.role.models import Role, RolePublicWithoutActions
+
+from .detail.models import ToyDetail, ToyDetailCreate, ToyDetailPublic
 
 
 class ToyRoleLink(SQLModel, table=True):
@@ -19,12 +23,8 @@ class ToyRoleLink(SQLModel, table=True):
         index=True,
         nullable=False,
     )
-    toy_id: Optional[int] = Field(
-        default=None, sa_type=BIGINT, foreign_key="toy.id"
-    )
-    role_id: Optional[int] = Field(
-        default=None, sa_type=BIGINT, foreign_key="role.id"
-    )
+    toy_id: int | None = Field(default=None, sa_type=BIGINT, foreign_key="toy.id")
+    role_id: int | None = Field(default=None, sa_type=BIGINT, foreign_key="role.id")
 
 
 class Select1Enum(IntNameEnum):
@@ -34,101 +34,124 @@ class Select1Enum(IntNameEnum):
 
 
 class ToyBase(SQLModel):
-    tetx1: str = Field(value_type="text",
-                       title="text1", description="description")
-    tetx2: str = Field(default=None, value_type="text", title="text2")
-    textarea1: Optional[str] = Field(
-        default=None, value_type="textarea", title="textarea1")
-    switch1: Optional[bool] = Field(
-        default=True, value_type="switch", title="switch1", description="description")
-    checkbox1: Optional[bool] = Field(
-        default=True, value_type="checkbox", title="checkbox1", description="description")
+    text1: str = Field(
+        value_type=ValueType.text, title="text1", description="description"
+    )
+    text2: str = Field(default=None, value_type=ValueType.text, title="text2")
+    textarea1: str | None = Field(
+        default=None, value_type=ValueType.textarea, title="textarea1"
+    )
+    switch1: bool | None = Field(
+        default=True,
+        value_type=ValueType.switch,
+        title="switch1",
+        description="description",
+    )
+    checkbox1: bool | None = Field(
+        default=True,
+        value_type=ValueType.checkbox,
+        title="checkbox1",
+        description="description",
+    )
     select1: Select1Enum | None = Field(
-        enum=Select1Enum, default=Select1Enum.option1, value_type="select", title="select1", description="select1_description")
-    department_id: Optional[int] = Field(
+        enum=Select1Enum,
+        default=Select1Enum.option1,
+        value_type=ValueType.select,
+        title="select1",
+        description="select1_description",
+    )
+    department_id: int | None = Field(
         default=None,
         title="department",
-        value_type="referenceNode",
+        value_type=ValueType.referenceNode,
         sa_type=BIGINT,
         reference="department",
         hide_in_list=True,
         foreign_key="department.id",
-        description="department_description"
+        description="department_description",
     )
     position_id: int = Field(
         foreign_key="position.id",
         title="position",
-        value_type="reference",
+        value_type=ValueType.reference,
         sa_type=BIGINT,
         reference="position",
         hide_in_list=True,
-        priority=10
+        priority=10,
     )
 
 
-class Toy(ToyBase, BaseMixin, table=True):
-    department: Optional[Department] = Relationship(
+class Toy(ToyBase, CustomFieldsMixin, OwnedMixin, BaseMixin, table=True):
+    __custom_fields_entity__: ClassVar[str] = "toy"
+
+    department: Department | None = Relationship(
         sa_relationship_kwargs={"lazy": "noload"},
     )
-    position: Optional[Position] = Relationship(
+    position: Position | None = Relationship(
         sa_relationship_kwargs={"lazy": "noload"},
     )
-    details: List[ToyDetail] = Relationship(
+    details: list[ToyDetail] = Relationship(
         sa_relationship_kwargs={
             "uselist": True,
             "cascade": "all, delete-orphan",
-            "lazy": "noload"
-        })
-    roles: List["Role"] = Relationship(
-        sa_relationship_kwargs={"lazy": "noload"},
-        link_model=ToyRoleLink
+            "lazy": "noload",
+        }
+    )
+    roles: list["Role"] = Relationship(
+        sa_relationship_kwargs={"lazy": "noload"}, link_model=ToyRoleLink
     )
 
 
 class ToyPublic(ToyBase):
-    id: Optional[int]
-    department: Optional[DepartmentPublic] = Field(
+    id: int | None
+    department: DepartmentPublic | None = Field(
         title="department",
-        value_type="referenceNode",
+        value_type=ValueType.referenceNode,
         reference="department",
-        search_key="department_id"
+        search_key="department_id",
     )
-    position: Optional[PositionPublic] = Field(
+    position: PositionPublic | None = Field(
         title="position",
-        value_type="reference",
+        value_type=ValueType.reference,
         reference="position",
         search_key="position_id",
-        priority=10
+        priority=10,
     )
-    created_at: Optional[datetime] = None
-    details: List[ToyDetailPublic] = None
-    roles: List[RolePublicWithoutActions] = Field(
+    created_at: datetime | None = None
+    details: list[ToyDetailPublic] = None
+    roles: list[RolePublicWithoutActions] = Field(
         title="roles",
-        value_type="referenceArray",
+        value_type=ValueType.referenceArray,
         reference="role",
-        priority=9
+        priority=9,
     )
+    custom_data: dict[str, Any] | None = None
 
 
 class ToyCreate(ToyBase):
-    roles: Optional[List[int]] = Field(
+    roles: list[int] | None = Field(
         default=None,
         title="roles",
-        value_type="referenceArray",
+        value_type=ValueType.referenceArray,
         reference="role",
-        priority=9
+        priority=9,
     )
-    details: List[ToyDetailCreate] = Field(
-        title="details", value_type="listTable", description="detail description")
+    details: list[ToyDetailCreate] = Field(
+        title="details",
+        value_type=ValueType.listTable,
+        description="detail description",
+    )
+    custom_data: dict[str, Any] | None = None
 
 
 @partial_model
 class ToyUpdate(ToyBase):
-    roles: Optional[List[int]] = Field(
+    roles: list[int] | None = Field(
         default=None,
         title="roles",
-        value_type="referenceArray",
+        value_type=ValueType.referenceArray,
         reference="role",
-        priority=9
+        priority=9,
     )
-    details: List[ToyDetailCreate] = None
+    details: list[ToyDetailCreate] = None
+    custom_data: dict[str, Any] | None = None

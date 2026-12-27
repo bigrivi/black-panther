@@ -1,16 +1,28 @@
+import { PropsWithChildren, useMemo } from "react";
+import { MaterialReactTable, MRT_ColumnDef } from "material-react-table";
+
 import { DeleteButton, Paper } from "@/components";
+import { ExtensionSlot, getListToolbarActions } from "@/components/extension-points";
 import { RefineListView } from "@/components/refine-list-view";
 import { useTable } from "@/hooks";
+import { UiField, UiSchema } from "@/interfaces";
+import { Box } from "@mui/material";
 import { useCustom, useResource, useTranslate } from "@refinedev/core";
 import { CreateButton, EditButton, RefreshButton } from "@refinedev/mui";
-import { MaterialReactTable, MRT_ColumnDef } from "material-react-table";
-import { PropsWithChildren, useMemo } from "react";
+
+import {
+    applyColumnOverride,
+    getModuleOverride,
+    isFieldHidden,
+} from "../../overrides";
+
 import { columnDefFactory } from "./column-factory";
 
 export const List = ({ children }: PropsWithChildren) => {
     const t = useTranslate();
     const { resource } = useResource();
-    const { data: listSchemaData } = useCustom<any>({
+    const module = resource?.name;
+    const { data: listSchemaData } = useCustom<UiSchema>({
         url: `schema/${resource?.name}`,
         method: "get",
         config: {
@@ -20,29 +32,25 @@ export const List = ({ children }: PropsWithChildren) => {
 
     const listSchema = useMemo(() => {
         if (listSchemaData?.data) {
-            const { properties } = listSchemaData.data;
-            return Object.keys(properties)
-                .filter((key) => !!properties[key].valueType)
-                .filter((key) => !properties[key].hideInList)
-                .sort((a, b) => {
-                    const p1 = properties[a].priority ?? 0;
-                    const p2 = properties[b].priority ?? 0;
-                    return p2 - p1;
-                })
-                .map((key) => {
-                    return {
-                        name: key,
-                        ...properties[key],
-                    };
-                });
+            return [...listSchemaData.data.fields]
+                .filter((field) => !!field.type)
+                .filter((field) => !field.readOnly)
+                .filter((field) => !field.hideInList)
+                .filter((field) => !isFieldHidden(module, field.name))
+                .sort((a, b) => b.priority - a.priority);
         }
         return [];
-    }, [listSchemaData]);
+    }, [listSchemaData, module]);
 
     const columns = useMemo<MRT_ColumnDef<any>[]>(() => {
         return [
             ...listSchema.map(
-                (schema): MRT_ColumnDef<any> => columnDefFactory(schema)
+                (field: UiField): MRT_ColumnDef<any> =>
+                    applyColumnOverride(
+                        module,
+                        field.name,
+                        columnDefFactory(field, t)
+                    )
             ),
             {
                 accessorKey: "actions",
@@ -66,7 +74,7 @@ export const List = ({ children }: PropsWithChildren) => {
                 },
             },
         ];
-    }, [t, listSchema]);
+    }, [t, listSchema, module]);
 
     const {
         refineCore: { tableQuery },
@@ -88,8 +96,29 @@ export const List = ({ children }: PropsWithChildren) => {
         <>
             <RefineListView
                 headerButtons={(props) => {
+                    const extensionsEnabled =
+                        getModuleOverride(module)?.extensions?.toolbar !==
+                        false;
                     return [
                         <CreateButton key={"create"} />,
+                        ...(extensionsEnabled &&
+                        getListToolbarActions().length > 0
+                            ? [
+                                  <Box
+                                      key={"extensions"}
+                                      sx={{
+                                          display: "flex",
+                                          alignItems: "center",
+                                          gap: 1,
+                                      }}
+                                  >
+                                      <ExtensionSlot
+                                          name="list.toolbar"
+                                          ctx={table.listCtx}
+                                      />
+                                  </Box>,
+                              ]
+                            : []),
                         <RefreshButton
                             onClick={() => tableQuery.refetch()}
                             key={"refresh"}

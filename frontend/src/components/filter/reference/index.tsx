@@ -1,9 +1,10 @@
+import { FC } from "react";
+import { MRT_Header, MRT_RowData } from "material-react-table";
+
 import { propertyExists } from "@/utils/common";
 import { Autocomplete, TextField } from "@mui/material";
 import { BaseKey } from "@refinedev/core";
 import { useAutocomplete } from "@refinedev/mui";
-import { MRT_Header, MRT_RowData } from "material-react-table";
-import { FC } from "react";
 
 export type ReferenceFilterProps<TData extends MRT_RowData> = {
     header: MRT_Header<TData>;
@@ -28,7 +29,7 @@ export const ReferenceFilter: FC<ReferenceFilterProps<any>> = ({
             mode: "server",
         },
         defaultValue: (header.column.getFilterValue() as BaseKey) ?? undefined,
-        searchField,
+        searchField: searchField as any,
     });
 
     const getOptionLabel = (option): string => {

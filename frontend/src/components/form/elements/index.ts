@@ -1,6 +1,7 @@
 export { default as AutocompleteElement } from "./autocomplete";
 export { default as AutocompleteArrayElement } from "./autocomplete-array";
 export { default as CheckboxGroupElement } from "./checkbox-group";
+export { default as DatePickerField } from "./date-picker";
 export { default as EnumSelectElement } from "./enum-select";
 export { default as MultiSelectElement } from "./multi-select";
 export { default as ReferenceElement } from "./reference";

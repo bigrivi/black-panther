@@ -1,0 +1,5121 @@
+{
+  "attachment_file.public": {
+    "$defs": {
+      "AttachmentAuthor": {
+        "description": "The uploader, trimmed to what the list page shows.",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "login_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Login Name"
+          },
+          "user_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "User Name"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "AttachmentAuthor",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "author": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/AttachmentAuthor"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "author_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Author Id"
+      },
+      "created_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Created At"
+      },
+      "extension": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Extension"
+      },
+      "id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Id"
+      },
+      "is_used": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": false,
+        "title": "Is Used"
+      },
+      "mime_type": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Mime Type"
+      },
+      "name": {
+        "default": null,
+        "title": "Name",
+        "type": "string"
+      },
+      "path": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Path"
+      },
+      "size": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Size"
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "title": "AttachmentFilePublic",
+    "type": "object"
+  },
+  "audit_log.public": {
+    "properties": {
+      "action": {
+        "description": "create / update / delete",
+        "title": "Action",
+        "type": "string"
+      },
+      "actor_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Actor Id"
+      },
+      "actor_name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Actor Name"
+      },
+      "actor_type": {
+        "default": "human",
+        "description": "human / agent / system",
+        "title": "Actor Type",
+        "type": "string"
+      },
+      "changes": {
+        "anyOf": [
+          {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Changes"
+      },
+      "created_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Created At"
+      },
+      "entity": {
+        "description": "Table name of the changed record",
+        "title": "Entity",
+        "type": "string"
+      },
+      "entity_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Primary key of the changed record",
+        "title": "Entity Id"
+      },
+      "id": {
+        "title": "Id",
+        "type": "integer"
+      },
+      "token_name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Personal access token name when actor is an agent",
+        "title": "Token Name"
+      },
+      "trace_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Request id, so a row links back to the log page",
+        "title": "Trace Id"
+      }
+    },
+    "required": [
+      "entity",
+      "action",
+      "id"
+    ],
+    "title": "AuditLogPublic",
+    "type": "object"
+  },
+  "custom_field.create": {
+    "properties": {
+      "config": {
+        "anyOf": [
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Config"
+      },
+      "default_value": {
+        "default": null,
+        "title": "Default Value"
+      },
+      "entity": {
+        "title": "Entity",
+        "type": "string"
+      },
+      "filterable": {
+        "default": false,
+        "title": "Filterable",
+        "type": "boolean"
+      },
+      "key": {
+        "title": "Key",
+        "type": "string"
+      },
+      "label": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "title": "Label",
+        "type": "object"
+      },
+      "options": {
+        "anyOf": [
+          {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Options"
+      },
+      "read_roles": {
+        "items": {
+          "type": "integer"
+        },
+        "title": "Read Roles",
+        "type": "array"
+      },
+      "required": {
+        "default": false,
+        "title": "Required",
+        "type": "boolean"
+      },
+      "searchable": {
+        "default": false,
+        "title": "Searchable",
+        "type": "boolean"
+      },
+      "sensitive": {
+        "default": false,
+        "title": "Sensitive",
+        "type": "boolean"
+      },
+      "show_in_list": {
+        "default": true,
+        "title": "Show In List",
+        "type": "boolean"
+      },
+      "sort_order": {
+        "default": 0,
+        "title": "Sort Order",
+        "type": "integer"
+      },
+      "sortable": {
+        "default": false,
+        "title": "Sortable",
+        "type": "boolean"
+      },
+      "status": {
+        "default": "active",
+        "title": "Status",
+        "type": "string"
+      },
+      "type": {
+        "title": "Type",
+        "type": "string"
+      },
+      "write_roles": {
+        "items": {
+          "type": "integer"
+        },
+        "title": "Write Roles",
+        "type": "array"
+      }
+    },
+    "required": [
+      "type",
+      "entity",
+      "key"
+    ],
+    "title": "CustomFieldDefCreate",
+    "type": "object"
+  },
+  "custom_field.public": {
+    "properties": {
+      "config": {
+        "anyOf": [
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Config"
+      },
+      "created_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Created At"
+      },
+      "default_value": {
+        "default": null,
+        "title": "Default Value"
+      },
+      "entity": {
+        "title": "Entity",
+        "type": "string"
+      },
+      "filterable": {
+        "default": false,
+        "title": "Filterable",
+        "type": "boolean"
+      },
+      "id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Id"
+      },
+      "key": {
+        "title": "Key",
+        "type": "string"
+      },
+      "label": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "title": "Label",
+        "type": "object"
+      },
+      "options": {
+        "anyOf": [
+          {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Options"
+      },
+      "read_roles": {
+        "items": {
+          "type": "integer"
+        },
+        "title": "Read Roles",
+        "type": "array"
+      },
+      "required": {
+        "default": false,
+        "title": "Required",
+        "type": "boolean"
+      },
+      "searchable": {
+        "default": false,
+        "title": "Searchable",
+        "type": "boolean"
+      },
+      "sensitive": {
+        "default": false,
+        "title": "Sensitive",
+        "type": "boolean"
+      },
+      "show_in_list": {
+        "default": true,
+        "title": "Show In List",
+        "type": "boolean"
+      },
+      "sort_order": {
+        "default": 0,
+        "title": "Sort Order",
+        "type": "integer"
+      },
+      "sortable": {
+        "default": false,
+        "title": "Sortable",
+        "type": "boolean"
+      },
+      "status": {
+        "default": "active",
+        "title": "Status",
+        "type": "string"
+      },
+      "type": {
+        "title": "Type",
+        "type": "string"
+      },
+      "write_roles": {
+        "items": {
+          "type": "integer"
+        },
+        "title": "Write Roles",
+        "type": "array"
+      }
+    },
+    "required": [
+      "type",
+      "entity",
+      "key"
+    ],
+    "title": "CustomFieldDefPublic",
+    "type": "object"
+  },
+  "custom_field.update": {
+    "properties": {
+      "config": {
+        "anyOf": [
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Config"
+      },
+      "default_value": {
+        "anyOf": [
+          {},
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Default Value"
+      },
+      "filterable": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Filterable"
+      },
+      "label": {
+        "anyOf": [
+          {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Label"
+      },
+      "options": {
+        "anyOf": [
+          {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Options"
+      },
+      "read_roles": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Read Roles"
+      },
+      "required": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Required"
+      },
+      "searchable": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Searchable"
+      },
+      "sensitive": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Sensitive"
+      },
+      "show_in_list": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Show In List"
+      },
+      "sort_order": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Sort Order"
+      },
+      "sortable": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Sortable"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Status"
+      },
+      "type": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Type"
+      },
+      "write_roles": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Write Roles"
+      }
+    },
+    "title": "PartialCustomFieldDefUpdate",
+    "type": "object"
+  },
+  "department.create": {
+    "properties": {
+      "leader": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Leader"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "parent_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Parent Id"
+      },
+      "sort": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": 0,
+        "title": "Sort"
+      },
+      "valid_state": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid State"
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "title": "DepartmentCreate",
+    "type": "object"
+  },
+  "department.public": {
+    "$defs": {
+      "DepartmentPublic": {
+        "properties": {
+          "children": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/$defs/DepartmentPublic"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Children"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Created At"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "leader": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Leader"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Id"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "sort": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 0,
+            "title": "Sort"
+          },
+          "valid_state": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Valid State"
+          }
+        },
+        "required": [
+          "name",
+          "id",
+          "path"
+        ],
+        "title": "DepartmentPublic",
+        "type": "object"
+      }
+    },
+    "$ref": "#/$defs/DepartmentPublic"
+  },
+  "department.update": {
+    "properties": {
+      "leader": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Leader"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "parent_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Parent Id"
+      },
+      "sort": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": 0,
+        "title": "Sort"
+      },
+      "valid_state": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid State"
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "title": "DepartmentUpdate",
+    "type": "object"
+  },
+  "enum.create": {
+    "properties": {
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Description"
+      },
+      "is_default": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": false,
+        "title": "Is Default"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "sort": {
+        "title": "Sort",
+        "type": "integer"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": true,
+        "title": "Status"
+      },
+      "tag": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Tag"
+      },
+      "valid_state": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid State"
+      },
+      "value": {
+        "title": "Value",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "value",
+      "sort"
+    ],
+    "title": "EnumItemCreate",
+    "type": "object"
+  },
+  "enum.public": {
+    "properties": {
+      "created_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Created At"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Description"
+      },
+      "id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Id"
+      },
+      "is_default": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": false,
+        "title": "Is Default"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "sort": {
+        "title": "Sort",
+        "type": "integer"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": true,
+        "title": "Status"
+      },
+      "tag": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Tag"
+      },
+      "valid_state": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid State"
+      },
+      "value": {
+        "title": "Value",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "value",
+      "sort",
+      "id"
+    ],
+    "title": "EnumItemPublic",
+    "type": "object"
+  },
+  "enum.update": {
+    "properties": {
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Description"
+      },
+      "is_default": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": false,
+        "title": "Is Default"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "sort": {
+        "title": "Sort",
+        "type": "integer"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": true,
+        "title": "Status"
+      },
+      "tag": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Tag"
+      },
+      "valid_state": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid State"
+      },
+      "value": {
+        "title": "Value",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "value",
+      "sort"
+    ],
+    "title": "EnumItemUpdate",
+    "type": "object"
+  },
+  "event.public": {
+    "properties": {
+      "actor_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Actor Id"
+      },
+      "actor_type": {
+        "default": "system",
+        "maxLength": 20,
+        "title": "Actor Type",
+        "type": "string"
+      },
+      "attempts": {
+        "default": 0,
+        "title": "Attempts",
+        "type": "integer"
+      },
+      "created_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Created At"
+      },
+      "entity": {
+        "anyOf": [
+          {
+            "maxLength": 100,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Entity"
+      },
+      "entity_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Entity Id"
+      },
+      "event_type": {
+        "maxLength": 100,
+        "title": "Event Type",
+        "type": "string"
+      },
+      "id": {
+        "title": "Id",
+        "type": "integer"
+      },
+      "last_error": {
+        "anyOf": [
+          {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Last Error"
+      },
+      "locked_by": {
+        "anyOf": [
+          {
+            "maxLength": 100,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Locked By"
+      },
+      "locked_until": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Locked Until"
+      },
+      "next_attempt_at": {
+        "format": "date-time",
+        "title": "Next Attempt At",
+        "type": "string"
+      },
+      "payload": {
+        "additionalProperties": true,
+        "title": "Payload",
+        "type": "object"
+      },
+      "status": {
+        "default": "pending",
+        "maxLength": 20,
+        "title": "Status",
+        "type": "string"
+      },
+      "trace_id": {
+        "anyOf": [
+          {
+            "maxLength": 64,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Trace Id"
+      }
+    },
+    "required": [
+      "event_type",
+      "id"
+    ],
+    "title": "EventOutboxPublic",
+    "type": "object"
+  },
+  "login_log.public": {
+    "properties": {
+      "browser": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Browser"
+      },
+      "device": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Device"
+      },
+      "id": {
+        "title": "Id",
+        "type": "integer"
+      },
+      "ip": {
+        "title": "Ip",
+        "type": "string"
+      },
+      "login_time": {
+        "format": "date-time",
+        "title": "Login Time",
+        "type": "string"
+      },
+      "msg": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Msg"
+      },
+      "os": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Os"
+      },
+      "status": {
+        "default": 1,
+        "title": "Status",
+        "type": "integer"
+      },
+      "trace_id": {
+        "title": "Trace Id",
+        "type": "string"
+      },
+      "user_agent": {
+        "title": "User Agent",
+        "type": "string"
+      },
+      "user_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "User Id"
+      },
+      "user_name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "User Name"
+      }
+    },
+    "required": [
+      "trace_id",
+      "ip",
+      "user_agent",
+      "login_time",
+      "id"
+    ],
+    "title": "LoginLogPublic",
+    "type": "object"
+  },
+  "notification_rule.create": {
+    "properties": {
+      "channels": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Channels",
+        "type": "array"
+      },
+      "condition": {
+        "anyOf": [
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Condition"
+      },
+      "enabled": {
+        "default": true,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "entity": {
+        "anyOf": [
+          {
+            "maxLength": 100,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Entity"
+      },
+      "event_type": {
+        "maxLength": 100,
+        "title": "Event Type",
+        "type": "string"
+      },
+      "mandatory": {
+        "default": false,
+        "title": "Mandatory",
+        "type": "boolean"
+      },
+      "name": {
+        "maxLength": 100,
+        "title": "Name",
+        "type": "string"
+      },
+      "recipients": {
+        "additionalProperties": true,
+        "title": "Recipients",
+        "type": "object"
+      },
+      "template_key": {
+        "maxLength": 100,
+        "title": "Template Key",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "event_type",
+      "template_key"
+    ],
+    "title": "RuleCreate",
+    "type": "object"
+  },
+  "notification_rule.public": {
+    "properties": {
+      "channels": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Channels",
+        "type": "array"
+      },
+      "condition": {
+        "anyOf": [
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Condition"
+      },
+      "enabled": {
+        "default": true,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "entity": {
+        "anyOf": [
+          {
+            "maxLength": 100,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Entity"
+      },
+      "event_type": {
+        "maxLength": 100,
+        "title": "Event Type",
+        "type": "string"
+      },
+      "id": {
+        "title": "Id",
+        "type": "integer"
+      },
+      "mandatory": {
+        "default": false,
+        "title": "Mandatory",
+        "type": "boolean"
+      },
+      "name": {
+        "maxLength": 100,
+        "title": "Name",
+        "type": "string"
+      },
+      "recipients": {
+        "additionalProperties": true,
+        "title": "Recipients",
+        "type": "object"
+      },
+      "template_key": {
+        "maxLength": 100,
+        "title": "Template Key",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "event_type",
+      "template_key",
+      "id"
+    ],
+    "title": "RulePublic",
+    "type": "object"
+  },
+  "notification_rule.update": {
+    "properties": {
+      "channels": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Channels"
+      },
+      "condition": {
+        "anyOf": [
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Condition"
+      },
+      "enabled": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Enabled"
+      },
+      "entity": {
+        "anyOf": [
+          {
+            "maxLength": 100,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Entity"
+      },
+      "event_type": {
+        "anyOf": [
+          {
+            "maxLength": 100,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Event Type"
+      },
+      "mandatory": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Mandatory"
+      },
+      "name": {
+        "anyOf": [
+          {
+            "maxLength": 100,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Name"
+      },
+      "recipients": {
+        "anyOf": [
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Recipients"
+      },
+      "template_key": {
+        "anyOf": [
+          {
+            "maxLength": 100,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Template Key"
+      }
+    },
+    "title": "PartialRuleUpdate",
+    "type": "object"
+  },
+  "notification_template.create": {
+    "properties": {
+      "body": {
+        "default": "",
+        "title": "Body",
+        "type": "string"
+      },
+      "channel": {
+        "default": "inapp",
+        "maxLength": 20,
+        "title": "Channel",
+        "type": "string"
+      },
+      "key": {
+        "maxLength": 100,
+        "title": "Key",
+        "type": "string"
+      },
+      "locale": {
+        "default": "en",
+        "maxLength": 10,
+        "title": "Locale",
+        "type": "string"
+      },
+      "subject": {
+        "maxLength": 200,
+        "title": "Subject",
+        "type": "string"
+      }
+    },
+    "required": [
+      "key",
+      "subject"
+    ],
+    "title": "TemplateCreate",
+    "type": "object"
+  },
+  "notification_template.public": {
+    "properties": {
+      "body": {
+        "default": "",
+        "title": "Body",
+        "type": "string"
+      },
+      "channel": {
+        "default": "inapp",
+        "maxLength": 20,
+        "title": "Channel",
+        "type": "string"
+      },
+      "id": {
+        "title": "Id",
+        "type": "integer"
+      },
+      "key": {
+        "maxLength": 100,
+        "title": "Key",
+        "type": "string"
+      },
+      "locale": {
+        "default": "en",
+        "maxLength": 10,
+        "title": "Locale",
+        "type": "string"
+      },
+      "subject": {
+        "maxLength": 200,
+        "title": "Subject",
+        "type": "string"
+      }
+    },
+    "required": [
+      "key",
+      "subject",
+      "id"
+    ],
+    "title": "TemplatePublic",
+    "type": "object"
+  },
+  "notification_template.update": {
+    "properties": {
+      "body": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Body"
+      },
+      "channel": {
+        "anyOf": [
+          {
+            "maxLength": 20,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Channel"
+      },
+      "key": {
+        "anyOf": [
+          {
+            "maxLength": 100,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Key"
+      },
+      "locale": {
+        "anyOf": [
+          {
+            "maxLength": 10,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Locale"
+      },
+      "subject": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Subject"
+      }
+    },
+    "title": "PartialTemplateUpdate",
+    "type": "object"
+  },
+  "operation_log.public": {
+    "$defs": {
+      "OperationType": {
+        "description": "Operation type, rendered as the \"operation type\" column in the log list.",
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          99
+        ],
+        "title": "OperationType",
+        "type": "integer"
+      }
+    },
+    "properties": {
+      "actor_type": {
+        "default": "human",
+        "description": "Who acted: human / agent / system",
+        "title": "Actor Type",
+        "type": "string"
+      },
+      "args": {
+        "anyOf": [
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Args"
+      },
+      "browser": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Browser"
+      },
+      "code": {
+        "title": "Code",
+        "type": "string"
+      },
+      "cost_time": {
+        "title": "Cost Time",
+        "type": "number"
+      },
+      "device": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Device"
+      },
+      "id": {
+        "title": "Id",
+        "type": "integer"
+      },
+      "ip": {
+        "title": "Ip",
+        "type": "string"
+      },
+      "method": {
+        "title": "Method",
+        "type": "string"
+      },
+      "msg": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Msg"
+      },
+      "operation_desc": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Operation Desc"
+      },
+      "operation_time": {
+        "format": "date-time",
+        "title": "Operation Time",
+        "type": "string"
+      },
+      "operation_type": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/OperationType"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Operation type: 1 create / 2 update / 3 delete / 4 login / 5 logout / 6 export / 99 other"
+      },
+      "os": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Os"
+      },
+      "path": {
+        "title": "Path",
+        "type": "string"
+      },
+      "status": {
+        "default": 1,
+        "title": "Status",
+        "type": "integer"
+      },
+      "target": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Target"
+      },
+      "title": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Title"
+      },
+      "token_name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Personal access token name when actor is an agent",
+        "title": "Token Name"
+      },
+      "trace_id": {
+        "title": "Trace Id",
+        "type": "string"
+      },
+      "user_agent": {
+        "title": "User Agent",
+        "type": "string"
+      },
+      "user_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "User Id"
+      },
+      "user_name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "User Name"
+      }
+    },
+    "required": [
+      "trace_id",
+      "method",
+      "title",
+      "path",
+      "ip",
+      "user_agent",
+      "code",
+      "cost_time",
+      "operation_time",
+      "id"
+    ],
+    "title": "OperationLogPublic",
+    "type": "object"
+  },
+  "parameter.create": {
+    "properties": {
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "title": "Description"
+      },
+      "is_system": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": true,
+        "exportable": true,
+        "title": "Is System"
+      },
+      "key": {
+        "exportable": true,
+        "searchable": true,
+        "title": "Key",
+        "type": "string"
+      },
+      "name": {
+        "exportable": true,
+        "searchable": true,
+        "title": "Name",
+        "type": "string"
+      },
+      "value": {
+        "title": "Value",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "key",
+      "value"
+    ],
+    "title": "ParameterCreate",
+    "type": "object"
+  },
+  "parameter.public": {
+    "properties": {
+      "created_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Created At"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "title": "Description"
+      },
+      "id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Id"
+      },
+      "is_system": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": true,
+        "exportable": true,
+        "title": "Is System"
+      },
+      "key": {
+        "exportable": true,
+        "searchable": true,
+        "title": "Key",
+        "type": "string"
+      },
+      "name": {
+        "exportable": true,
+        "searchable": true,
+        "title": "Name",
+        "type": "string"
+      },
+      "value": {
+        "title": "Value",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "key",
+      "value",
+      "id"
+    ],
+    "title": "ParameterPublic",
+    "type": "object"
+  },
+  "parameter.update": {
+    "properties": {
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "title": "Description"
+      },
+      "is_system": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": true,
+        "exportable": true,
+        "title": "Is System"
+      },
+      "key": {
+        "exportable": true,
+        "searchable": true,
+        "title": "Key",
+        "type": "string"
+      },
+      "name": {
+        "exportable": true,
+        "searchable": true,
+        "title": "Name",
+        "type": "string"
+      },
+      "value": {
+        "title": "Value",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "key",
+      "value"
+    ],
+    "title": "ParameterUpdate",
+    "type": "object"
+  },
+  "position.create": {
+    "properties": {
+      "code": {
+        "title": "Code",
+        "type": "string"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Description"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "code"
+    ],
+    "title": "PositionCreate",
+    "type": "object"
+  },
+  "position.public": {
+    "properties": {
+      "code": {
+        "title": "Code",
+        "type": "string"
+      },
+      "created_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Created At"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Description"
+      },
+      "id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Id"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "valid_state": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid State"
+      }
+    },
+    "required": [
+      "name",
+      "code",
+      "id"
+    ],
+    "title": "PositionPublic",
+    "type": "object"
+  },
+  "position.update": {
+    "properties": {
+      "code": {
+        "title": "Code",
+        "type": "string"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Description"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "valid_state": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid State"
+      }
+    },
+    "required": [
+      "name",
+      "code"
+    ],
+    "title": "PositionUpdate",
+    "type": "object"
+  },
+  "resource.create": {
+    "properties": {
+      "actions": {
+        "default": null,
+        "items": {
+          "type": "string"
+        },
+        "title": "Actions",
+        "type": "array"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Description"
+      },
+      "key": {
+        "title": "Key",
+        "type": "string"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "key"
+    ],
+    "title": "ResourceCreate",
+    "type": "object"
+  },
+  "resource.public": {
+    "$defs": {
+      "ActionPublic": {
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Created At"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "resource_id": {
+            "title": "Resource Id",
+            "type": "integer"
+          },
+          "valid_state": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid State"
+          }
+        },
+        "required": [
+          "name",
+          "id",
+          "resource_id",
+          "valid_state"
+        ],
+        "title": "ActionPublic",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "actions": {
+        "default": null,
+        "items": {
+          "$ref": "#/$defs/ActionPublic"
+        },
+        "title": "Actions",
+        "type": "array"
+      },
+      "created_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Created At"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Description"
+      },
+      "id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Id"
+      },
+      "key": {
+        "title": "Key",
+        "type": "string"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "valid_state": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Valid State"
+      }
+    },
+    "required": [
+      "name",
+      "key",
+      "id",
+      "valid_state"
+    ],
+    "title": "ResourcePublic",
+    "type": "object"
+  },
+  "resource.update": {
+    "properties": {
+      "actions": {
+        "default": null,
+        "items": {
+          "type": "string"
+        },
+        "title": "Actions",
+        "type": "array"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Description"
+      },
+      "key": {
+        "title": "Key",
+        "type": "string"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name",
+      "key"
+    ],
+    "title": "ResourceUpdate",
+    "type": "object"
+  },
+  "role.create": {
+    "$defs": {
+      "DataScope": {
+        "description": "How much of a resource a role may see and change.",
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "title": "DataScope",
+        "type": "integer"
+      }
+    },
+    "properties": {
+      "code": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Code"
+      },
+      "data_scope": {
+        "$ref": "#/$defs/DataScope",
+        "default": 4,
+        "exportable": true,
+        "options": [
+          {
+            "label": "all",
+            "value": 1
+          },
+          {
+            "label": "department_and_below",
+            "value": 2
+          },
+          {
+            "label": "department",
+            "value": 3
+          },
+          {
+            "label": "self",
+            "value": 4
+          }
+        ],
+        "title": "data_scope"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "title": "Description"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "valid_state": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid State"
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "title": "RoleCreate",
+    "type": "object"
+  },
+  "role.public": {
+    "$defs": {
+      "ActionPublic": {
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Created At"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "resource_id": {
+            "title": "Resource Id",
+            "type": "integer"
+          },
+          "valid_state": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid State"
+          }
+        },
+        "required": [
+          "name",
+          "id",
+          "resource_id",
+          "valid_state"
+        ],
+        "title": "ActionPublic",
+        "type": "object"
+      },
+      "DataScope": {
+        "description": "How much of a resource a role may see and change.",
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "title": "DataScope",
+        "type": "integer"
+      }
+    },
+    "properties": {
+      "actions": {
+        "anyOf": [
+          {
+            "items": {
+              "$ref": "#/$defs/ActionPublic"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Actions"
+      },
+      "code": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Code"
+      },
+      "created_at": {
+        "default": null,
+        "format": "date-time",
+        "title": "Created At",
+        "type": "string"
+      },
+      "data_scope": {
+        "$ref": "#/$defs/DataScope",
+        "default": 4,
+        "exportable": true,
+        "options": [
+          {
+            "label": "all",
+            "value": 1
+          },
+          {
+            "label": "department_and_below",
+            "value": 2
+          },
+          {
+            "label": "department",
+            "value": 3
+          },
+          {
+            "label": "self",
+            "value": 4
+          }
+        ],
+        "title": "data_scope"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "title": "Description"
+      },
+      "id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Id"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "valid_state": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid State"
+      }
+    },
+    "required": [
+      "name",
+      "id"
+    ],
+    "title": "RolePublic",
+    "type": "object"
+  },
+  "role.update": {
+    "$defs": {
+      "DataScope": {
+        "description": "How much of a resource a role may see and change.",
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "title": "DataScope",
+        "type": "integer"
+      }
+    },
+    "properties": {
+      "code": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Code"
+      },
+      "data_scope": {
+        "$ref": "#/$defs/DataScope",
+        "default": 4,
+        "exportable": true,
+        "options": [
+          {
+            "label": "all",
+            "value": 1
+          },
+          {
+            "label": "department_and_below",
+            "value": 2
+          },
+          {
+            "label": "department",
+            "value": 3
+          },
+          {
+            "label": "self",
+            "value": 4
+          }
+        ],
+        "title": "data_scope"
+      },
+      "description": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "title": "Description"
+      },
+      "name": {
+        "title": "Name",
+        "type": "string"
+      },
+      "valid_state": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid State"
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "title": "RoleUpdate",
+    "type": "object"
+  },
+  "toy.create": {
+    "$defs": {
+      "Select1Enum": {
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "title": "Select1Enum",
+        "type": "integer"
+      },
+      "Select2Enum": {
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "title": "Select2Enum",
+        "type": "integer"
+      },
+      "ToyDetailCreate": {
+        "properties": {
+          "checkbox1": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": true,
+            "exportable": true,
+            "title": "checkbox1",
+            "valueType": "checkbox"
+          },
+          "select1": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Select2Enum"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "exportable": true,
+            "options": [
+              {
+                "label": "option10",
+                "value": 1
+              },
+              {
+                "label": "option20",
+                "value": 2
+              },
+              {
+                "label": "option30",
+                "value": 3
+              }
+            ],
+            "title": "select1",
+            "valueType": "select"
+          },
+          "switch1": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": true,
+            "exportable": true,
+            "title": "switch1",
+            "valueType": "switch"
+          },
+          "text1": {
+            "description": "description1",
+            "exportable": true,
+            "title": "text1",
+            "type": "string",
+            "valueType": "text"
+          },
+          "text2": {
+            "default": null,
+            "exportable": true,
+            "title": "text2",
+            "type": "string",
+            "valueType": "text"
+          }
+        },
+        "required": [
+          "text1"
+        ],
+        "title": "ToyDetailCreate",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "checkbox1": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": true,
+        "description": "description",
+        "exportable": true,
+        "title": "checkbox1",
+        "valueType": "checkbox"
+      },
+      "custom_data": {
+        "anyOf": [
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Custom Data"
+      },
+      "department_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "department_description",
+        "exportable": true,
+        "hideInList": true,
+        "reference": "department",
+        "title": "department",
+        "valueType": "referenceNode"
+      },
+      "details": {
+        "description": "detail description",
+        "exportable": true,
+        "items": {
+          "$ref": "#/$defs/ToyDetailCreate"
+        },
+        "title": "details",
+        "type": "array",
+        "valueType": "listTable"
+      },
+      "position_id": {
+        "exportable": true,
+        "hideInList": true,
+        "priority": 10,
+        "reference": "position",
+        "title": "position",
+        "type": "integer",
+        "valueType": "reference"
+      },
+      "roles": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "priority": 9,
+        "reference": "role",
+        "title": "roles",
+        "valueType": "referenceArray"
+      },
+      "select1": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Select1Enum"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": 1,
+        "description": "select1_description",
+        "exportable": true,
+        "options": [
+          {
+            "label": "option1",
+            "value": 1
+          },
+          {
+            "label": "option2",
+            "value": 2
+          },
+          {
+            "label": "option3",
+            "value": 3
+          }
+        ],
+        "title": "select1",
+        "valueType": "select"
+      },
+      "switch1": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": true,
+        "description": "description",
+        "exportable": true,
+        "title": "switch1",
+        "valueType": "switch"
+      },
+      "text1": {
+        "description": "description",
+        "exportable": true,
+        "title": "text1",
+        "type": "string",
+        "valueType": "text"
+      },
+      "text2": {
+        "default": null,
+        "exportable": true,
+        "title": "text2",
+        "type": "string",
+        "valueType": "text"
+      },
+      "textarea1": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "title": "textarea1",
+        "valueType": "textarea"
+      }
+    },
+    "required": [
+      "text1",
+      "position_id",
+      "details"
+    ],
+    "title": "ToyCreate",
+    "type": "object"
+  },
+  "toy.public": {
+    "$defs": {
+      "DataScope": {
+        "description": "How much of a resource a role may see and change.",
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "title": "DataScope",
+        "type": "integer"
+      },
+      "DepartmentPublic": {
+        "properties": {
+          "children": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/$defs/DepartmentPublic"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Children"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Created At"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "leader": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Leader"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Id"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "sort": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 0,
+            "title": "Sort"
+          },
+          "valid_state": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Valid State"
+          }
+        },
+        "required": [
+          "name",
+          "id",
+          "path"
+        ],
+        "title": "DepartmentPublic",
+        "type": "object"
+      },
+      "PositionPublic": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Created At"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "valid_state": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Valid State"
+          }
+        },
+        "required": [
+          "name",
+          "code",
+          "id"
+        ],
+        "title": "PositionPublic",
+        "type": "object"
+      },
+      "RolePublicWithoutActions": {
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Code"
+          },
+          "created_at": {
+            "default": null,
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_scope": {
+            "$ref": "#/$defs/DataScope",
+            "default": 4,
+            "exportable": true,
+            "options": [
+              {
+                "label": "all",
+                "value": 1
+              },
+              {
+                "label": "department_and_below",
+                "value": 2
+              },
+              {
+                "label": "department",
+                "value": 3
+              },
+              {
+                "label": "self",
+                "value": 4
+              }
+            ],
+            "title": "data_scope"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "exportable": true,
+            "title": "Description"
+          },
+          "expiry_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expiry At"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "valid_state": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Valid State"
+          }
+        },
+        "required": [
+          "name",
+          "id"
+        ],
+        "title": "RolePublicWithoutActions",
+        "type": "object"
+      },
+      "Select1Enum": {
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "title": "Select1Enum",
+        "type": "integer"
+      },
+      "Select2Enum": {
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "title": "Select2Enum",
+        "type": "integer"
+      },
+      "ToyDetailPublic": {
+        "properties": {
+          "checkbox1": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": true,
+            "exportable": true,
+            "title": "checkbox1",
+            "valueType": "checkbox"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "select1": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Select2Enum"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "exportable": true,
+            "options": [
+              {
+                "label": "option10",
+                "value": 1
+              },
+              {
+                "label": "option20",
+                "value": 2
+              },
+              {
+                "label": "option30",
+                "value": 3
+              }
+            ],
+            "title": "select1",
+            "valueType": "select"
+          },
+          "switch1": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": true,
+            "exportable": true,
+            "title": "switch1",
+            "valueType": "switch"
+          },
+          "text1": {
+            "description": "description1",
+            "exportable": true,
+            "title": "text1",
+            "type": "string",
+            "valueType": "text"
+          },
+          "text2": {
+            "default": null,
+            "exportable": true,
+            "title": "text2",
+            "type": "string",
+            "valueType": "text"
+          }
+        },
+        "required": [
+          "text1",
+          "id"
+        ],
+        "title": "ToyDetailPublic",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "checkbox1": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": true,
+        "description": "description",
+        "exportable": true,
+        "title": "checkbox1",
+        "valueType": "checkbox"
+      },
+      "created_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Created At"
+      },
+      "custom_data": {
+        "anyOf": [
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Custom Data"
+      },
+      "department": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/DepartmentPublic"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "exportable": true,
+        "reference": "department",
+        "search_key": "department_id",
+        "title": "department",
+        "valueType": "referenceNode"
+      },
+      "department_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "department_description",
+        "exportable": true,
+        "hideInList": true,
+        "reference": "department",
+        "title": "department",
+        "valueType": "referenceNode"
+      },
+      "details": {
+        "default": null,
+        "items": {
+          "$ref": "#/$defs/ToyDetailPublic"
+        },
+        "title": "Details",
+        "type": "array"
+      },
+      "id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Id"
+      },
+      "position": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/PositionPublic"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "exportable": true,
+        "priority": 10,
+        "reference": "position",
+        "search_key": "position_id",
+        "title": "position",
+        "valueType": "reference"
+      },
+      "position_id": {
+        "exportable": true,
+        "hideInList": true,
+        "priority": 10,
+        "reference": "position",
+        "title": "position",
+        "type": "integer",
+        "valueType": "reference"
+      },
+      "roles": {
+        "exportable": true,
+        "items": {
+          "$ref": "#/$defs/RolePublicWithoutActions"
+        },
+        "priority": 9,
+        "reference": "role",
+        "title": "roles",
+        "type": "array",
+        "valueType": "referenceArray"
+      },
+      "select1": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Select1Enum"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": 1,
+        "description": "select1_description",
+        "exportable": true,
+        "options": [
+          {
+            "label": "option1",
+            "value": 1
+          },
+          {
+            "label": "option2",
+            "value": 2
+          },
+          {
+            "label": "option3",
+            "value": 3
+          }
+        ],
+        "title": "select1",
+        "valueType": "select"
+      },
+      "switch1": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": true,
+        "description": "description",
+        "exportable": true,
+        "title": "switch1",
+        "valueType": "switch"
+      },
+      "text1": {
+        "description": "description",
+        "exportable": true,
+        "title": "text1",
+        "type": "string",
+        "valueType": "text"
+      },
+      "text2": {
+        "default": null,
+        "exportable": true,
+        "title": "text2",
+        "type": "string",
+        "valueType": "text"
+      },
+      "textarea1": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "title": "textarea1",
+        "valueType": "textarea"
+      }
+    },
+    "required": [
+      "text1",
+      "position_id",
+      "id",
+      "department",
+      "position",
+      "roles"
+    ],
+    "title": "ToyPublic",
+    "type": "object"
+  },
+  "toy.update": {
+    "$defs": {
+      "Select1Enum": {
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "title": "Select1Enum",
+        "type": "integer"
+      },
+      "Select2Enum": {
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "title": "Select2Enum",
+        "type": "integer"
+      },
+      "ToyDetailCreate": {
+        "properties": {
+          "checkbox1": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": true,
+            "exportable": true,
+            "title": "checkbox1",
+            "valueType": "checkbox"
+          },
+          "select1": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Select2Enum"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "exportable": true,
+            "options": [
+              {
+                "label": "option10",
+                "value": 1
+              },
+              {
+                "label": "option20",
+                "value": 2
+              },
+              {
+                "label": "option30",
+                "value": 3
+              }
+            ],
+            "title": "select1",
+            "valueType": "select"
+          },
+          "switch1": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": true,
+            "exportable": true,
+            "title": "switch1",
+            "valueType": "switch"
+          },
+          "text1": {
+            "description": "description1",
+            "exportable": true,
+            "title": "text1",
+            "type": "string",
+            "valueType": "text"
+          },
+          "text2": {
+            "default": null,
+            "exportable": true,
+            "title": "text2",
+            "type": "string",
+            "valueType": "text"
+          }
+        },
+        "required": [
+          "text1"
+        ],
+        "title": "ToyDetailCreate",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "checkbox1": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "description",
+        "exportable": true,
+        "title": "checkbox1",
+        "valueType": "checkbox"
+      },
+      "custom_data": {
+        "anyOf": [
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Custom Data"
+      },
+      "department_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "department_description",
+        "exportable": true,
+        "hideInList": true,
+        "reference": "department",
+        "title": "department",
+        "valueType": "referenceNode"
+      },
+      "details": {
+        "anyOf": [
+          {
+            "items": {
+              "$ref": "#/$defs/ToyDetailCreate"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Details"
+      },
+      "position_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "hideInList": true,
+        "priority": 10,
+        "reference": "position",
+        "title": "position",
+        "valueType": "reference"
+      },
+      "roles": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "priority": 9,
+        "reference": "role",
+        "title": "roles",
+        "valueType": "referenceArray"
+      },
+      "select1": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Select1Enum"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "select1_description",
+        "exportable": true,
+        "options": [
+          {
+            "label": "option1",
+            "value": 1
+          },
+          {
+            "label": "option2",
+            "value": 2
+          },
+          {
+            "label": "option3",
+            "value": 3
+          }
+        ],
+        "title": "select1",
+        "valueType": "select"
+      },
+      "switch1": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "description",
+        "exportable": true,
+        "title": "switch1",
+        "valueType": "switch"
+      },
+      "text1": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "description",
+        "exportable": true,
+        "title": "text1",
+        "valueType": "text"
+      },
+      "text2": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "title": "text2",
+        "valueType": "text"
+      },
+      "textarea1": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "title": "textarea1",
+        "valueType": "textarea"
+      }
+    },
+    "title": "PartialToyUpdate",
+    "type": "object"
+  },
+  "user.create": {
+    "properties": {
+      "avatar_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Avatar Id"
+      },
+      "department_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Department Id"
+      },
+      "email": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "sensitive": true,
+        "title": "Email"
+      },
+      "gender_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Gender Id"
+      },
+      "is_active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": true,
+        "title": "Is Active"
+      },
+      "is_superuser": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": false,
+        "title": "Is Superuser"
+      },
+      "login_name": {
+        "title": "Login Name",
+        "type": "string"
+      },
+      "password": {
+        "minLength": 8,
+        "title": "Password",
+        "type": "string"
+      },
+      "phone": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "sensitive": true,
+        "title": "Phone"
+      },
+      "positions": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Positions"
+      },
+      "roles": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Roles"
+      },
+      "user_name": {
+        "title": "User Name",
+        "type": "string"
+      }
+    },
+    "required": [
+      "login_name",
+      "user_name",
+      "password"
+    ],
+    "title": "UserCreate",
+    "type": "object"
+  },
+  "user.public": {
+    "$defs": {
+      "ActionPublic": {
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Created At"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "resource_id": {
+            "title": "Resource Id",
+            "type": "integer"
+          },
+          "valid_state": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid State"
+          }
+        },
+        "required": [
+          "name",
+          "id",
+          "resource_id",
+          "valid_state"
+        ],
+        "title": "ActionPublic",
+        "type": "object"
+      },
+      "DataScope": {
+        "description": "How much of a resource a role may see and change.",
+        "enum": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "title": "DataScope",
+        "type": "integer"
+      },
+      "DepartmentPublic": {
+        "properties": {
+          "children": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/$defs/DepartmentPublic"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Children"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Created At"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "leader": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Leader"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Parent Id"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "sort": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 0,
+            "title": "Sort"
+          },
+          "valid_state": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Valid State"
+          }
+        },
+        "required": [
+          "name",
+          "id",
+          "path"
+        ],
+        "title": "DepartmentPublic",
+        "type": "object"
+      },
+      "EnumItemPublic": {
+        "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Created At"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "is_default": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": false,
+            "title": "Is Default"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "sort": {
+            "title": "Sort",
+            "type": "integer"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": true,
+            "title": "Status"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Tag"
+          },
+          "valid_state": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Valid State"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "value",
+          "sort",
+          "id"
+        ],
+        "title": "EnumItemPublic",
+        "type": "object"
+      },
+      "PositionPublic": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Created At"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "valid_state": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Valid State"
+          }
+        },
+        "required": [
+          "name",
+          "code",
+          "id"
+        ],
+        "title": "PositionPublic",
+        "type": "object"
+      },
+      "RolePublic": {
+        "properties": {
+          "actions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/$defs/ActionPublic"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Actions"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Code"
+          },
+          "created_at": {
+            "default": null,
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data_scope": {
+            "$ref": "#/$defs/DataScope",
+            "default": 4,
+            "exportable": true,
+            "options": [
+              {
+                "label": "all",
+                "value": 1
+              },
+              {
+                "label": "department_and_below",
+                "value": 2
+              },
+              {
+                "label": "department",
+                "value": 3
+              },
+              {
+                "label": "self",
+                "value": 4
+              }
+            ],
+            "title": "data_scope"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "exportable": true,
+            "title": "Description"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "valid_state": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Valid State"
+          }
+        },
+        "required": [
+          "name",
+          "id"
+        ],
+        "title": "RolePublic",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "avatar_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Avatar Id"
+      },
+      "created_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Created At"
+      },
+      "department": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/DepartmentPublic"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "department_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Department Id"
+      },
+      "email": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "sensitive": true,
+        "title": "Email"
+      },
+      "gender": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/EnumItemPublic"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "gender_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Gender Id"
+      },
+      "id": {
+        "title": "Id",
+        "type": "integer"
+      },
+      "is_active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": true,
+        "title": "Is Active"
+      },
+      "is_superuser": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": false,
+        "title": "Is Superuser"
+      },
+      "login_name": {
+        "title": "Login Name",
+        "type": "string"
+      },
+      "phone": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "sensitive": true,
+        "title": "Phone"
+      },
+      "positions": {
+        "default": null,
+        "items": {
+          "$ref": "#/$defs/PositionPublic"
+        },
+        "title": "Positions",
+        "type": "array"
+      },
+      "roles": {
+        "default": null,
+        "items": {
+          "$ref": "#/$defs/RolePublic"
+        },
+        "title": "Roles",
+        "type": "array"
+      },
+      "user_name": {
+        "title": "User Name",
+        "type": "string"
+      }
+    },
+    "required": [
+      "login_name",
+      "user_name",
+      "id"
+    ],
+    "title": "UserPublic",
+    "type": "object"
+  },
+  "user.update": {
+    "properties": {
+      "avatar_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Avatar Id"
+      },
+      "department_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Department Id"
+      },
+      "email": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "sensitive": true,
+        "title": "Email"
+      },
+      "gender_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Gender Id"
+      },
+      "is_active": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": true,
+        "title": "Is Active"
+      },
+      "is_superuser": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": false,
+        "title": "Is Superuser"
+      },
+      "login_name": {
+        "title": "Login Name",
+        "type": "string"
+      },
+      "phone": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "sensitive": true,
+        "title": "Phone"
+      },
+      "positions": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Positions"
+      },
+      "roles": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Roles"
+      },
+      "user_name": {
+        "title": "User Name",
+        "type": "string"
+      },
+      "valid_state": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Valid State"
+      }
+    },
+    "required": [
+      "login_name",
+      "user_name"
+    ],
+    "title": "UserUpdate",
+    "type": "object"
+  }
+}

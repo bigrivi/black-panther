@@ -1,3 +1,15 @@
+import { forwardRef, ReactNode, Ref, RefAttributes, useRef } from "react";
+import {
+    Control,
+    FieldError,
+    FieldPath,
+    FieldValues,
+    PathValue,
+    useController,
+    UseControllerProps,
+} from "react-hook-form";
+import { useFormError, useTransform } from "react-hook-form-mui";
+
 import { propertyExists } from "@/utils/common";
 import CloseIcon from "@mui/icons-material/Cancel";
 import {
@@ -15,17 +27,6 @@ import {
     SelectProps,
     useForkRef,
 } from "@mui/material";
-import { forwardRef, ReactNode, Ref, RefAttributes, useRef } from "react";
-import {
-    Control,
-    FieldError,
-    FieldPath,
-    FieldValues,
-    PathValue,
-    useController,
-    UseControllerProps,
-} from "react-hook-form";
-import { useFormError, useTransform } from "react-hook-form-mui";
 
 export type MultiSelectElementProps<
     TFieldValues extends FieldValues = FieldValues,

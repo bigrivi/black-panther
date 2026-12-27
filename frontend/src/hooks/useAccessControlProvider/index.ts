@@ -14,6 +14,11 @@ export const useAccessControlProvider = (
                     reason: "Unauthorized",
                 };
             }
+            // Declared only when the module index returned modules, and it has
+            // no page of its own, so it needs no permission.
+            if (resource === "business_modules") {
+                return { can: true };
+            }
             const { permissions } = user;
             const permissionKey = `${resource}:${action}`;
             if (!permissions.includes(permissionKey)) {

@@ -1,9 +1,10 @@
+import { FC, PropsWithChildren } from "react";
+
 import {
-    FormHelperTextProps,
     FormHelperText as MUIFormHelperText,
+    FormHelperTextProps,
     styled,
 } from "@mui/material";
-import { FC, PropsWithChildren } from "react";
 
 const FormHelperText = styled(MUIFormHelperText)(({ theme }) => ({
     "&.MuiFormHelperText-root": {

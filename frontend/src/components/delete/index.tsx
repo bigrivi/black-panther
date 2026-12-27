@@ -1,3 +1,10 @@
+import React from "react";
+
+import { useButtonCanAccess } from "@/hooks";
+import DeleteOutline from "@mui/icons-material/DeleteOutline";
+import type { ButtonProps } from "@mui/material/Button";
+import Button from "@mui/material/Button";
+import type { SvgIconProps } from "@mui/material/SvgIcon";
 import {
     useDelete,
     useMutationMode,
@@ -9,14 +16,7 @@ import {
     RefineButtonClassNames,
     RefineDeleteButtonProps,
 } from "@refinedev/ui-types";
-import React from "react";
 
-import type { ButtonProps } from "@mui/material/Button";
-import Button from "@mui/material/Button";
-import type { SvgIconProps } from "@mui/material/SvgIcon";
-
-import { useButtonCanAccess } from "@/hooks";
-import DeleteOutline from "@mui/icons-material/DeleteOutline";
 import { ConfirmDialog } from "../confirm/dialog";
 
 export type DeleteButtonProps = RefineDeleteButtonProps<

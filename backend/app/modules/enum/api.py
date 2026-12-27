@@ -1,8 +1,9 @@
-from typing import List, Dict, Annotated
-from fastapi import APIRouter, Depends, Request, Path
 from better_crud import crud
-from .models import EnumCreate, EnumUpdate, EnumPublic
+from fastapi import APIRouter, Depends
+
+from .models import EnumCreate, EnumPublic, EnumUpdate
 from .service import EnumService
+
 router = APIRouter()
 
 
@@ -11,13 +12,7 @@ router = APIRouter()
     feature="enum",
     dto={"create": EnumCreate, "update": EnumUpdate},
     serialize={"base": EnumPublic},
-    query={
-        "joins": {
-            "items": {
-                "select": True
-            }
-        }
-    }
+    query={"joins": {"items": {"select": True}}},
 )
-class EnumController():
+class EnumController:
     service: EnumService = Depends(EnumService)

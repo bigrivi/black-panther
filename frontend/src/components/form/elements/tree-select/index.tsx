@@ -1,3 +1,25 @@
+import {
+    ChangeEvent,
+    forwardRef,
+    ReactNode,
+    Ref,
+    RefAttributes,
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+} from "react";
+import {
+    Control,
+    FieldError,
+    FieldPath,
+    FieldValues,
+    PathValue,
+    useController,
+    UseControllerProps,
+} from "react-hook-form";
+import { useFormError, useTransform } from "react-hook-form-mui";
+
 import SearchInput from "@/components/ui/search-input";
 import { TreeView } from "@/components/ui/tree-view";
 import { ITreeNode } from "@/interfaces";
@@ -25,27 +47,6 @@ import {
     useEventCallback,
 } from "@mui/material";
 import { useTranslate } from "@refinedev/core";
-import {
-    ChangeEvent,
-    forwardRef,
-    ReactNode,
-    Ref,
-    RefAttributes,
-    useCallback,
-    useEffect,
-    useMemo,
-    useState,
-} from "react";
-import {
-    Control,
-    FieldError,
-    FieldPath,
-    FieldValues,
-    PathValue,
-    useController,
-    UseControllerProps,
-} from "react-hook-form";
-import { useFormError, useTransform } from "react-hook-form-mui";
 
 type FieldNames = {
     label: string;
@@ -163,7 +164,7 @@ const TreeSelectFieldElement = forwardRef(function TreeSelectFieldElement<
                               TName
                           >;
                       },
-        },
+        } as any,
     });
 
     const handleInputClick = useEventCallback(

@@ -1,16 +1,18 @@
+import { FC } from "react";
+
 import { IAction, IResource } from "@/interfaces";
 import { Remove } from "@mui/icons-material";
 import {
     IconButton,
-    TableRow as MUITableRow,
     Stack,
     styled,
     TableCell,
+    TableRow as MUITableRow,
     tableRowClasses,
     TableRowProps,
 } from "@mui/material";
 import { useCan } from "@refinedev/core";
-import { FC } from "react";
+
 import { ActionDropdown } from "./ActionDropdown";
 type ActionRowsProp = {
     resource: IResource;

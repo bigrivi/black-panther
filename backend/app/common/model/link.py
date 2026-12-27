@@ -1,6 +1,4 @@
-from typing import Optional, List, Any
-from sqlmodel import Field, SQLModel, Relationship, Column, DateTime, BIGINT
-from datetime import datetime
+from sqlmodel import BIGINT, Field, SQLModel
 
 
 class RoleActionLink(SQLModel, table=True):
@@ -11,9 +9,5 @@ class RoleActionLink(SQLModel, table=True):
         index=True,
         nullable=False,
     )
-    role_id: Optional[int] = Field(
-        default=None, sa_type=BIGINT, foreign_key="role.id"
-    )
-    action_id: Optional[int] = Field(
-        default=None, sa_type=BIGINT, foreign_key="action.id"
-    )
+    role_id: int | None = Field(default=None, sa_type=BIGINT, foreign_key="role.id")
+    action_id: int | None = Field(default=None, sa_type=BIGINT, foreign_key="action.id")

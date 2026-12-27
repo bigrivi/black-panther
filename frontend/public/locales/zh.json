@@ -9,7 +9,16 @@
         "system.resource": "资源",
         "system.policy": "政策",
         "system.enum": "枚举值",
-        "system.parameterSetting": "参数设置"
+        "system.parameterSetting": "参数设置",
+        "business": "业务模块",
+        "system.loginLog": "登录日志",
+        "system.operationLog": "操作日志",
+        "system.auditLog": "审计日志",
+        "system.onlineUser": "在线用户",
+        "system.attachment": "文件管理",
+        "system.job": "定时任务",
+        "system.announcement": "通知公告",
+        "system.monitor": "系统监控"
     },
     "pages": {
         "login": {
@@ -126,7 +135,30 @@
         "placeholder": "搜索"
     },
     "errors": {
-        "required": "此字段是必需的"
+        "required": "此字段是必需的",
+        "auth": {
+            "invalid_credentials": "用户名或密码错误",
+            "captcha_expired": "验证码已过期，请重新获取",
+            "captcha_invalid": "验证码错误",
+            "account_inactive": "账号未激活，请联系管理员",
+            "account_locked": "账号已锁定，请稍后再试",
+            "not_authenticated": "请先登录",
+            "token_expired": "登录已过期，请重新登录",
+            "token_invalid": "登录状态无效，请重新登录"
+        },
+        "permission": {
+            "denied": "没有权限执行该操作"
+        },
+        "request": {
+            "rate_limited": "请求过于频繁，请稍后再试",
+            "duplicate_submit": "请勿重复提交"
+        },
+        "user": {
+            "avatar_invalid": "头像必须是您自己上传的图片"
+        },
+        "role": {
+            "not_found": "角色不存在"
+        }
     },
     "warnWhenUnsavedChanges": "您确定要离开吗？您还有未保存的更改.",
     "notifications": {
@@ -166,7 +198,12 @@
         }
     },
     "dashboard": {
-        "title": "工作台"
+        "title": "工作台",
+        "welcome": "欢迎，{{name}}",
+        "roles": "角色",
+        "lastLogin": "上次登录",
+        "never": "从未登录",
+        "none": "无"
     },
     "common": {
         "deleteConfirm": {
@@ -194,7 +231,9 @@
             "department": "部门",
             "roles": "角色",
             "positions": "岗位",
-            "gender": "性别"
+            "gender": "性别",
+            "phone": "手机号",
+            "avatar": "头像"
         },
         "actions": {
             "add": "创建用户",
@@ -209,7 +248,14 @@
         "fields": {
             "name": "角色名",
             "code": "角色编码",
-            "description": "描述"
+            "description": "描述",
+            "data_scope": "数据范围"
+        },
+        "dataScope": {
+            "all": "全部数据",
+            "department_and_below": "本部门及下级",
+            "department": "本部门",
+            "self": "仅本人"
         },
         "actions": {
             "add": "创建角色",
@@ -320,10 +366,255 @@
         "unSaveChangesCounts": "{{changedCount}}条改变未保存",
         "resource": "资源"
     },
-    "toy": {
+    "logs": {
+        "fields": {
+            "loginTime": "登录时间",
+            "operationTime": "操作时间",
+            "userName": "用户",
+            "ip": "IP",
+            "browser": "浏览器",
+            "os": "操作系统",
+            "device": "设备",
+            "status": "状态",
+            "msg": "提示信息",
+            "method": "方法",
+            "path": "路径",
+            "title": "标题",
+            "code": "状态码",
+            "costTime": "耗时",
+            "args": "请求参数"
+        },
+        "status": {
+            "success": "成功",
+            "failure": "失败"
+        },
+        "detail": {
+            "title": "操作日志详情"
+        }
+    },
+    "profile": {
+        "title": "个人中心",
+        "tabs": {
+            "basic": "基本资料",
+            "password": "修改密码",
+            "loginLogs": "登录记录",
+            "sessions": "在线会话",
+            "tokens": "访问令牌",
+            "preferences": "偏好设置"
+        },
+        "fields": {
+            "userName": "用户名",
+            "email": "邮箱地址",
+            "phone": "手机号",
+            "gender": "性别",
+            "oldPassword": "当前密码",
+            "newPassword": "新密码",
+            "confirmPassword": "确认新密码"
+        },
         "actions": {
-            "add": "创建玩具",
-            "edit": "编辑玩具"
+            "uploadAvatar": "上传头像"
+        },
+        "messages": {
+            "saved": "资料已保存",
+            "saveFailed": "保存资料失败",
+            "avatarSaved": "头像已更新",
+            "passwordChanged": "密码已修改",
+            "passwordFailed": "修改密码失败"
+        },
+        "tokens": {
+            "createTitle": "创建访问令牌",
+            "createdTitle": "令牌已创建",
+            "createdHint": "请立即复制。该令牌只显示一次，之后无法再次查看。",
+            "revokeConfirm": "撤销该令牌？使用它的程序会立即失效。",
+            "revoked": "令牌已撤销",
+            "revokeFailed": "撤销令牌失败",
+            "createFailed": "创建令牌失败",
+            "fields": {
+                "name": "名称",
+                "prefix": "前缀",
+                "createdAt": "创建时间",
+                "expiresAt": "过期时间",
+                "lastUsedAt": "最后使用",
+                "actions": "操作"
+            },
+            "actions": {
+                "create": "创建",
+                "cancel": "取消",
+                "done": "完成",
+                "revoke": "撤销"
+            }
+        },
+        "preferences": {
+            "primaryColor": "主题色",
+            "default": "默认",
+            "tabs": "多标签页",
+            "tabsHint": "为打开过的页面显示标签。关闭后隐藏标签栏。"
+        }
+    },
+    "audit": {
+        "history": {
+            "button": "变更历史",
+            "title": "变更历史",
+            "empty": "暂无变更记录"
+        },
+        "detail": {
+            "title": "审计日志详情"
+        },
+        "fields": {
+            "createdAt": "时间",
+            "entity": "实体",
+            "entityId": "记录 ID",
+            "action": "操作",
+            "actor": "操作者",
+            "traceId": "请求 ID",
+            "changes": "变更内容"
+        },
+        "actions": {
+            "create": "创建",
+            "update": "更新",
+            "delete": "删除"
+        },
+        "actors": {
+            "human": "用户",
+            "agent": "代理",
+            "system": "系统"
+        }
+    },
+    "sessions": {
+        "current": "当前设备",
+        "kick": "下线该设备",
+        "kickConfirm": "确定下线该设备吗？它将需要重新登录。",
+        "kicked": "会话已下线",
+        "kickFailed": "下线会话失败",
+        "fields": {
+            "lastSeen": "最近活动"
+        }
+    },
+    "attachments": {
+        "fields": {
+            "name": "文件名",
+            "size": "大小",
+            "type": "类型",
+            "author": "上传人",
+            "status": "状态",
+            "createdAt": "上传时间"
+        },
+        "used": "已使用",
+        "unused": "未使用",
+        "preview": "预览",
+        "download": "下载",
+        "downloadFailed": "下载失败"
+    },
+    "announcements": {
+        "title": "通知公告",
+        "createTitle": "新建公告",
+        "editTitle": "编辑公告",
+        "pinned": "置顶",
+        "fields": {
+            "title": "标题",
+            "body": "内容",
+            "pinned": "置顶",
+            "scope": "范围",
+            "scopeIds": "范围 ID",
+            "createdAt": "发布时间"
+        },
+        "scope": {
+            "all": "全部人员",
+            "department": "部门",
+            "users": "指定用户"
+        },
+        "scopeIdsHelp": "逗号分隔的部门或用户 ID",
+        "actions": {
+            "read": "标为已读"
+        },
+        "messages": {
+            "failed": "公告保存失败"
+        }
+    },
+    "monitor": {
+        "server": {
+            "title": "服务器",
+            "hostname": "主机名",
+            "platform": "平台",
+            "python": "Python",
+            "cpuCount": "CPU 核数",
+            "loadAverage": "负载",
+            "processMemory": "进程内存",
+            "processUptime": "进程运行秒数",
+            "disk": "磁盘"
+        },
+        "cache": {
+            "title": "缓存 (Redis)",
+            "unavailable": "缓存不可用",
+            "version": "版本",
+            "uptime": "运行秒数",
+            "memory": "已用内存",
+            "clients": "连接数",
+            "ops": "每秒操作",
+            "keys": "Key 数量",
+            "hits": "命中",
+            "misses": "未命中"
+        }
+    },
+    "jobs": {
+        "fields": {
+            "jobId": "任务",
+            "crontab": "Cron 表达式",
+            "nextRunAt": "下次执行",
+            "enabled": "启用",
+            "lastRunAt": "最近执行",
+            "lastStatus": "最近结果"
+        },
+        "status": {
+            "success": "成功",
+            "failure": "失败",
+            "skipped": "已跳过"
+        },
+        "actions": {
+            "editCron": "编辑",
+            "run": "立即执行",
+            "logs": "执行日志"
+        },
+        "cron": {
+            "title": "编辑 Cron 表达式",
+            "help": "五段式：分 时 日 月 周，例如 30 4 * * * 表示每天 04:30",
+            "preset": "常用预设",
+            "presetPlaceholder": "选择预设（可选）",
+            "presets": {
+                "everyMinute": "每分钟",
+                "hourly": "每小时整点",
+                "dailyMidnight": "每天零点",
+                "weeklyMonday": "每周一零点",
+                "monthlyFirst": "每月1日零点"
+            }
+        },
+        "logs": {
+            "title": "执行日志：{{job}}",
+            "empty": "暂无执行记录"
+        },
+        "messages": {
+            "saved": "任务已保存",
+            "saveFailed": "保存任务失败",
+            "cronInvalid": "Cron 表达式不合法",
+            "runFailed": "执行任务失败"
+        }
+    },
+    "tabs": {
+        "close": "关闭",
+        "closeOthers": "关闭其他",
+        "refresh": "刷新当前页"
+    },
+    "taskIndicator": {
+        "title": "后台任务",
+        "empty": "暂无任务",
+        "cancel": "取消",
+        "download": "下载",
+        "status": {
+            "queued": "排队中",
+            "running": "进行中",
+            "succeeded": "已完成",
+            "failed": "失败",
+            "canceled": "已取消"
         }
     }
 }

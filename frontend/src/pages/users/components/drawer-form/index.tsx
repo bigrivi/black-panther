@@ -1,4 +1,12 @@
+import { FC } from "react";
+import {
+    PasswordElement,
+    SwitchElement,
+    TextFieldElement,
+} from "react-hook-form-mui";
+
 import { Form, FormItem } from "@/components";
+import { ChangeHistoryButton } from "@/components/change-history";
 import { Drawer, DrawerContent, DrawerFooter } from "@/components/drawer";
 import {
     EnumSelectElement,
@@ -10,12 +18,6 @@ import { useEditForm } from "@/hooks";
 import { IUser, Nullable } from "@/interfaces";
 import { Button, Stack } from "@mui/material";
 import { BaseKey, HttpError, useTranslate } from "@refinedev/core";
-import { FC } from "react";
-import {
-    PasswordElement,
-    SwitchElement,
-    TextFieldElement,
-} from "react-hook-form-mui";
 
 type Props = {
     id?: BaseKey;
@@ -176,6 +178,7 @@ export const UserDrawerForm: FC<Props> = ({ action }) => {
             </DrawerContent>
             <DrawerFooter>
                 <Stack direction="row">
+                    {action === "edit" && <ChangeHistoryButton />}
                     <Button onClick={close}>{t("buttons.cancel")}</Button>
                     <Button
                         {...saveButtonProps}

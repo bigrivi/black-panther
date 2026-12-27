@@ -1,8 +1,4 @@
-import { ConfirmButton, Paper } from "@/components";
-import { IEnumOption } from "@/interfaces";
-import { Add, Delete } from "@mui/icons-material";
-import { IconButton } from "@mui/material";
-import { useGetLocale, useTranslate } from "@refinedev/core";
+import { useMemo } from "react";
 import {
     MaterialReactTable,
     MRT_ColumnDef,
@@ -10,9 +6,14 @@ import {
 } from "material-react-table";
 import { MRT_Localization_EN } from "material-react-table/locales/en";
 import { MRT_Localization_ZH_HANS } from "material-react-table/locales/zh-Hans";
-import { useMemo } from "react";
 import { useFieldArray } from "react-hook-form";
 import { SwitchElement, TextFieldElement } from "react-hook-form-mui";
+
+import { ConfirmButton, Paper } from "@/components";
+import { IEnumOption } from "@/interfaces";
+import { Add, Delete } from "@mui/icons-material";
+import { IconButton } from "@mui/material";
+import { useGetLocale, useTranslate } from "@refinedev/core";
 export const EnumOptionsField = () => {
     const t = useTranslate();
     const locale = useGetLocale();
@@ -124,7 +125,7 @@ export const EnumOptionsField = () => {
 
     const table = useMaterialReactTable({
         columns,
-        data: fields,
+        data: fields as unknown as IEnumOption[],
         enablePagination: false,
         enableRowOrdering: true,
         localization:

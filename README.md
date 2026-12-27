@@ -8,6 +8,10 @@
 </p>
 <hr>
 <p align="center">
+  <a href="https://github.com/bigrivi/black-panther/actions/workflows/ci.yml"><img src="https://github.com/bigrivi/black-panther/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+</p>
+<p align="center">
     <img src="resources/combination.svg" width="40%" height="auto">
 </p>
 
@@ -125,6 +129,7 @@ from sqlmodel import SQLModel, Relationship, BIGINT
 from app.common.model import BaseMixin
 from app.common.model.field import Field
 from app.common.model.helper import partial_model
+from app.common.value_types import ValueType
 from app.enums import IntNameEnum
 from app.modules.department.models import Department, DepartmentPublic
 from app.modules.position.models import Position, PositionPublic
@@ -155,21 +160,21 @@ class Select1Enum(IntNameEnum):
 
 
 class ToyBase(SQLModel):
-    tetx1: str = Field(value_type="text",
+    text1: str = Field(value_type=ValueType.text,
                        title="text1", description="description")
-    tetx2: str = Field(default=None, value_type="text", title="text2")
+    text2: str = Field(default=None, value_type=ValueType.text, title="text2")
     textarea1: Optional[str] = Field(
-        default=None, value_type="textarea", title="textarea1")
+        default=None, value_type=ValueType.textarea, title="textarea1")
     switch1: Optional[bool] = Field(
-        default=True, value_type="switch", title="switch1", description="description")
+        default=True, value_type=ValueType.switch, title="switch1", description="description")
     checkbox1: Optional[bool] = Field(
-        default=True, value_type="checkbox", title="checkbox1", description="description")
+        default=True, value_type=ValueType.checkbox, title="checkbox1", description="description")
     select1: Select1Enum | None = Field(
-        enum=Select1Enum, default=Select1Enum.option1, value_type="select", title="select1", description="select1_description")
+        enum=Select1Enum, default=Select1Enum.option1, value_type=ValueType.select, title="select1", description="select1_description")
     department_id: Optional[int] = Field(
         default=None,
         title="department",
-        value_type="referenceNode",
+        value_type=ValueType.referenceNode,
         sa_type=BIGINT,
         reference="department",
         hide_in_list=True,
@@ -179,7 +184,7 @@ class ToyBase(SQLModel):
     position_id: int = Field(
         foreign_key="position.id",
         title="position",
-        value_type="reference",
+        value_type=ValueType.reference,
         sa_type=BIGINT,
         reference="position",
         hide_in_list=True,
@@ -210,13 +215,13 @@ class ToyPublic(ToyBase):
     id: Optional[int]
     department: Optional[DepartmentPublic] = Field(
         title="department",
-        value_type="referenceNode",
+        value_type=ValueType.referenceNode,
         reference="department",
         search_key="department_id"
     )
     position: Optional[PositionPublic] = Field(
         title="position",
-        value_type="reference",
+        value_type=ValueType.reference,
         reference="position",
         search_key="position_id",
         priority=10
@@ -225,7 +230,7 @@ class ToyPublic(ToyBase):
     details: List[ToyDetailPublic] = None
     roles: List[RolePublicWithoutActions] = Field(
         title="roles",
-        value_type="referenceArray",
+        value_type=ValueType.referenceArray,
         reference="role",
         priority=9
     )
@@ -235,12 +240,12 @@ class ToyCreate(ToyBase):
     roles: Optional[List[int]] = Field(
         default=None,
         title="roles",
-        value_type="referenceArray",
+        value_type=ValueType.referenceArray,
         reference="role",
         priority=9
     )
     details: List[ToyDetailCreate] = Field(
-        title="details", value_type="listTable", description="detail description")
+        title="details", value_type=ValueType.listTable, description="detail description")
 
 
 @partial_model
@@ -248,7 +253,7 @@ class ToyUpdate(ToyBase):
     roles: Optional[List[int]] = Field(
         default=None,
         title="roles",
-        value_type="referenceArray",
+        value_type=ValueType.referenceArray,
         reference="role",
         priority=9
     )
@@ -256,10 +261,15 @@ class ToyUpdate(ToyBase):
 
 
 ```
-The front end automatically generates lists and forms based on the json schema returned by the back end
+The front end automatically generates lists and forms from the UI schema contract
+served by `GET /api/schema/{module}`, derived from these fields
 
 ![Toy List](resources/toy-list.png)
 ![Toy Create](resources/toy-create.png)
+
+A feature can also be shipped as a package: one directory under
+`backend/app/modules/` plus an optional `frontend/src/modules/<name>/`, picked up
+without editing any shared file. See [docs/modules.md](docs/modules.md).
 
 ### Support for relationships
 
@@ -272,7 +282,7 @@ Create/Edit Mode
 department_id: Optional[int] = Field(
     default=None,
     title="department",
-    value_type="referenceNode",
+    value_type=ValueType.referenceNode,
     sa_type=BIGINT,
     reference="department",
     hide_in_list=True,
@@ -282,7 +292,7 @@ department_id: Optional[int] = Field(
 position_id: int = Field(
     foreign_key="position.id",
     title="position",
-    value_type="reference",
+    value_type=ValueType.reference,
     sa_type=BIGINT,
     reference="position",
     hide_in_list=True,
@@ -302,13 +312,13 @@ Also in list mode you only need to configure
 ```python
 department: Optional[DepartmentPublic] = Field(
     title="department",
-    value_type="referenceNode",
+    value_type=ValueType.referenceNode,
     reference="department",
     search_key="department_id"
 )
 position: Optional[PositionPublic] = Field(
     title="position",
-    value_type="reference",
+    value_type=ValueType.reference,
     reference="position",
     search_key="position_id",
     priority=10
@@ -321,7 +331,7 @@ position: Optional[PositionPublic] = Field(
 ```python
 
 class ToyCreate(ToyBase):
-    details: List[ToyDetailCreate] = Field(title="details", value_type="listTable", description="detail description")
+    details: List[ToyDetailCreate] = Field(title="details", value_type=ValueType.listTable, description="detail description")
 ```
 Compared with the normal **SQLModel** relationship configuration
 You just should to add value_type as listTable
@@ -358,7 +368,7 @@ class ToyCreate(ToyBase):
     roles: Optional[List[int]] = Field(
         default=None,
         title="roles",
-        value_type="referenceArray",
+        value_type=ValueType.referenceArray,
         reference="role",
         priority=9
     )
@@ -374,8 +384,75 @@ The front end will automatically generate a multi-select autocomplate control
 
 
 ## How To Use It
+
 You can **just fork or clone** this repository and use it as is.
-✨ It just works. ✨
+
+### One command (Docker)
+
+Requires Docker with the Compose plugin. Nothing else needs to be installed.
+
+```bash
+cp .env.example .env   # fill in TOKEN_SECRET_KEY and INITIAL_ADMIN_PASSWORD
+docker compose up --build
+```
+
+Then open <http://localhost:8080> and log in as `admin` with the
+`INITIAL_ADMIN_PASSWORD` you set. The `api` container runs `alembic upgrade head`
+and the idempotent seed on every start, so the first run creates the schema and
+the administrator, and later runs change nothing.
+
+`docker compose down -v` deletes the database volume; `docker compose up` after
+that reproduces the same state from scratch.
+
+MariaDB is the default backend. For PostgreSQL, point `DATABASE_URL` at
+`postgresql+asyncpg://<user>:<password>@postgres:5432/<db>` in `.env` (both lines
+are in `.env.example`) and start the stack with the profile:
+
+```bash
+docker compose --profile postgres up --build
+```
+
+The web container is nginx: it serves the built SPA and proxies `/api` and
+`/static` to the API, so the browser only talks to one origin and no CORS or API
+URL configuration is needed.
+
+### Manual setup
+
+Requires Python 3.12+, Node 18+, MariaDB/MySQL or PostgreSQL 14+ and Redis.
+
+#### 1. Backend
+
+```bash
+cd backend
+cp .env.example .env   # then fill in TOKEN_SECRET_KEY, DATABASE_URL, Redis, ...
+uv sync && uv run dev  # or: uv venv && uv pip install -r requirements.txt && fastapi dev main.py --port 8000
+```
+
+`DATABASE_URL` accepts `mysql+aiomysql://...` (default) or
+`postgresql+asyncpg://...`. `asyncpg` ships in `backend/requirements-postgres.txt`
+and is part of the dev dependency group, so `uv sync` covers both; a pip-based
+install needs `pip install -r requirements.txt -r requirements-postgres.txt` for
+PostgreSQL.
+
+#### 2. Frontend
+
+```bash
+cd frontend
+cp .env.example .env   # adjust VITE_API_URL if the backend runs elsewhere
+npm install && npm run dev
+```
+
+#### 3. Database schema and seed data
+
+```bash
+cd backend
+uv run alembic upgrade head                                  # create/patch the schema
+INITIAL_ADMIN_PASSWORD='change-me-please' uv run python -m app.cli seed
+```
+
+`seed` is idempotent: it creates the base enums, parameters, the `admin` role with
+every declared permission, and the `admin` account, and never overwrites existing
+rows. Log in as `admin` with `INITIAL_ADMIN_PASSWORD`.
 
 ## Backend Development
 

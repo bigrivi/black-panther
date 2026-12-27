@@ -1,7 +1,9 @@
+import type { PropsWithChildren } from "react";
+
 import { useColorModeContext } from "@/contexts";
 import { Stack } from "@mui/material";
 import BaseDrawer, { type DrawerProps } from "@mui/material/Drawer";
-import type { PropsWithChildren } from "react";
+
 import { DrawerHeader } from "../header";
 
 type Props = {} & DrawerProps;

@@ -1,8 +1,11 @@
 import { FC, PropsWithChildren, useMemo } from "react";
+
 import { IResource, IRole } from "@/interfaces";
-import { RoleEditor } from "./RoleEditor";
-import { usePolicyProviderContext } from "../../context";
 import { Stack } from "@mui/material";
+
+import { usePolicyProviderContext } from "../../context";
+
+import { RoleEditor } from "./RoleEditor";
 
 type FlattenEditorProps = {};
 

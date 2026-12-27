@@ -1,13 +1,14 @@
+import React from "react";
+import classNames from "classnames";
+import { MenuItem, NavMenu, SubMenu } from "mui-nav-menu";
+
+import ChevronLeft from "@mui/icons-material/ChevronLeft";
+import Logout from "@mui/icons-material/Logout";
 import Box from "@mui/material/Box";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import List from "@mui/material/List";
 import Paper from "@mui/material/Paper";
-import React from "react";
-
-import ChevronLeft from "@mui/icons-material/ChevronLeft";
-import Logout from "@mui/icons-material/Logout";
-
 import {
     CanAccess,
     type ITreeMenu,
@@ -22,14 +23,12 @@ import {
     useTranslate,
     useWarnAboutChange,
 } from "@refinedev/core";
-
 import {
     RefineThemedLayoutV2SiderProps,
     ThemedTitleV2,
     useThemedLayoutContext,
 } from "@refinedev/mui";
-import classNames from "classnames";
-import { MenuItem, NavMenu, SubMenu } from "mui-nav-menu";
+
 import useStyles from "./styles";
 
 export const AppSider: React.FC<RefineThemedLayoutV2SiderProps> = ({

@@ -1,17 +1,21 @@
-from typing import Optional
 from datetime import datetime
-from sqlmodel import Field, SQLModel
+
+from sqlmodel import SQLModel
+
+from app.common.model.field import Field
+
 from app.common.model import BaseMixin
-from sqlalchemy.sql import text
+from app.common.model.types import BoolDefault
 
 
 class ParameterBase(SQLModel):
-    name: str
-    key: str
+    name: str = Field(searchable=True)
+    key: str = Field(searchable=True)
     value: str
-    description: Optional[str] = Field(default=None)
-    is_system: Optional[bool] = Field(default=True, sa_column_kwargs={
-        "server_default": text("1")})
+    description: str | None = Field(default=None)
+    is_system: bool | None = Field(
+        default=True, sa_column_kwargs={"server_default": BoolDefault(True)}
+    )
 
 
 class Parameter(ParameterBase, BaseMixin, table=True):
@@ -19,8 +23,8 @@ class Parameter(ParameterBase, BaseMixin, table=True):
 
 
 class ParameterPublic(ParameterBase):
-    id: Optional[int]
-    created_at: Optional[datetime] = None
+    id: int | None
+    created_at: datetime | None = None
 
 
 class ParameterCreate(ParameterBase):

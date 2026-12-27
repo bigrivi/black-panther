@@ -1,14 +1,17 @@
+import { FC } from "react";
+import classNames from "classnames";
+
 import { BorderedCell } from "@/components";
 import { IResource } from "@/interfaces";
 import {
-    TableRow as MUITableRow,
-    TableRowProps,
     styled,
+    TableRow as MUITableRow,
     tableRowClasses,
+    TableRowProps,
 } from "@mui/material";
-import classNames from "classnames";
-import { FC } from "react";
+
 import { usePolicyProviderContext } from "../../context";
+
 import { ActionCell } from "./ActionCell";
 import { useHighLightRowColumnContext } from "./context";
 import { StickColumn } from "./StickColumn";

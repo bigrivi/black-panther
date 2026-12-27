@@ -1,13 +1,15 @@
 import sys
-from app.extensions import logger
+
 from redis.asyncio import Redis
 from redis.exceptions import AuthenticationError, TimeoutError
+
 from app.config.settings import settings
+from app.extensions import logger
 
 
 class RedisCli(Redis):
     def __init__(self):
-        super(RedisCli, self).__init__(
+        super().__init__(
             host=settings.REDIS_HOST,
             port=settings.REDIS_PORT,
             password=settings.REDIS_PASSWORD,
@@ -25,13 +27,13 @@ class RedisCli(Redis):
         try:
             await self.ping()
         except TimeoutError:
-            logger.error('❌ Redis connection timed out')
+            logger.error("❌ Redis connection timed out")
             sys.exit()
         except AuthenticationError:
-            logger.error('❌ Redis connection authentication failed')
+            logger.error("❌ Redis connection authentication failed")
             sys.exit()
         except Exception as e:
-            logger.error('❌ Redis connection unknow exception {}', e)
+            logger.error("❌ Redis connection unknow exception {}", e)
             sys.exit()
 
     async def delete_prefix(self, prefix: str, exclude: str | list = None):
@@ -43,7 +45,7 @@ class RedisCli(Redis):
         :return:
         """
         keys = []
-        async for key in self.scan_iter(match=f'{prefix}*'):
+        async for key in self.scan_iter(match=f"{prefix}*"):
             if isinstance(exclude, str):
                 if key != exclude:
                     keys.append(key)

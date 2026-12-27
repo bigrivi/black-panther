@@ -1,5 +1,3 @@
-import { BaseRecord, HttpError } from "@refinedev/core";
-import { useAutocomplete, UseAutocompleteProps } from "@refinedev/mui";
 import React from "react";
 import {
     FieldPath,
@@ -7,6 +5,10 @@ import {
     UseControllerProps,
     useWatch,
 } from "react-hook-form";
+
+import { BaseRecord, HttpError } from "@refinedev/core";
+import { useAutocomplete, UseAutocompleteProps } from "@refinedev/mui";
+
 import AutocompleteElement from "../autocomplete";
 
 export type ReferenceElementProps<

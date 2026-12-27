@@ -1,5 +1,6 @@
 export { ConfirmButton, ConfirmDialog } from "./confirm";
 export { DeleteButton } from "./delete";
+export { DictLabel } from "./dict-label";
 export { ReferenceFilter } from "./filter";
 export { FooterToolbar } from "./footer-toolbar";
 export * from "./form";
@@ -9,4 +10,5 @@ export { RefineListView } from "./refine-list-view";
 export { SchemaForm } from "./schema-form";
 export { AppSider } from "./sider";
 export { Split } from "./split";
+export { TabsBar } from "./tabs";
 export * from "./ui";

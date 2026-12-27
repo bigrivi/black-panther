@@ -1,8 +1,7 @@
-import { Form, FormItem } from "@/components";
-import { useActiveAuthProvider, useCustom } from "@refinedev/core";
-import { useForm } from "@refinedev/react-hook-form";
 import { FormProvider } from "react-hook-form";
+import { PasswordElement, TextFieldElement } from "react-hook-form-mui";
 
+import { Form, FormItem } from "@/components";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
@@ -10,22 +9,18 @@ import CardContent from "@mui/material/CardContent";
 import Checkbox from "@mui/material/Checkbox";
 import Container from "@mui/material/Container";
 import FormControlLabel from "@mui/material/FormControlLabel";
-import MuiLink from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-
+import { useActiveAuthProvider, useCustom } from "@refinedev/core";
 import {
     type BaseRecord,
     type HttpError,
-    useLink,
     useLogin,
-    useRouterContext,
-    useRouterType,
     useTranslate,
 } from "@refinedev/core";
-import { layoutStyles, titleStyles } from "./styles";
-
 import { ThemedTitleV2 } from "@refinedev/mui";
-import { PasswordElement, TextFieldElement } from "react-hook-form-mui";
+import { useForm } from "@refinedev/react-hook-form";
+
+import { layoutStyles, titleStyles } from "./styles";
 
 export interface LoginFormTypes {
     loginName?: string;
@@ -47,12 +42,6 @@ export const LoginPage = () => {
         method: "get",
     });
     const translate = useTranslate();
-    const routerType = useRouterType();
-    const Link = useLink();
-    const { Link: LegacyLink } = useRouterContext();
-
-    const ActiveLink = routerType === "legacy" ? LegacyLink : Link;
-
     const PageTitle = (
         <div
             style={{
@@ -196,20 +185,6 @@ export const LoginPage = () => {
                                 "Remember me"
                             )}
                         />
-
-                        <MuiLink
-                            variant="body2"
-                            color="primary"
-                            fontSize="12px"
-                            component={ActiveLink}
-                            underline="none"
-                            to="/forgot-password"
-                        >
-                            {translate(
-                                "pages.login.buttons.forgotPassword",
-                                "Forgot password?"
-                            )}
-                        </MuiLink>
                     </Box>
                     <Button
                         type="submit"

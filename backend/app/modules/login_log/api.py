@@ -1,9 +1,8 @@
-from fastapi import APIRouter, Depends, Request
 from better_crud import crud
-from app.common.security.jwt import DependsJwtAuth
-from app.common.response import response_base, ResponseModel
-from .service import LoginLogService
+from fastapi import APIRouter, Depends
+
 from .models import LoginLogPublic
+from .service import LoginLogService
 
 router = APIRouter()
 
@@ -15,6 +14,8 @@ router = APIRouter()
         "only": ["get_many"],
     },
     serialize={"base": LoginLogPublic},
+    # Newest first unless the client asks for another order.
+    query={"sort": [{"field": "login_time", "sort": "DESC"}]},
 )
-class LoginLogController():
+class LoginLogController:
     service: LoginLogService = Depends(LoginLogService)

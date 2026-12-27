@@ -1,10 +1,18 @@
-import { AppSider, Header, PageLoading } from "@/components";
+import { Outlet, Route, Routes } from "react-router";
+
+import { AppSider, Header, PageLoading, TabsBar } from "@/components";
 import { Create, Edit, List } from "@/components/crud";
+import { TabsContextProvider } from "@/contexts/tabs";
+import { appModules } from "@/modules/registry";
+import { AnnouncementList } from "@/pages/announcements";
+import { AttachmentFileList } from "@/pages/attachments";
 import { DashboardPage } from "@/pages/dashboard";
 import { DeptCreate, DeptEdit, DeptList } from "@/pages/departments";
 import { EnumCreate, EnumEdit, EnumList } from "@/pages/enums";
-import { ForgotPassword } from "@/pages/forgotPassword";
+import { JobList } from "@/pages/jobs";
 import { LoginPage } from "@/pages/login";
+import { MonitorPage } from "@/pages/monitor";
+import { OnlineUserList } from "@/pages/online-users";
 import {
     ParameterCreate,
     ParameterEdit,
@@ -12,14 +20,13 @@ import {
 } from "@/pages/parameter";
 import { PolicyPage } from "@/pages/policy";
 import { PositionCreate, PositionEdit, PositionList } from "@/pages/positions";
-import { Register } from "@/pages/register";
+import { ProfilePage } from "@/pages/profile";
 import { ResourceCreate, ResourceEdit, ResourceList } from "@/pages/resources";
 import { RoleCreate, RoleEdit, RoleList } from "@/pages/roles";
 import { UserCreate, UserEdit, UserList } from "@/pages/users";
 import { Authenticated, CanAccess } from "@refinedev/core";
 import { ErrorComponent, ThemedLayoutV2 } from "@refinedev/mui";
 import { CatchAllNavigate, NavigateToResource } from "@refinedev/react-router";
-import { Outlet, Route, Routes } from "react-router";
 
 export const AppRoutes = () => {
     return (
@@ -45,17 +52,23 @@ export const AppRoutes = () => {
                                 );
                             }}
                         >
-                            <ThemedLayoutV2 Header={Header} Sider={AppSider}>
-                                {/* <Box
+                            <TabsContextProvider>
+                                <ThemedLayoutV2
+                                    Header={Header}
+                                    Sider={AppSider}
+                                >
+                                    {/* <Box
                                                         sx={{
                                                             maxWidth: "1200px",
                                                             marginLeft: "auto",
                                                             marginRight: "auto",
                                                         }}
                                                     > */}
-                                <Outlet />
-                                {/* </Box> */}
-                            </ThemedLayoutV2>
+                                    <TabsBar />
+                                    <Outlet />
+                                    {/* </Box> */}
+                                </ThemedLayoutV2>
+                            </TabsContextProvider>
                         </CanAccess>
                     </Authenticated>
                 }
@@ -124,6 +137,18 @@ export const AppRoutes = () => {
 
                 <Route path="/policy" element={<PolicyPage />} />
 
+                <Route path="/profile" element={<ProfilePage />} />
+
+                <Route path="/online-users" element={<OnlineUserList />} />
+
+                <Route path="/attachments" element={<AttachmentFileList />} />
+
+                <Route path="/jobs" element={<JobList />} />
+
+                <Route path="/announcements" element={<AnnouncementList />} />
+
+                <Route path="/monitor" element={<MonitorPage />} />
+
                 <Route
                     path="/enums"
                     element={
@@ -147,6 +172,16 @@ export const AppRoutes = () => {
                     <Route path="create" element={<ParameterCreate />} />
                     <Route path="edit/:id" element={<ParameterEdit />} />
                 </Route>
+
+                {appModules.flatMap((module) =>
+                    (module.routes ?? []).map((route) => (
+                        <Route
+                            key={route.path}
+                            path={route.path}
+                            element={route.element}
+                        />
+                    ))
+                )}
 
                 <Route
                     path="/:resource"
@@ -173,8 +208,6 @@ export const AppRoutes = () => {
                 }
             >
                 <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<Register />} />
-                <Route path="/forgot-password" element={<ForgotPassword />} />
             </Route>
         </Routes>
     );

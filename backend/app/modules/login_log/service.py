@@ -1,11 +1,14 @@
-from fastapi import Request
 from datetime import datetime
-from app.middleware.fastapi_sqlalchemy import db
-from app.extensions import logger
+
+from fastapi import Request
+
 from app.common.service.base import ServiceBase
-from .models import LoginLog
+from app.extensions import logger
+from app.middleware.fastapi_sqlalchemy import db
 from app.utils.request import get_request_ip, get_user_agent_info
 from app.utils.trace_id import get_request_trace_id
+
+from .models import LoginLog
 
 
 class LoginLogService(ServiceBase[LoginLog]):
@@ -14,11 +17,7 @@ class LoginLogService(ServiceBase[LoginLog]):
 
     @staticmethod
     async def create(
-        request: Request,
-        user_id: str,
-        user_name: str,
-        status: int,
-        msg: str
+        request: Request, user_id: str, user_name: str, status: int, msg: str
     ):
         try:
             async with db():
@@ -39,4 +38,4 @@ class LoginLogService(ServiceBase[LoginLog]):
                 db.session.add(log_model)
                 await db.session.commit()
         except Exception as e:
-            logger.error(f'Failed to create login logs: {e}')
+            logger.error(f"Failed to create login logs: {e}")

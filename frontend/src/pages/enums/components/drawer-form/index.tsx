@@ -1,9 +1,3 @@
-import { Form, FormItem } from "@/components";
-import { Drawer, DrawerContent, DrawerFooter } from "@/components/drawer";
-import { useEditForm } from "@/hooks";
-import { IEnum, Nullable } from "@/interfaces";
-import { Button, Stack } from "@mui/material";
-import { BaseKey, HttpError, useTranslate } from "@refinedev/core";
 import { FC } from "react";
 import {
     SubmitHandler,
@@ -11,6 +5,15 @@ import {
     TextareaAutosizeElement,
     TextFieldElement,
 } from "react-hook-form-mui";
+
+import { Form, FormItem } from "@/components";
+import { ChangeHistoryButton } from "@/components/change-history";
+import { Drawer, DrawerContent, DrawerFooter } from "@/components/drawer";
+import { useEditForm } from "@/hooks";
+import { IEnum, Nullable } from "@/interfaces";
+import { Button, Stack } from "@mui/material";
+import { BaseKey, HttpError, useTranslate } from "@refinedev/core";
+
 import { EnumOptionsField } from "./enum-options";
 
 type Props = {
@@ -110,6 +113,7 @@ export const EnumDrawerForm: FC<Props> = ({ action }) => {
             </DrawerContent>
             <DrawerFooter>
                 <Stack direction="row">
+                    {action === "edit" && <ChangeHistoryButton />}
                     <Button onClick={close}>{t("buttons.cancel")}</Button>
                     <Button
                         disabled={formLoading}

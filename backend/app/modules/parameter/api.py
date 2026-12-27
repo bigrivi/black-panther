@@ -1,7 +1,9 @@
-from fastapi import APIRouter, Depends
 from better_crud import crud
-from .models import ParameterPublic, ParameterCreate, ParameterUpdate
+from fastapi import APIRouter, Depends
+
+from .models import ParameterCreate, ParameterPublic, ParameterUpdate
 from .service import ParameterService
+
 router = APIRouter()
 
 
@@ -11,5 +13,5 @@ router = APIRouter()
     dto={"create": ParameterCreate, "update": ParameterUpdate},
     serialize={"base": ParameterPublic},
 )
-class ParameterController():
+class ParameterController:
     service: ParameterService = Depends(ParameterService)
