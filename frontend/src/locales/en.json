@@ -483,6 +483,27 @@
         "download": "Download",
         "downloadFailed": "Download failed"
     },
+    "announcement": {
+        "title": "Announcements"
+    },
+    "custom_field": {
+        "title": "Custom Fields"
+    },
+    "event": {
+        "title": "Event Outbox"
+    },
+    "notification_rule": {
+        "title": "Notification Rules"
+    },
+    "notification_template": {
+        "title": "Notification Templates"
+    },
+    "task": {
+        "title": "Background Tasks"
+    },
+    "toy": {
+        "title": "Toy"
+    },
     "announcements": {
         "title": "Announcements",
         "createTitle": "New announcement",

@@ -1,4 +1,14 @@
+import { createElement } from "react";
+
 import type { Translate } from "@/components/schema-form/registry";
+import Campaign from "@mui/icons-material/Campaign";
+import Event from "@mui/icons-material/Event";
+import Extension from "@mui/icons-material/Extension";
+import Rule from "@mui/icons-material/Rule";
+import Subject from "@mui/icons-material/Subject";
+import TaskAlt from "@mui/icons-material/TaskAlt";
+import Toys from "@mui/icons-material/Toys";
+import Widgets from "@mui/icons-material/Widgets";
 import type { ResourceProps } from "@refinedev/core";
 
 /** One backend CRUD module returned by `GET /api/schema`. */
@@ -6,6 +16,17 @@ export interface ModuleEntry {
     module: string;
     name: string;
 }
+
+/** Sidebar icons per business module; unlisted modules get a generic one. */
+const MODULE_ICONS: Record<string, typeof Widgets> = {
+    announcement: Campaign,
+    custom_field: Extension,
+    event: Event,
+    notification_rule: Rule,
+    notification_template: Subject,
+    task: TaskAlt,
+    toy: Toys,
+};
 
 /** One backend CRUD module, rendered by the generic `/:resource` pages. */
 const businessResource = (
@@ -23,6 +44,7 @@ const businessResource = (
             canDelete: true,
             // Fall back to the resource name from the backend when untranslated.
             label: label === labelKey ? name : label,
+            icon: createElement(MODULE_ICONS[module] ?? Widgets),
             parent: "business_modules",
         },
     };

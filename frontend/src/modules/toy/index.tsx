@@ -1,6 +1,7 @@
 import { TextFieldElement } from "react-hook-form-mui";
 
 import type { AppModule } from "@/modules/registry";
+import { Toys } from "@mui/icons-material";
 
 /**
  * Reference frontend half of the `toy` demo module (P4-10).
@@ -19,6 +20,7 @@ const module: AppModule = {
             meta: {
                 canDelete: true,
                 label: t("toy.title"),
+                icon: <Toys />,
                 parent: "business_modules",
             },
         },

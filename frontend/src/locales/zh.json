@@ -505,6 +505,27 @@
         "download": "下载",
         "downloadFailed": "下载失败"
     },
+    "announcement": {
+        "title": "通知公告"
+    },
+    "custom_field": {
+        "title": "自定义字段"
+    },
+    "event": {
+        "title": "事件发件箱"
+    },
+    "notification_rule": {
+        "title": "通知规则"
+    },
+    "notification_template": {
+        "title": "通知模板"
+    },
+    "task": {
+        "title": "后台任务"
+    },
+    "toy": {
+        "title": "玩具"
+    },
     "announcements": {
         "title": "通知公告",
         "createTitle": "新建公告",
