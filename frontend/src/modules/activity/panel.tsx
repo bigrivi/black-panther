@@ -49,7 +49,13 @@ type Kind = "all" | "changes" | "comments";
 const PAGE_SIZE = 20;
 
 /** Timeline of audit changes and comments; plain text only. */
-export const ActivityPanel = ({ module, id }: { module: string; id: number | string }) => {
+export const ActivityPanel = ({
+    module,
+    id,
+}: {
+    module: string;
+    id: number | string;
+}) => {
     const t = useTranslate();
     const [entries, setEntries] = useState<Entry[]>([]);
     const [kind, setKind] = useState<Kind>("all");
@@ -57,8 +63,12 @@ export const ActivityPanel = ({ module, id }: { module: string; id: number | str
     const [body, setBody] = useState("");
     const [mentions, setMentions] = useState<number[]>([]);
     const [suggestions, setSuggestions] = useState<Mentionable[]>([]);
-    const [attachments, setAttachments] = useState<{ id: number; name: string }[]>([]);
-    const [editing, setEditing] = useState<{ id: number; body: string } | null>(null);
+    const [attachments, setAttachments] = useState<
+        { id: number; name: string }[]
+    >([]);
+    const [editing, setEditing] = useState<{ id: number; body: string } | null>(
+        null
+    );
     const [busy, setBusy] = useState(false);
     const fileInput = useRef<HTMLInputElement>(null);
 
@@ -69,9 +79,14 @@ export const ActivityPanel = ({ module, id }: { module: string; id: number | str
                 limit: PAGE_SIZE,
             };
             if (next) params.cursor = next;
-            const { data } = await axiosInstance.get(`/activity/${module}/${id}`, { params });
-            setEntries((previous) => (next ? [...previous, ...data.data.items] : data.data.items));
-            setCursor(data.data.next_cursor);
+            const { data } = await axiosInstance.get(
+                `/activity/${module}/${id}`,
+                { params }
+            );
+            setEntries((previous) =>
+                next ? [...previous, ...data.items] : data.items
+            );
+            setCursor(data.next_cursor);
         },
         [module, id, kind]
     );
@@ -92,7 +107,7 @@ export const ActivityPanel = ({ module, id }: { module: string; id: number | str
                     `/activity/${module}/${id}/mentionable`,
                     { params: { q: query } }
                 );
-                setSuggestions(data.data);
+                setSuggestions(data);
             } catch {
                 setSuggestions([]);
             }
@@ -109,8 +124,11 @@ export const ActivityPanel = ({ module, id }: { module: string; id: number | str
     const upload = async (file: File) => {
         const form = new FormData();
         form.append("file", file);
-        const { data } = await axiosInstance.post("/attachment_file/upload", form);
-        setAttachments([...attachments, { id: data.data.id, name: data.data.name }]);
+        const { data } = await axiosInstance.post(
+            "/attachment_file/upload",
+            form
+        );
+        setAttachments([...attachments, { id: data.id, name: data.name }]);
     };
 
     const post = async () => {
@@ -133,7 +151,9 @@ export const ActivityPanel = ({ module, id }: { module: string; id: number | str
 
     const saveEdit = async () => {
         if (!editing) return;
-        await axiosInstance.put(`/activity/comments/${editing.id}`, { body: editing.body });
+        await axiosInstance.put(`/activity/comments/${editing.id}`, {
+            body: editing.body,
+        });
         setEditing(null);
         await load(null);
     };
@@ -149,14 +169,25 @@ export const ActivityPanel = ({ module, id }: { module: string; id: number | str
                 size="small"
                 value={kind}
                 exclusive
-                onChange={(_event, value: Kind | null) => value && setKind(value)}
+                onChange={(_event, value: Kind | null) =>
+                    value && setKind(value)
+                }
                 sx={{ mb: 1 }}
             >
-                <ToggleButton value="all">{t("activity.all", "All")}</ToggleButton>
-                <ToggleButton value="changes">{t("activity.changes", "Changes")}</ToggleButton>
-                <ToggleButton value="comments">{t("activity.comments", "Comments")}</ToggleButton>
+                <ToggleButton value="all">
+                    {t("activity.all", "All")}
+                </ToggleButton>
+                <ToggleButton value="changes">
+                    {t("activity.changes", "Changes")}
+                </ToggleButton>
+                <ToggleButton value="comments">
+                    {t("activity.comments", "Comments")}
+                </ToggleButton>
             </ToggleButtonGroup>
-            <Stack spacing={1.5} sx={{ maxHeight: 360, overflow: "auto", mb: 2 }}>
+            <Stack
+                spacing={1.5}
+                sx={{ maxHeight: 360, overflow: "auto", mb: 2 }}
+            >
                 {entries.length === 0 && (
                     <Typography color="text.secondary" variant="body2">
                         {t("activity.empty", "No activity yet")}
@@ -165,7 +196,10 @@ export const ActivityPanel = ({ module, id }: { module: string; id: number | str
                 {entries.map((entry) =>
                     entry.kind === "comment" ? (
                         <Box key={entry.id}>
-                            <Typography variant="caption" color="text.secondary">
+                            <Typography
+                                variant="caption"
+                                color="text.secondary"
+                            >
                                 {entry.author} · {entry.created_at}
                             </Typography>
                             {editing && entry.comment_id === editing.id ? (
@@ -175,70 +209,104 @@ export const ActivityPanel = ({ module, id }: { module: string; id: number | str
                                         minRows={2}
                                         value={editing.body}
                                         onChange={(event) =>
-                                            setEditing((current) =>
-                                                current && { ...current, body: event.target.value }
+                                            setEditing(
+                                                (current) =>
+                                                    current && {
+                                                        ...current,
+                                                        body: event.target
+                                                            .value,
+                                                    }
                                             )
                                         }
                                     />
                                     <Stack direction="row" spacing={1}>
-                                        <Button size="small" onClick={() => void saveEdit()}>
+                                        <Button
+                                            size="small"
+                                            onClick={() => void saveEdit()}
+                                        >
                                             {t("activity.save", "Save")}
                                         </Button>
-                                        <Button size="small" onClick={() => setEditing(null)}>
+                                        <Button
+                                            size="small"
+                                            onClick={() => setEditing(null)}
+                                        >
                                             {t("activity.cancel", "Cancel")}
                                         </Button>
                                     </Stack>
                                 </Stack>
                             ) : (
-                                <Typography variant="body2" sx={{ whiteSpace: "pre-wrap" }}>
+                                <Typography
+                                    variant="body2"
+                                    sx={{ whiteSpace: "pre-wrap" }}
+                                >
                                     {entry.deleted
-                                        ? t("activity.commentDeleted", "This comment was deleted")
+                                        ? t(
+                                              "activity.commentDeleted",
+                                              "This comment was deleted"
+                                          )
                                         : entry.body}
                                 </Typography>
                             )}
-                            {!entry.deleted && (entry.can_edit || entry.can_delete) && (
-                                <Stack direction="row" spacing={1}>
-                                    {entry.can_edit && (
-                                        <Link
-                                            component="button"
-                                            variant="caption"
-                                            onClick={() =>
-                                                entry.comment_id &&
-                                                setEditing({ id: entry.comment_id, body: entry.body ?? "" })
-                                            }
-                                        >
-                                            {t("activity.edit", "Edit")}
-                                        </Link>
-                                    )}
-                                    {entry.can_delete && (
-                                        <Link
-                                            component="button"
-                                            variant="caption"
-                                            onClick={() =>
-                                                entry.comment_id && void remove(entry.comment_id)
-                                            }
-                                        >
-                                            {t("activity.delete", "Delete")}
-                                        </Link>
-                                    )}
-                                </Stack>
-                            )}
+                            {!entry.deleted &&
+                                (entry.can_edit || entry.can_delete) && (
+                                    <Stack direction="row" spacing={1}>
+                                        {entry.can_edit && (
+                                            <Link
+                                                component="button"
+                                                variant="caption"
+                                                onClick={() =>
+                                                    entry.comment_id &&
+                                                    setEditing({
+                                                        id: entry.comment_id,
+                                                        body: entry.body ?? "",
+                                                    })
+                                                }
+                                            >
+                                                {t("activity.edit", "Edit")}
+                                            </Link>
+                                        )}
+                                        {entry.can_delete && (
+                                            <Link
+                                                component="button"
+                                                variant="caption"
+                                                onClick={() =>
+                                                    entry.comment_id &&
+                                                    void remove(
+                                                        entry.comment_id
+                                                    )
+                                                }
+                                            >
+                                                {t("activity.delete", "Delete")}
+                                            </Link>
+                                        )}
+                                    </Stack>
+                                )}
                         </Box>
                     ) : (
                         <Box key={entry.id}>
-                            <Typography variant="caption" color="text.secondary">
-                                {entry.actor ?? t("activity.system", "System")} · {entry.created_at}
+                            <Typography
+                                variant="caption"
+                                color="text.secondary"
+                            >
+                                {entry.actor ?? t("activity.system", "System")}{" "}
+                                · {entry.created_at}
                             </Typography>
                             {(entry.changes ?? []).map((change) => (
                                 <Typography
                                     key={change.field}
                                     variant="body2"
-                                    color={change.redacted ? "text.secondary" : "text.primary"}
+                                    color={
+                                        change.redacted
+                                            ? "text.secondary"
+                                            : "text.primary"
+                                    }
                                 >
                                     {change.label}:{" "}
                                     {change.redacted
                                         ? t("activity.changed", "changed")
-                                        : `${String(change.old ?? "-")} → ${String(change.new ?? "-")}`}
+                                        : `${String(
+                                              change.old ?? "-"
+                                          )} → ${String(change.new ?? "-")}`}
                                 </Typography>
                             ))}
                         </Box>
@@ -257,12 +325,18 @@ export const ActivityPanel = ({ module, id }: { module: string; id: number | str
                     minRows={2}
                     value={body}
                     onChange={(event) => setBody(event.target.value)}
-                    placeholder={t("activity.placeholder", "Write a comment (plain text)")}
+                    placeholder={t(
+                        "activity.placeholder",
+                        "Write a comment (plain text)"
+                    )}
                 />
                 {suggestions.length > 0 && (
                     <List dense sx={{ maxHeight: 160, overflow: "auto" }}>
                         {suggestions.map((user) => (
-                            <ListItemButton key={user.id} onClick={() => pickMention(user)}>
+                            <ListItemButton
+                                key={user.id}
+                                onClick={() => pickMention(user)}
+                            >
                                 <ListItemText primary={user.name} />
                             </ListItemButton>
                         ))}
@@ -281,7 +355,10 @@ export const ActivityPanel = ({ module, id }: { module: string; id: number | str
                     >
                         {t("activity.comment", "Comment")}
                     </Button>
-                    <Button size="small" onClick={() => fileInput.current?.click()}>
+                    <Button
+                        size="small"
+                        onClick={() => fileInput.current?.click()}
+                    >
                         {t("activity.attach", "Attach file")}
                     </Button>
                     <input

@@ -15,19 +15,17 @@ vi.mock("@/libs/axios", () => ({
 
 const timeline = (body: string) => ({
     data: {
-        data: {
-            items: [
-                {
-                    kind: "comment",
-                    id: "c1",
-                    comment_id: 1,
-                    author: "alice",
-                    body,
-                    created_at: "2026-01-01T00:00:00",
-                },
-            ],
-            next_cursor: null,
-        },
+        items: [
+            {
+                kind: "comment",
+                id: "c1",
+                comment_id: 1,
+                author: "alice",
+                body,
+                created_at: "2026-01-01T00:00:00",
+            },
+        ],
+        next_cursor: null,
     },
 });
 
@@ -45,7 +43,7 @@ describe("activity panel", () => {
     it("suggests users after @ and inserts the pick", async () => {
         vi.mocked(axiosInstance.get).mockImplementation(async (url: string) =>
             url.endsWith("/mentionable")
-                ? { data: { data: [{ id: 5, name: "Alice" }] } }
+                ? { data: [{ id: 5, name: "Alice" }] }
                 : timeline("hi")
         );
         render(<ActivityPanel module="toy" id={1} />);
@@ -62,21 +60,19 @@ describe("activity panel", () => {
     it("edits and deletes an own comment", async () => {
         vi.mocked(axiosInstance.get).mockResolvedValue({
             data: {
-                data: {
-                    items: [
-                        {
-                            kind: "comment",
-                            id: "c1",
-                            comment_id: 7,
-                            author: "alice",
-                            body: "hi",
-                            created_at: "2026-01-01T00:00:00",
-                            can_edit: true,
-                            can_delete: true,
-                        },
-                    ],
-                    next_cursor: null,
-                },
+                items: [
+                    {
+                        kind: "comment",
+                        id: "c1",
+                        comment_id: 7,
+                        author: "alice",
+                        body: "hi",
+                        created_at: "2026-01-01T00:00:00",
+                        can_edit: true,
+                        can_delete: true,
+                    },
+                ],
+                next_cursor: null,
             },
         });
         vi.mocked(axiosInstance.put).mockResolvedValue({ data: {} });
@@ -107,7 +103,7 @@ describe("activity panel", () => {
         vi.mocked(axiosInstance.get).mockResolvedValue(timeline("hi"));
         vi.mocked(axiosInstance.post).mockImplementation(async (url: string) =>
             url === "/attachment_file/upload"
-                ? { data: { data: { id: 9, name: "note.txt" } } }
+                ? { data: { id: 9, name: "note.txt" } }
                 : { data: {} }
         );
         render(<ActivityPanel module="toy" id={1} />);

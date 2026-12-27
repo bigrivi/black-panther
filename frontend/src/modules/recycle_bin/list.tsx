@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { MaterialReactTable, useMaterialReactTable } from "material-react-table";
+import {
+    MaterialReactTable,
+    useMaterialReactTable,
+} from "material-react-table";
 import { useParams } from "react-router";
 
 import { Paper } from "@/components";
@@ -56,8 +59,8 @@ export const RecycleBinList = () => {
         const { data } = await axiosInstance.get(`/recycle_bin/${resource}`, {
             params: { page: page + 1, size: PAGE_SIZE },
         });
-        setRows(data.data.items ?? []);
-        setTotal(data.data.total ?? 0);
+        setRows(data.items ?? []);
+        setTotal(data.total ?? 0);
         setSelection({});
     }, [resource, page]);
 
@@ -68,7 +71,10 @@ export const RecycleBinList = () => {
     const columns = useMemo(() => {
         const fields = (schemaData?.data?.fields ?? [])
             .filter((field: UiField) => !!field.type && !field.hideInList)
-            .sort((left: UiField, right: UiField) => right.priority - left.priority)
+            .sort(
+                (left: UiField, right: UiField) =>
+                    right.priority - left.priority
+            )
             .map((field: UiField) => columnDefFactory(field, t));
         return [
             ...fields,
@@ -144,8 +150,8 @@ export const RecycleBinList = () => {
             `/recycle_bin/${resource}/restore`,
             { ids: selected }
         );
-        if (data.data.failed?.length) {
-            setFailures(data.data.failed);
+        if (data.failed?.length) {
+            setFailures(data.failed);
         }
         await load();
     }
@@ -157,8 +163,8 @@ export const RecycleBinList = () => {
             { ids, confirm_count: Number(confirmCount) }
         );
         setPurgeOpen(false);
-        if (data.data.failed?.length) {
-            setFailures(data.data.failed);
+        if (data.failed?.length) {
+            setFailures(data.failed);
         }
         await load();
     }
@@ -187,8 +193,13 @@ export const RecycleBinList = () => {
                         fullWidth
                         margin="dense"
                         value={confirmCount}
-                        onChange={(event) => setConfirmCount(event.target.value)}
-                        label={`${t("recycleBin.confirmCount", "Selected rows")}: ${selectedIds().length}`}
+                        onChange={(event) =>
+                            setConfirmCount(event.target.value)
+                        }
+                        label={`${t(
+                            "recycleBin.confirmCount",
+                            "Selected rows"
+                        )}: ${selectedIds().length}`}
                     />
                 </DialogContent>
                 <DialogActions>
@@ -208,14 +219,24 @@ export const RecycleBinList = () => {
 
             <Dialog open={!!failures} onClose={() => setFailures(null)}>
                 <DialogTitle>
-                    {t("recycleBin.failedTitle", "Some rows could not be processed")}
+                    {t(
+                        "recycleBin.failedTitle",
+                        "Some rows could not be processed"
+                    )}
                 </DialogTitle>
                 <DialogContent dividers>
                     <Stack spacing={1}>
                         {(failures ?? []).map((failure) => (
-                            <Typography key={String(failure.id)} variant="body2">
-                                {failure.id} — {t(`recycleBin.codes.${failure.code}`, failure.code)}:{" "}
-                                {failure.message}
+                            <Typography
+                                key={String(failure.id)}
+                                variant="body2"
+                            >
+                                {failure.id} —{" "}
+                                {t(
+                                    `recycleBin.codes.${failure.code}`,
+                                    failure.code
+                                )}
+                                : {failure.message}
                             </Typography>
                         ))}
                     </Stack>

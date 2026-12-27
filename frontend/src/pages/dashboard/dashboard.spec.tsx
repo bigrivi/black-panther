@@ -78,16 +78,12 @@ describe("dashboard editor", () => {
         vi.mocked(axiosInstance.get).mockImplementation((url: string) => {
             if (url === "/schema")
                 return Promise.resolve({
-                    data: { data: [{ module: "role" }] },
+                    data: [{ module: "role" }],
                 });
             if (url === "/schema/role")
                 return Promise.resolve({
                     data: {
-                        data: {
-                            fields: [
-                                { name: "name", label: "Name", type: "text" },
-                            ],
-                        },
+                        fields: [{ name: "name", label: "Name", type: "text" }],
                     },
                 });
             return Promise.reject(new Error("no data"));

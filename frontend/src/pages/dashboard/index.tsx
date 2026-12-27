@@ -202,7 +202,7 @@ export const DashboardPage = () => {
         axiosInstance
             .get(`/schema/${form.module}`)
             .then(({ data }) =>
-                setFields((data.data as { fields: UiField[] }).fields)
+                setFields((data as unknown as { fields: UiField[] }).fields)
             )
             .catch(() => setFields([]));
     }, [editing, form.module]);
@@ -211,7 +211,7 @@ export const DashboardPage = () => {
         const loadSaved = async () => {
             try {
                 const { data } = await axiosInstance.get("/dashboards");
-                const list = data.data as Array<{
+                const list = data as unknown as Array<{
                     id: number;
                     owner_id: number | null;
                     is_default: boolean;
