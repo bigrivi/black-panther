@@ -17,9 +17,27 @@ def test() -> None:
 
 
 def dev() -> None:
-    """Start the FastAPI development server."""
+    """Start the FastAPI development server.
+
+    The graceful-shutdown timeout matters: the notification SSE stream stays
+    open as long as a browser tab is open, so an unbounded graceful shutdown
+    hangs every reload forever. ``--reload-dir app`` also keeps test-file
+    edits from triggering pointless restarts.
+    """
     raise SystemExit(
         subprocess.call(
-            [sys.executable, "-m", "fastapi", "dev", "main.py", "--port", "8000"]
+            [
+                sys.executable,
+                "-m",
+                "uvicorn",
+                "main:app",
+                "--port",
+                "8000",
+                "--reload",
+                "--reload-dir",
+                "app",
+                "--timeout-graceful-shutdown",
+                "5",
+            ]
         )
     )
