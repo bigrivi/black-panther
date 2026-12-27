@@ -4,12 +4,14 @@ import { useController, useFormContext } from "react-hook-form";
 
 import Delete from "@mui/icons-material/Delete";
 import {
+    Box,
     Button,
     FormHelperText,
     IconButton,
     Stack,
     Switch,
     TextField,
+    Typography,
 } from "@mui/material";
 import { useTranslate } from "@refinedev/core";
 
@@ -152,6 +154,175 @@ const ScalarArrayEditor = ({ value, onChange }: EditorProps) => {
         />
     );
 };
+
+/** Homogeneous record lists (select options) as an editable table. */
+const RecordArrayEditor = ({ value, onChange }: EditorProps) => {
+    const t = useTranslate();
+    const rows = value as Record<string, unknown>[];
+    const columns: string[] = [];
+    for (const row of rows) {
+        for (const key of Object.keys(row)) {
+            if (!columns.includes(key)) {
+                columns.push(key);
+            }
+        }
+    }
+    const subColumns = (column: string): string[] => {
+        const keys: string[] = [];
+        for (const row of rows) {
+            const cell = row[column];
+            if (isScalarRecord(cell)) {
+                for (const key of Object.keys(cell)) {
+                    if (!keys.includes(key)) {
+                        keys.push(key);
+                    }
+                }
+            }
+        }
+        return keys;
+    };
+
+    const setCell = (rowIndex: number, column: string, next: unknown) =>
+        onChange(
+            rows.map((row, i) =>
+                i === rowIndex ? { ...row, [column]: next } : row
+            )
+        );
+
+    const blankFor = (example: unknown): unknown => {
+        if (isScalarRecord(example)) {
+            return Object.fromEntries(
+                Object.keys(example).map((key) => [key, ""])
+            );
+        }
+        if (typeof example === "boolean") {
+            return false;
+        }
+        if (typeof example === "number") {
+            return 0;
+        }
+        return "";
+    };
+
+    const renderCell = (rowIndex: number, column: string) => {
+        const cell = rows[rowIndex][column];
+        if (isScalarRecord(cell)) {
+            return (
+                <Stack spacing={0.5} sx={{ flex: 1 }}>
+                    {subColumns(column).map((sub) => (
+                        <TextField
+                            key={sub}
+                            size="small"
+                            fullWidth
+                            placeholder={sub}
+                            value={String(cell[sub] ?? "")}
+                            onChange={(event) =>
+                                setCell(rowIndex, column, {
+                                    ...cell,
+                                    [sub]: event.target.value,
+                                })
+                            }
+                        />
+                    ))}
+                </Stack>
+            );
+        }
+        if (typeof cell === "boolean") {
+            return (
+                <Switch
+                    checked={cell}
+                    onChange={(event) =>
+                        setCell(rowIndex, column, event.target.checked)
+                    }
+                />
+            );
+        }
+        return (
+            <TextField
+                size="small"
+                fullWidth
+                type={typeof cell === "number" ? "number" : undefined}
+                value={String(cell ?? "")}
+                onChange={(event) =>
+                    setCell(
+                        rowIndex,
+                        column,
+                        typeof cell === "number"
+                            ? Number(event.target.value)
+                            : event.target.value
+                    )
+                }
+            />
+        );
+    };
+
+    return (
+        <Stack spacing={1}>
+            {rows.length > 0 && (
+                <Stack direction="row" spacing={1}>
+                    {columns.map((column) => (
+                        <Typography
+                            key={column}
+                            variant="caption"
+                            color="text.secondary"
+                            sx={{ flex: 1 }}
+                        >
+                            {column}
+                        </Typography>
+                    ))}
+                    <span style={{ width: 40 }} />
+                </Stack>
+            )}
+            {rows.map((row, rowIndex) => (
+                <Stack key={rowIndex} direction="row" spacing={1} alignItems="flex-start">
+                    {columns.map((column) => (
+                        <Box key={column} sx={{ flex: 1 }}>
+                            {renderCell(rowIndex, column)}
+                        </Box>
+                    ))}
+                    <IconButton
+                        aria-label="delete"
+                        onClick={() =>
+                            onChange(rows.filter((_, i) => i !== rowIndex))
+                        }
+                    >
+                        <Delete fontSize="small" />
+                    </IconButton>
+                </Stack>
+            ))}
+            <Button
+                size="small"
+                onClick={() => {
+                    const template = rows[0] ?? {};
+                    const blank = Object.fromEntries(
+                        columns.map((column) => [
+                            column,
+                            blankFor(template[column]),
+                        ])
+                    );
+                    onChange([...rows, blank]);
+                }}
+            >
+                {t("buttons.create", { defaultValue: "Add" })}
+            </Button>
+        </Stack>
+    );
+};
+
+const isRecordArray = (
+    value: unknown
+): value is Record<string, unknown>[] =>
+    Array.isArray(value) &&
+    value.length > 0 &&
+    value.every(
+        (item) =>
+            typeof item === "object" &&
+            item !== null &&
+            !Array.isArray(item) &&
+            Object.values(item).every(
+                (cell) => isPlainScalar(cell) || isScalarRecord(cell)
+            )
+    );
 
 /** Arbitrary JSON in a lazy-loaded code editor; invalid JSON blocks submit. */
 const TextEditor = ({
@@ -301,6 +472,9 @@ const JsonForm = (props: FormFieldProps) => {
     }
     if (isScalarArray(value)) {
         return <ScalarArrayEditor {...common} />;
+    }
+    if (isRecordArray(value)) {
+        return <RecordArrayEditor {...common} />;
     }
     return <TextEditor {...props} {...common} onBlur={controllerField.onBlur} />;
 };
