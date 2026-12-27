@@ -1,4 +1,5 @@
 import React from "react";
+import type { JSX } from "react";
 import {
     FieldPath,
     FieldValues,
@@ -92,7 +93,7 @@ const ReferenceElement = <
     });
 
     const isAutoCompleteType = children.type == AutocompleteElement;
-    return React.cloneElement(children as React.ReactElement, {
+    return React.cloneElement(children as React.ReactElement<any>, {
         options: autocompleteProps.options,
         ...(isAutoCompleteType && { onSearch }),
         name,

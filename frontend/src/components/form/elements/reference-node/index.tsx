@@ -1,4 +1,5 @@
 import React from "react";
+import type { JSX } from "react";
 import { FieldPath, FieldValues, UseControllerProps } from "react-hook-form";
 
 import { BaseRecord, useList } from "@refinedev/core";
@@ -49,7 +50,7 @@ const ReferenceNodeElement = <
         },
     });
 
-    return React.cloneElement(children as React.ReactElement, {
+    return React.cloneElement(children as React.ReactElement<any>, {
         treeData: data?.data ?? [],
         name,
         required,

@@ -33,7 +33,7 @@ const SearchInput: FC<SearchInputProps> = ({
 }) => {
     const [focused, setFocused] = useState(false);
 
-    const inputRef = useRef<HTMLDivElement>();
+    const inputRef = useRef<HTMLDivElement>(null);
 
     const handleOnChange = (evt: any) => {
         onChange(evt.target.value);

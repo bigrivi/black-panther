@@ -1,4 +1,5 @@
 import { forwardRef, ReactNode, Ref, RefAttributes, useRef } from "react";
+import type { JSX } from "react";
 import {
     Control,
     FieldError,
@@ -109,7 +110,7 @@ const MultiSelectElement = forwardRef(function MultiSelectElement<
 
     const errorMsgFn = useFormError();
     const customErrorFn = parseError || errorMsgFn;
-    const inputRef = useRef<HTMLSelectElement>();
+    const inputRef = useRef<HTMLSelectElement>(null);
 
     const renderLabel = (item: any) =>
         options.find((op) => {

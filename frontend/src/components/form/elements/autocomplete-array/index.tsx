@@ -1,3 +1,4 @@
+import type { JSX } from "react";
 import { FieldPath, FieldValues } from "react-hook-form";
 
 import { BaseRecord } from "@refinedev/core";

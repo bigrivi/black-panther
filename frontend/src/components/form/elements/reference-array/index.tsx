@@ -1,4 +1,5 @@
 import React from "react";
+import type { JSX } from "react";
 import {
     FieldPath,
     FieldValues,
@@ -95,7 +96,7 @@ const ReferenceArrayElement = <
         ...rest,
     });
 
-    return React.cloneElement(children as React.ReactElement, {
+    return React.cloneElement(children as React.ReactElement<any>, {
         options: autocompleteProps.options,
         ...(isAutoCompleteType && { onSearch }),
         name,

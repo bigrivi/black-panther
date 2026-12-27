@@ -36,7 +36,7 @@ const diffActions = (oldActions: number[], newActions: number[]) => {
 
 export const PolicyPage = () => {
     const t = useTranslate();
-    const serverInitialRoleActionsRef = useRef<Record<string, number[]>>();
+    const serverInitialRoleActionsRef = useRef<Record<string, number[]> | undefined>(undefined);
     const handleNotification = useHandleNotification();
     const { mutateAsync: addOrRemovePermissions, mutation } =
         useCustomMutation();

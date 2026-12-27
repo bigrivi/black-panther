@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import isEqual from "lodash/isEqual";
+import type { JSX } from "react";
 import {
     FieldPath,
     FieldValues,
@@ -57,7 +58,7 @@ const AutocompleteElement = <
         ...rest
     } = props;
     const { setValue } = useFormContext();
-    const inputValueRef = useRef<any>();
+    const inputValueRef = useRef<any>(undefined);
     const fieldValue = useWatch({ name: name! });
     useEffect(() => {
         if (!fieldValue) {
