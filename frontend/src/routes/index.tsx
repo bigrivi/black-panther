@@ -4,12 +4,14 @@ import { AppSider, Header, PageLoading, TabsBar } from "@/components";
 import { Create, Edit, List } from "@/components/crud";
 import { TabsContextProvider } from "@/contexts/tabs";
 import { appModules } from "@/modules/registry";
+import { AnnouncementList } from "@/pages/announcements";
 import { AttachmentFileList } from "@/pages/attachments";
 import { DashboardPage } from "@/pages/dashboard";
 import { DeptCreate, DeptEdit, DeptList } from "@/pages/departments";
 import { EnumCreate, EnumEdit, EnumList } from "@/pages/enums";
 import { JobList } from "@/pages/jobs";
 import { LoginPage } from "@/pages/login";
+import { MonitorPage } from "@/pages/monitor";
 import { OnlineUserList } from "@/pages/online-users";
 import {
     ParameterCreate,
@@ -142,6 +144,10 @@ export const AppRoutes = () => {
                 <Route path="/attachments" element={<AttachmentFileList />} />
 
                 <Route path="/jobs" element={<JobList />} />
+
+                <Route path="/announcements" element={<AnnouncementList />} />
+
+                <Route path="/monitor" element={<MonitorPage />} />
 
                 <Route
                     path="/enums"

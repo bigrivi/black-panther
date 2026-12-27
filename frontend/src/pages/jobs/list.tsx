@@ -17,6 +17,7 @@ import {
     DialogContent,
     DialogTitle,
     IconButton,
+    MenuItem,
     Stack,
     Switch,
     TextField,
@@ -39,6 +40,14 @@ const statusColor = (status?: string | null) =>
         : status === "failure"
         ? "error"
         : "default";
+
+const CRON_PRESETS = [
+    { value: "* * * * *", label: "everyMinute" },
+    { value: "0 * * * *", label: "hourly" },
+    { value: "0 0 * * *", label: "dailyMidnight" },
+    { value: "0 0 * * 1", label: "weeklyMonday" },
+    { value: "0 0 1 * *", label: "monthlyFirst" },
+];
 
 export const JobList = () => {
     const t = useTranslate();
@@ -169,6 +178,20 @@ export const JobList = () => {
                 ),
             },
             {
+                accessorKey: "next_run_at",
+                header: t("jobs.fields.nextRunAt"),
+                size: 200,
+                Cell: ({ row }) =>
+                    row.original.next_run_at ? (
+                        <DateField
+                            value={row.original.next_run_at}
+                            format={defaultDataTimeFormat}
+                        />
+                    ) : (
+                        "-"
+                    ),
+            },
+            {
                 accessorKey: "enabled",
                 header: t("jobs.fields.enabled"),
                 size: 100,
@@ -284,6 +307,29 @@ export const JobList = () => {
             <Dialog open={!!editing} onClose={() => setEditing(undefined)}>
                 <DialogTitle>{t("jobs.cron.title")}</DialogTitle>
                 <DialogContent>
+                    <TextField
+                        select
+                        fullWidth
+                        margin="dense"
+                        label={t("jobs.cron.preset")}
+                        value=""
+                        onChange={(event) => {
+                            if (event.target.value) {
+                                setCrontab(event.target.value);
+                            }
+                        }}
+                    >
+                        <MenuItem value="" disabled>
+                            {t("jobs.cron.presetPlaceholder")}
+                        </MenuItem>
+                        {CRON_PRESETS.map((preset) => (
+                            <MenuItem key={preset.value} value={preset.value}>
+                                {t(`jobs.cron.presets.${preset.label}`, {
+                                    defaultValue: preset.value,
+                                })}
+                            </MenuItem>
+                        ))}
+                    </TextField>
                     <TextField
                         autoFocus
                         fullWidth

@@ -149,6 +149,22 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
         },
     },
     {
+        name: "announcement",
+        list: "/announcements",
+        meta: {
+            label: t("menus.system.announcement"),
+            parent: "system_manager",
+        },
+    },
+    {
+        name: "monitor",
+        list: "/monitor",
+        meta: {
+            label: t("menus.system.monitor"),
+            parent: "system_manager",
+        },
+    },
+    {
         // Reached from the header menu; it needs a resource entry so the route
         // resolves, but it is not a sidebar item.
         name: "profile",

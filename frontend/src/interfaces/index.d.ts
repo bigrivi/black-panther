@@ -120,6 +120,9 @@ interface IEnumOption {
     name: string;
     value: string;
     valid_state?: boolean;
+    status?: boolean | null;
+    is_default?: boolean | null;
+    tag?: string | null;
     description?: string;
 }
 
@@ -170,6 +173,8 @@ export interface UiField {
     default?: unknown;
     readOnly: boolean;
     exportable?: boolean;
+    searchable?: boolean;
+    sensitive?: boolean;
     hideInList: boolean;
     priority: number;
     options?: UiFieldOption[] | null;
@@ -207,9 +212,23 @@ export interface IJob {
     job_id: string;
     trigger_type: string;
     crontab?: string | null;
+    next_run_at?: string | null;
     enabled: boolean;
     last_run_at?: string | null;
     last_status?: string | null;
+}
+
+/** A broadcast announcement (RuoYi-style notice). */
+export interface IAnnouncement {
+    id: number;
+    title: string;
+    body: string;
+    pinned?: boolean | null;
+    scope_type: string;
+    scope_ids: number[];
+    publisher_id?: number | null;
+    created_at?: string | null;
+    read: boolean;
 }
 
 /** One recorded run of a scheduled job. */

@@ -16,7 +16,9 @@
         "system.auditLog": "Audit Log",
         "system.onlineUser": "Online Users",
         "system.attachment": "Files",
-        "system.job": "Scheduled Jobs"
+        "system.job": "Scheduled Jobs",
+        "system.announcement": "Announcements",
+        "system.monitor": "Monitor"
     },
     "pages": {
         "login": {
@@ -150,7 +152,8 @@
             "denied": "You do not have permission to do that"
         },
         "request": {
-            "rate_limited": "Too many requests, please try again later"
+            "rate_limited": "Too many requests, please try again later",
+            "duplicate_submit": "Duplicate submit, please do not resend"
         },
         "user": {
             "avatar_invalid": "The avatar must be an image you uploaded"
@@ -480,10 +483,62 @@
         "download": "Download",
         "downloadFailed": "Download failed"
     },
+    "announcements": {
+        "title": "Announcements",
+        "createTitle": "New announcement",
+        "editTitle": "Edit announcement",
+        "pinned": "Pinned",
+        "fields": {
+            "title": "Title",
+            "body": "Body",
+            "pinned": "Pinned",
+            "scope": "Scope",
+            "scopeIds": "Scope IDs",
+            "createdAt": "Published"
+        },
+        "scope": {
+            "all": "Everyone",
+            "department": "Departments",
+            "users": "Users"
+        },
+        "scopeIdsHelp": "Comma-separated department or user IDs",
+        "actions": {
+            "read": "Mark read"
+        },
+        "messages": {
+            "failed": "Could not save the announcement"
+        }
+    },
+    "monitor": {
+        "server": {
+            "title": "Server",
+            "hostname": "Hostname",
+            "platform": "Platform",
+            "python": "Python",
+            "cpuCount": "CPU cores",
+            "loadAverage": "Load average",
+            "processMemory": "Process memory",
+            "processUptime": "Process uptime (s)",
+            "disk": "Disk"
+        },
+        "cache": {
+            "title": "Cache (Redis)",
+            "unavailable": "Cache is unavailable",
+            "version": "Version",
+            "uptime": "Uptime (s)",
+            "memory": "Used memory",
+            "clients": "Connected clients",
+            "ops": "Ops/sec",
+            "keys": "Keys",
+            "hits": "Keyspace hits",
+            "misses": "Keyspace misses"
+        }
+    },
     "jobs": {
         "fields": {
             "jobId": "Job",
             "crontab": "Cron",
+            "nextRunAt": "Next Run",
             "enabled": "Enabled",
             "lastRunAt": "Last Run",
             "lastStatus": "Last Result"
@@ -500,7 +555,16 @@
         },
         "cron": {
             "title": "Edit the cron expression",
-            "help": "Five fields: minute hour day month weekday, e.g. 30 4 * * * is 04:30 daily"
+            "help": "Five fields: minute hour day month weekday, e.g. 30 4 * * * is 04:30 daily",
+            "preset": "Preset",
+            "presetPlaceholder": "Pick a preset (optional)",
+            "presets": {
+                "everyMinute": "Every minute",
+                "hourly": "Hourly on the hour",
+                "dailyMidnight": "Daily at midnight",
+                "weeklyMonday": "Weekly on Monday 00:00",
+                "monthlyFirst": "Monthly on the 1st at 00:00"
+            }
         },
         "logs": {
             "title": "Run logs: {{job}}",

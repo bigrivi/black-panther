@@ -1,5 +1,6 @@
 export { ConfirmButton, ConfirmDialog } from "./confirm";
 export { DeleteButton } from "./delete";
+export { DictLabel } from "./dict-label";
 export { ReferenceFilter } from "./filter";
 export { FooterToolbar } from "./footer-toolbar";
 export * from "./form";
