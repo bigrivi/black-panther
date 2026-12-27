@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { MaterialReactTable, MRT_ColumnDef } from "material-react-table";
 
 import { Paper } from "@/components";
-import { Drawer, DrawerContent } from "@/components/drawer";
+import { Drawer, DrawerContent, DrawerFooter } from "@/components/drawer";
 import { RefineListView } from "@/components/refine-list-view";
 import { defaultDataTimeFormat } from "@/constants";
 import { useTable } from "@/hooks";
@@ -12,10 +12,6 @@ import {
     Box,
     Button,
     Chip,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
     IconButton,
     MenuItem,
     Stack,
@@ -304,9 +300,16 @@ export const JobList = () => {
                 </Paper>
             </RefineListView>
 
-            <Dialog open={!!editing} onClose={() => setEditing(undefined)}>
-                <DialogTitle>{t("jobs.cron.title")}</DialogTitle>
-                <DialogContent>
+            <Drawer
+                open={!!editing}
+                title={t("jobs.cron.title")}
+                anchor="right"
+                onClose={() => setEditing(undefined)}
+                slotProps={{
+                    paper: { sx: { width: { sm: "100%", md: "616px" } } },
+                }}
+            >
+                <DrawerContent>
                     <TextField
                         select
                         fullWidth
@@ -339,16 +342,16 @@ export const JobList = () => {
                         value={crontab}
                         onChange={(event) => setCrontab(event.target.value)}
                     />
-                </DialogContent>
-                <DialogActions>
+                </DrawerContent>
+                <DrawerFooter>
                     <Button onClick={() => setEditing(undefined)}>
                         {t("buttons.cancel")}
                     </Button>
                     <Button variant="contained" onClick={onSaveCron}>
                         {t("buttons.save")}
                     </Button>
-                </DialogActions>
-            </Dialog>
+                </DrawerFooter>
+            </Drawer>
 
             <Drawer
                 open={!!logsFor}

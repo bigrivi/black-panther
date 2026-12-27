@@ -1,5 +1,11 @@
-import { CrudDialogForm } from "../../components";
+import { FORM_LAYOUT } from "@/constants";
+
+import { CrudDialogForm, CrudDrawerForm } from "../../components";
 
 export const Create = () => {
-    return <CrudDialogForm action="create" />;
+    return FORM_LAYOUT === "drawer" ? (
+        <CrudDrawerForm action="create" />
+    ) : (
+        <CrudDialogForm action="create" />
+    );
 };
