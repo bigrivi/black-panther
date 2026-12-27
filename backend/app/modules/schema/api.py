@@ -187,7 +187,8 @@ async def _custom_fields(module: str, kind: str) -> list[dict[str, Any]]:
                     "attachment_file"
                     if definition.type == "upload"
                     else config.get("reference")
-                    if definition.type == "cascader"
+                    if definition.type
+                    in ("reference", "referenceArray", "cascader")
                     else None
                 ),
                 "searchKey": f"custom_data.{definition.key}",

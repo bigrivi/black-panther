@@ -433,5 +433,10 @@ def test_new_control_types_accept_definitions():
         "time",
         "daterange",
     ):
-        supplied = validate_definition(_create(type=field_type))
+        overrides = (
+            {"config": {"reference": "department"}}
+            if field_type in ("cascader", "reference", "referenceArray")
+            else {}
+        )
+        supplied = validate_definition(_create(type=field_type, **overrides))
         assert supplied["type"] == field_type

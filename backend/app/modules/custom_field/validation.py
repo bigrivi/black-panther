@@ -44,6 +44,57 @@ def _field_like(definition: CustomFieldDef) -> FieldLike:
     )
 
 
+def _reference_model(reference: str):
+    """SQLModel class for a reference target entity, when resolvable."""
+    entities = custom_field_entities()
+    if reference in entities:
+        return entities[reference]
+    from app.modules.import_export.columns import module_info
+
+    try:
+        return module_info(reference).entity
+    except Exception:  # noqa: BLE001 - unknown module surfaces as validation error below
+        return None
+
+
+async def _check_reference_exists(
+    definition: CustomFieldDef, value: Any, errors: list[CustomFieldError]
+) -> None:
+    """Verify referenced row(s) exist in the target entity."""
+    reference = (definition.config or {}).get("reference")
+    if not reference:
+        return
+    model = _reference_model(reference)
+    if model is None:
+        errors.append(
+            CustomFieldError(
+                INVALID_TYPE,
+                definition.key,
+                f"unknown reference target {reference!r}",
+            )
+        )
+        return
+    ids = value if isinstance(value, list) else [value]
+    if not ids:
+        return
+    async with SessionLocal() as session:
+        found = set(
+            (
+                await session.scalars(
+                    select(model.id).where(model.id.in_(ids))
+                )
+            ).all()
+        )
+    if len(found) != len(set(ids)):
+        errors.append(
+            CustomFieldError(
+                INVALID_TYPE,
+                definition.key,
+                "referenced record not found",
+            )
+        )
+
+
 async def has_custom_data(entity: str, key: str) -> bool:
     """Whether any row of ``entity`` stores a non-null value for ``key``."""
     model = custom_field_entities().get(entity)
@@ -107,6 +158,11 @@ async def validate_values(
                 )
             except CustomFieldError as error:
                 errors.append(error)
+                continue
+            if definition.type in ("reference", "referenceArray"):
+                await _check_reference_exists(
+                    definition, result[definition.key], errors
+                )
 
     for key, value in payload.items():
         if key in archived:
@@ -136,6 +192,9 @@ async def validate_values(
             )
         except CustomFieldError as error:
             errors.append(error)
+            continue
+        if definition.type in ("reference", "referenceArray"):
+            await _check_reference_exists(definition, result[key], errors)
 
     if not errors and mode == "create":
         for definition in defs:

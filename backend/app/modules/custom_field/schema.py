@@ -35,6 +35,8 @@ FieldType = Literal[
     "color",
     "time",
     "daterange",
+    "reference",
+    "referenceArray",
 ]
 
 FIELD_TYPES: tuple[str, ...] = (
@@ -54,6 +56,8 @@ FIELD_TYPES: tuple[str, ...] = (
     "color",
     "time",
     "daterange",
+    "reference",
+    "referenceArray",
 )
 SELECT_TYPES = frozenset({"select", "multiSelect"})
 TEXT_LIKE_TYPES = frozenset({"text", "textarea", "richtext"})
@@ -174,6 +178,12 @@ class RateConfig(BaseModel):
     max: int = Field(default=5, ge=1, le=10)
 
 
+class ReferenceConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    reference: str = Field(min_length=1)
+
+
 class CascaderConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -201,6 +211,8 @@ CONFIG_MODELS: dict[str, type[BaseModel]] = {
     "color": EmptyConfig,
     "time": EmptyConfig,
     "daterange": EmptyConfig,
+    "reference": ReferenceConfig,
+    "referenceArray": ReferenceConfig,
 }
 
 
@@ -496,6 +508,50 @@ def _check_cascader(value: Any, defn: FieldLike) -> list[int]:
     return value
 
 
+def _check_reference(value: Any, defn: FieldLike) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        _fail(INVALID_TYPE, defn.key, "value must be a referenced record id")
+    return value
+
+
+def _check_reference_array(value: Any, defn: FieldLike) -> list[int]:
+    if (
+        not isinstance(value, list)
+        or len(value) > MAX_OPTIONS
+        or any(
+            isinstance(item, bool) or not isinstance(item, int) or item <= 0
+            for item in value
+        )
+    ):
+        _fail(INVALID_TYPE, defn.key, "value must be a list of referenced ids")
+    return value
+
+
+def _check_reference_target(reference: Any) -> None:
+    """The configured target must be a known entity/module."""
+    from app.common.model.custom_fields import custom_field_entities
+
+    if not isinstance(reference, str) or not reference:
+        _fail(INVALID_TYPE, "config", "reference is required")
+    if reference in custom_field_entities():
+        return
+    from app.modules.schema.api import get_crud_options_index
+
+    index = get_crud_options_index()
+    if not index:
+        # Standalone/unit contexts may not have imported the app yet.
+        import main  # noqa: F401 - registers every router
+
+        get_crud_options_index.cache_clear()
+        index = get_crud_options_index()
+    if reference not in index:
+        _fail(
+            INVALID_TYPE,
+            "config",
+            f"unknown reference target {reference!r}",
+        )
+
+
 def validate_value(defn: FieldLike, value: Any, *, existing: Any = None) -> Any:
     """Validate one value and return its stored form.
 
@@ -518,6 +574,10 @@ def validate_value(defn: FieldLike, value: Any, *, existing: Any = None) -> Any:
         return _check_upload(value, defn)
     if defn.type == "cascader":
         return _check_cascader(value, defn)
+    if defn.type == "reference":
+        return _check_reference(value, defn)
+    if defn.type == "referenceArray":
+        return _check_reference_array(value, defn)
     if defn.type == "switch":
         if type(value) is not bool:
             _fail(INVALID_TYPE, defn.key, "value must be a boolean")
@@ -664,6 +724,9 @@ def validate_definition(
         _fail(INVALID_TYPE, "options", "only select types take options")
 
     data["config"] = parse_config(field_type, data.get("config"))
+
+    if field_type in ("reference", "referenceArray", "cascader"):
+        _check_reference_target(data["config"].get("reference"))
 
     default = data.get("default_value")
     if default is not None:

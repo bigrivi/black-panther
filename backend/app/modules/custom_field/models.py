@@ -43,6 +43,8 @@ class CustomFieldType(str, enum.Enum):
     color = "color"
     time = "time"
     daterange = "daterange"
+    reference = "reference"
+    referenceArray = "referenceArray"
 
 
 class CustomFieldStatus(str, enum.Enum):

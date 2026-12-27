@@ -28,7 +28,18 @@ const reference: FieldTypeDef = {
         Filter: ({ header }) => (
             <ReferenceFilter header={header} resource={field.reference!} />
         ),
-        Cell: ({ row }) => row.original[field.name]?.name,
+        Cell: ({ cell }) => {
+            const value = cell.getValue() as
+                | { name?: string }
+                | number
+                | string
+                | null
+                | undefined;
+            if (value && typeof value === "object") {
+                return value.name ?? "";
+            }
+            return value ?? "";
+        },
     }),
 };
 
@@ -52,7 +63,18 @@ const referenceNode: FieldTypeDef = {
         Filter: ({ header }) => (
             <ReferenceNodeFilter header={header} resource={field.reference!} />
         ),
-        Cell: ({ row }) => row.original[field.name]?.name,
+        Cell: ({ cell }) => {
+            const value = cell.getValue() as
+                | { name?: string }
+                | number
+                | string
+                | null
+                | undefined;
+            if (value && typeof value === "object") {
+                return value.name ?? "";
+            }
+            return value ?? "";
+        },
     }),
 };
 
@@ -75,12 +97,26 @@ const referenceArray: FieldTypeDef = {
         Filter: ({ header }) => (
             <ReferenceFilter header={header} resource={field.reference!} />
         ),
-        Cell: ({ row }) => (
+        Cell: ({ cell }) => (
             <Box display="flex" flexWrap="wrap" gap="2px">
-                {(row.original[field.name] ?? []).map(
-                    (item: { id: number; name: string }) => (
-                        <Chip size="small" key={item.id} label={item.name} />
-                    )
+                {((cell.getValue() as unknown[] | null) ?? []).map(
+                    (item, index) => {
+                        const isObject =
+                            typeof item === "object" && item !== null;
+                        const key = isObject
+                            ? String((item as { id: number }).id)
+                            : String(item);
+                        const label = isObject
+                            ? ((item as { name?: string }).name ?? key)
+                            : String(item);
+                        return (
+                            <Chip
+                                size="small"
+                                key={`${key}-${index}`}
+                                label={label}
+                            />
+                        );
+                    }
                 )}
             </Box>
         ),
