@@ -25,7 +25,7 @@ export const ReferenceFilter: FC<ReferenceFilterProps<any>> = ({
         resource: resource,
         pagination: {
             pageSize: 25,
-            current: 1,
+            currentPage: 1,
             mode: "server",
         },
         defaultValue: (header.column.getFilterValue() as BaseKey) ?? undefined,

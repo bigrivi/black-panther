@@ -6,7 +6,7 @@ import { DictLabel, findDictItem } from "./index";
 
 vi.mock("@refinedev/core", () => ({
     useList: () => ({
-        data: {
+        result: {
             data: [
                 {
                     key: "SYS_USER_GENDER",

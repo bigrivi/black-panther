@@ -283,7 +283,7 @@ export const JobList = () => {
         refineCore: { tableQuery },
         ...table
     } = useTable<IJob>({
-        refineCoreProps: { resource: "job", hasPagination: false },
+        refineCoreProps: { resource: "job", pagination: { mode: "off" } },
         columns,
         enableColumnFilters: false,
         enableSorting: false,
@@ -361,12 +361,12 @@ export const JobList = () => {
             >
                 <DrawerContent>
                     <Stack spacing={1}>
-                        {(logs.data?.data ?? []).length === 0 && (
+                        {(logs.result?.data ?? []).length === 0 && (
                             <Typography variant="body2" color="text.secondary">
                                 {t("jobs.logs.empty")}
                             </Typography>
                         )}
-                        {(logs.data?.data ?? []).map((log) => (
+                        {(logs.result?.data ?? []).map((log) => (
                             <Box
                                 key={log.id}
                                 sx={{

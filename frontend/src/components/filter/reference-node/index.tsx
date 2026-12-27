@@ -57,7 +57,7 @@ export const ReferenceNodeFilter: FC<ReferenceNodeFilterProps<any>> = ({
     const [expandedItems, setExpandedItems] = useState<string[]>([]);
     const [filterText, setFilterText] = useState("");
     const t = useTranslate();
-    const { data } = useList({
+    const { result: data } = useList({
         resource,
         meta: {
             isTree: true,

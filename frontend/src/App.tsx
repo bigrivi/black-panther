@@ -74,7 +74,6 @@ const App: React.FC = () => {
                                 options={{
                                     syncWithLocation: true,
                                     warnWhenUnsavedChanges: true,
-                                    useNewQueryKeys: true,
                                     title: {
                                         text: "Black Panther",
                                     },

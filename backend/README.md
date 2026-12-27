@@ -54,7 +54,7 @@ shape of the `toy` example and refuses to overwrite an existing directory. Suppo
 field types: `text`, `textarea`, `switch`, `checkbox`, `number`, `date`, `datetime`,
 and `reference(<module>)` (which adds the `<name>_id` column, the relationship and the
 joined public field). After generating, run `sync-permissions`, grant `<name>:*` to
-the roles that need it, and add labels to `frontend/public/locales/{en,zh}.json`.
+the roles that need it, and add labels to `frontend/src/locales/{en,zh}.json`.
 
 ## Deployment
 For details, see Deploying [FastAPI](https://fastapi.tiangolo.com/deployment/)

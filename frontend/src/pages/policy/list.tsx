@@ -38,8 +38,9 @@ export const PolicyPage = () => {
     const t = useTranslate();
     const serverInitialRoleActionsRef = useRef<Record<string, number[]>>();
     const handleNotification = useHandleNotification();
-    const { mutateAsync: addOrRemovePermissions, isLoading } =
+    const { mutateAsync: addOrRemovePermissions, mutation } =
         useCustomMutation();
+    const isLoading = mutation.isPending;
     const [view, setView] = useState<View>(
         (localStorage.getItem("editor-view") as View) || "nested"
     );
@@ -47,14 +48,14 @@ export const PolicyPage = () => {
     const [filteredResourceIds, setFilteredResourceIds] = useState<number[]>(
         []
     );
-    const { data: roleData, refetch: refetchRole } = useList<IRole>({
+    const { result: roleData, query: refetchRoleQuery } = useList<IRole>({
         resource: "role",
         pagination: {
             mode: "off",
         },
     });
 
-    const { data: resourceData } = useList<IResource>({
+    const { result: resourceData } = useList<IResource>({
         resource: "resource",
         pagination: { mode: "off" },
         queryOptions: {
@@ -213,7 +214,7 @@ export const PolicyPage = () => {
             .filter((item) => !!item);
         try {
             await Promise.all(requests);
-            refetchRole();
+            refetchRoleQuery.refetch();
             handleNotification?.({
                 type: "success",
                 message: "Successfully saved permission changes",

@@ -4,7 +4,7 @@ import { useParams } from "react-router";
 import { Drawer, DrawerContent } from "@/components/drawer";
 import { IAuditLog } from "@/interfaces";
 import { Box, Button, Divider, Stack, Typography } from "@mui/material";
-import { useCan, useList, useResource, useTranslate } from "@refinedev/core";
+import { useCan, useList, useResourceParams, useTranslate } from "@refinedev/core";
 import { DateField } from "@refinedev/mui";
 
 import { fieldLabel, formatAuditValue } from "./display";
@@ -13,12 +13,12 @@ import { fieldLabel, formatAuditValue } from "./display";
 export const ChangeHistoryButton = () => {
     const t = useTranslate();
     const { id } = useParams();
-    const { resource } = useResource();
+    const { resource } = useResourceParams();
     const [open, setOpen] = useState(false);
     const { data: canRead } = useCan({ resource: "audit_log", action: "list" });
 
     const entity = resource?.name ?? "";
-    const { data, isLoading } = useList<IAuditLog>({
+    const { result: data, query } = useList<IAuditLog>({
         resource: "audit_log",
         filters: [
             { field: "entity", operator: "eq", value: entity },
@@ -48,8 +48,8 @@ export const ChangeHistoryButton = () => {
                 }}
             >
                 <DrawerContent>
-                    {isLoading && <Typography>{t("loading")}</Typography>}
-                    {!isLoading && !data?.data.length && (
+                    {query.isLoading && <Typography>{t("loading")}</Typography>}
+                    {!query.isLoading && !data?.data.length && (
                         <Typography color="text.secondary">
                             {t("audit.history.empty")}
                         </Typography>

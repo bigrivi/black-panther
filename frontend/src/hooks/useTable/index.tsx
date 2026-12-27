@@ -29,7 +29,7 @@ import {
     type HttpError,
     useGetIdentity,
     useGetLocale,
-    useResource,
+    useResourceParams,
     useTable as useTableCore,
     type useTableProps as useTablePropsCore,
     type useTableReturnType as useTableReturnTypeCore,
@@ -71,7 +71,10 @@ export function useTable<
     TError extends HttpError = HttpError,
     TData extends BaseRecord = TQueryFnData
 >({
-    refineCoreProps: { hasPagination = true, ...refineCoreProps } = {},
+    refineCoreProps: {
+        pagination: paginationProp,
+        ...refineCoreProps
+    } = {},
     initialState: reactTableInitialState = {},
     columns,
     ...rest
@@ -84,21 +87,19 @@ export function useTable<
     const currentLocale = locale();
     const useTableResult = useTableCore<TQueryFnData, TError, TData>({
         ...refineCoreProps,
-        hasPagination,
+        pagination: paginationProp ?? { mode: "server" },
     });
 
     const isServerSideFilteringEnabled =
         (refineCoreProps.filters?.mode || "server") === "server";
     const isServerSideSortingEnabled =
         (refineCoreProps.sorters?.mode || "server") === "server";
-    const hasPaginationString = hasPagination === false ? "off" : "server";
-    const isPaginationEnabled =
-        (refineCoreProps.pagination?.mode ?? hasPaginationString) !== "off";
+    const isPaginationEnabled = (paginationProp?.mode ?? "server") !== "off";
 
     const {
         tableQuery: { data, isLoading, isRefetching, isError },
-        current,
-        setCurrent,
+        currentPage: current,
+        setCurrentPage: setCurrent,
         pageSize: pageSizeCore,
         setPageSize: setPageSizeCore,
         sorters,
@@ -108,7 +109,7 @@ export function useTable<
         pageCount,
     } = useTableResult;
 
-    const { resource } = useResource();
+    const { resource } = useResourceParams();
     const { data: identity } = useGetIdentity<{ permissions?: string[] }>();
     const moduleName = resource?.name ?? "";
     const permissions = identity?.permissions ?? [];

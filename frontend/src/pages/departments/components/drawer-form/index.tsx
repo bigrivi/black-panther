@@ -35,7 +35,7 @@ export const DeptDrawerForm: FC<Props> = ({ action }) => {
         },
     });
 
-    const { data: deptTreeData } = useCustom<IDepartment[]>({
+    const { result: deptTreeData } = useCustom<IDepartment[]>({
         url: `department/tree`,
         method: "get",
         config: {

@@ -25,7 +25,7 @@ import { useCustom, useNotification, useTranslate } from "@refinedev/core";
 export const ExportAction = ({ ctx }: { ctx: ListCtx }) => {
     const t = useTranslate();
     const { open } = useNotification();
-    const { data: schemaData } = useCustom<UiSchema>({
+    const { result: schemaData } = useCustom<UiSchema>({
         url: `schema/${ctx.module}`,
         method: "get",
     });

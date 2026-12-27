@@ -79,7 +79,7 @@ export const AnnouncementList = () => {
     const [isNew, setIsNew] = useState(false);
     const [scopeIdsText, setScopeIdsText] = useState("");
 
-    const { data: announcements, refetch } = useCustom<IAnnouncement[]>({
+    const { result: announcements, query } = useCustom<IAnnouncement[]>({
         url: isAdmin ? "announcement" : "announcement/mine",
         method: "get",
         queryOptions: { enabled: canList !== undefined },
@@ -87,9 +87,9 @@ export const AnnouncementList = () => {
     const { mutateAsync: mutate } = useCustomMutation();
 
     const refresh = useCallback(async () => {
-        await refetch();
+        await query.refetch();
         void invalidate({ resource: "announcement", invalidates: ["list"] });
-    }, [invalidate, refetch]);
+    }, [invalidate, query]);
 
     const notifyError = useCallback(
         (error: unknown, key: string) =>

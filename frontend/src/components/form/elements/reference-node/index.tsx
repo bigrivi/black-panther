@@ -42,7 +42,7 @@ const ReferenceNodeElement = <
         throw new Error("<ReferenceNodeElement> only accepts a single child");
     }
 
-    const { data } = useList<TFieldValues>({
+    const { result: data } = useList<TFieldValues>({
         resource,
         meta: {
             isTree: true,

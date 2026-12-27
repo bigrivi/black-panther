@@ -25,7 +25,7 @@ import { ResourceCreate, ResourceEdit, ResourceList } from "@/pages/resources";
 import { RoleCreate, RoleEdit, RoleList } from "@/pages/roles";
 import { UserCreate, UserEdit, UserList } from "@/pages/users";
 import { Authenticated, CanAccess } from "@refinedev/core";
-import { ErrorComponent, ThemedLayoutV2 } from "@refinedev/mui";
+import { ErrorComponent, ThemedLayout } from "@refinedev/mui";
 import { CatchAllNavigate, NavigateToResource } from "@refinedev/react-router";
 
 export const AppRoutes = () => {
@@ -53,7 +53,7 @@ export const AppRoutes = () => {
                             }}
                         >
                             <TabsContextProvider>
-                                <ThemedLayoutV2
+                                <ThemedLayout
                                     Header={Header}
                                     Sider={AppSider}
                                 >
@@ -67,7 +67,7 @@ export const AppRoutes = () => {
                                     <TabsBar />
                                     <Outlet />
                                     {/* </Box> */}
-                                </ThemedLayoutV2>
+                                </ThemedLayout>
                             </TabsContextProvider>
                         </CanAccess>
                     </Authenticated>

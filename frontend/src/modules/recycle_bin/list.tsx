@@ -46,7 +46,7 @@ export const RecycleBinList = () => {
     const [purgeOpen, setPurgeOpen] = useState(false);
     const [confirmCount, setConfirmCount] = useState("");
 
-    const { data: schemaData } = useCustom<UiSchema>({
+    const { result: schemaData } = useCustom<UiSchema>({
         url: `schema/${resource}`,
         method: "get",
         config: { query: { type: "list" } },

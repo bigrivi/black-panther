@@ -33,7 +33,7 @@ export const OrgSider: FC<OrgSiderProps> = ({
     const [filterText, setFilterText] = useState("");
     const t = useTranslate();
 
-    const { data: deptTreeData, refetch } = useList<IDepartment>({
+    const { result: deptTreeData, query } = useList<IDepartment>({
         resource: "department",
         meta: {
             isTree: true,
@@ -111,7 +111,7 @@ export const OrgSider: FC<OrgSiderProps> = ({
                                 />
                             )}
                         </IconButton>
-                        <IconButton size="small" onClick={() => refetch()}>
+                        <IconButton size="small" onClick={() => query.refetch()}>
                             <Refresh fontSize="small" />
                         </IconButton>
                     </>

@@ -11,27 +11,23 @@ import List from "@mui/material/List";
 import Paper from "@mui/material/Paper";
 import {
     CanAccess,
-    type ITreeMenu,
-    useActiveAuthProvider,
+    type TreeMenuItem,
     useIsExistAuthentication,
     useLink,
     useLogout,
     useMenu,
-    useRouterContext,
-    useRouterType,
-    useTitle,
     useTranslate,
     useWarnAboutChange,
 } from "@refinedev/core";
 import {
-    RefineThemedLayoutV2SiderProps,
-    ThemedTitleV2,
+    RefineThemedLayoutSiderProps,
+    ThemedTitle,
     useThemedLayoutContext,
 } from "@refinedev/mui";
 
 import useStyles from "./styles";
 
-export const AppSider: React.FC<RefineThemedLayoutV2SiderProps> = ({
+export const AppSider: React.FC<RefineThemedLayoutSiderProps> = ({
     Title: TitleFromProps,
     meta,
 }) => {
@@ -48,21 +44,14 @@ export const AppSider: React.FC<RefineThemedLayoutV2SiderProps> = ({
     };
 
     const t = useTranslate();
-    const routerType = useRouterType();
     const Link = useLink();
-    const { Link: LegacyLink } = useRouterContext();
-    const ActiveLink = routerType === "legacy" ? LegacyLink : Link;
     const { classes } = useStyles();
 
     const { menuItems, selectedKey, defaultOpenKeys } = useMenu({ meta });
     const isExistAuthentication = useIsExistAuthentication();
-    const TitleFromContext = useTitle();
-    const authProvider = useActiveAuthProvider();
     const { warnWhen, setWarnWhen } = useWarnAboutChange();
-    const { mutate: mutateLogout } = useLogout({
-        v3LegacyAuthProviderCompatible: Boolean(authProvider?.isLegacy),
-    });
-    const RenderToTitle = TitleFromProps ?? TitleFromContext ?? ThemedTitleV2;
+    const { mutate: mutateLogout } = useLogout();
+    const RenderToTitle = TitleFromProps ?? ThemedTitle;
 
     const selectedKeyByPath = selectedKey
         .split("/")
@@ -72,9 +61,10 @@ export const AppSider: React.FC<RefineThemedLayoutV2SiderProps> = ({
         }, [])
         .map((item) => "/" + item);
 
-    const renderTreeView = (tree: ITreeMenu[], selectedKey?: string) => {
-        return tree.map((item: ITreeMenu) => {
-            const { icon, route, name, children, parentName, meta } = item;
+    const renderTreeView = (tree: TreeMenuItem[], selectedKey?: string) => {
+        return tree.map((item: TreeMenuItem) => {
+            const { icon, route, name, children, meta, label } = item;
+            const itemLabel = label ?? meta?.label ?? name;
             if (children.length > 0) {
                 return (
                     <CanAccess
@@ -88,7 +78,7 @@ export const AppSider: React.FC<RefineThemedLayoutV2SiderProps> = ({
                         <SubMenu
                             id={item.key!}
                             icon={icon}
-                            label={meta?.label!}
+                            label={itemLabel}
                         >
                             {renderTreeView(children, selectedKey)}
                         </SubMenu>
@@ -107,7 +97,7 @@ export const AppSider: React.FC<RefineThemedLayoutV2SiderProps> = ({
                         link={route}
                         id={item.key!}
                         icon={icon}
-                        label={meta?.label!}
+                        label={itemLabel}
                     />
                 </CanAccess>
             );
@@ -148,7 +138,7 @@ export const AppSider: React.FC<RefineThemedLayoutV2SiderProps> = ({
             <div className={classNames(classes.sidebar)}>
                 <NavMenu
                     mode="inline"
-                    linkComponent={ActiveLink}
+                    linkComponent={Link}
                     popperClassName={classes.popup}
                     selectedIds={selectedKeyByPath}
                     defaultOpenIds={defaultOpenKeys}

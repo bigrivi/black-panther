@@ -10,14 +10,14 @@ import Checkbox from "@mui/material/Checkbox";
 import Container from "@mui/material/Container";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Typography from "@mui/material/Typography";
-import { useActiveAuthProvider, useCustom } from "@refinedev/core";
+import { useCustom } from "@refinedev/core";
 import {
     type BaseRecord,
     type HttpError,
     useLogin,
     useTranslate,
 } from "@refinedev/core";
-import { ThemedTitleV2 } from "@refinedev/mui";
+import { ThemedTitle } from "@refinedev/mui";
 import { useForm } from "@refinedev/react-hook-form";
 
 import { layoutStyles, titleStyles } from "./styles";
@@ -33,11 +33,8 @@ export interface LoginFormTypes {
 
 export const LoginPage = () => {
     const methods = useForm<BaseRecord, HttpError, LoginFormTypes>({});
-    const authProvider = useActiveAuthProvider();
-    const { mutate: login, isLoading } = useLogin<LoginFormTypes>({
-        v3LegacyAuthProviderCompatible: Boolean(authProvider?.isLegacy),
-    });
-    const { data: captchaData, refetch } = useCustom({
+    const { mutate: login, isPending: isLoading } = useLogin<LoginFormTypes>();
+    const { result: captchaData, query } = useCustom({
         url: `auth/captcha`,
         method: "get",
     });
@@ -51,7 +48,7 @@ export const LoginPage = () => {
                 fontSize: "20px",
             }}
         >
-            <ThemedTitleV2
+            <ThemedTitle
                 collapsed={false}
                 wrapperStyles={{
                     gap: "8px",
@@ -134,7 +131,7 @@ export const LoginPage = () => {
                                             variant="text"
                                             style={{ padding: 0 }}
                                             size="small"
-                                            onClick={() => refetch()}
+                                            onClick={() => query.refetch()}
                                         >
                                             {captchaData && (
                                                 <img

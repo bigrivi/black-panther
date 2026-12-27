@@ -11,7 +11,7 @@ import {
     useCustom,
     useGetToPath,
     useGo,
-    useResource,
+    useResourceParams,
     useTranslate,
     useWarnAboutChange,
 } from "@refinedev/core";
@@ -38,10 +38,10 @@ export const useModuleForm = (
     const t = useTranslate();
     const getToPath = useGetToPath();
     const [searchParams] = useSearchParams();
-    const { resource } = useResource();
+    const { resource } = useResourceParams();
     const go = useGo();
     const { warnWhen, setWarnWhen } = useWarnAboutChange();
-    const { data: schemaData } = useCustom<UiSchema>({
+    const { result: schemaData } = useCustom<UiSchema>({
         url: `schema/${resource?.name}`,
         method: "get",
         config: {

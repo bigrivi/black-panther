@@ -45,12 +45,13 @@ export const ProfileTokens = () => {
     const [expiresAt, setExpiresAt] = useState("");
     const [createdToken, setCreatedToken] = useState<string | null>(null);
 
-    const { mutateAsync: createToken, isLoading: isCreating } =
+    const { mutateAsync: createToken, mutation: createTokenMutation } =
         useCustomMutation<
             IApiTokenCreated,
             HttpError,
             Record<string, unknown>
         >();
+    const isCreating = createTokenMutation.isPending;
     const { mutateAsync: revokeToken } = useCustomMutation();
 
     const revoke = useCallback(
@@ -133,7 +134,7 @@ export const ProfileTokens = () => {
     );
 
     const table = useTable<IApiToken>({
-        refineCoreProps: { resource: TOKENS_URL, hasPagination: false },
+        refineCoreProps: { resource: TOKENS_URL, pagination: { mode: "off" } },
         columns,
         enableColumnFilters: false,
         enableSorting: false,
