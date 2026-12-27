@@ -19,7 +19,19 @@
         "system.job": "定时任务",
         "system.announcement": "通知公告",
         "system.monitor": "系统监控",
-        "menu": "菜单管理"
+        "menu": "菜单管理",
+        "fields": {
+            "name": "名称",
+            "labelKey": "标题键",
+            "icon": "图标",
+            "path": "路径",
+            "resource": "资源",
+            "sort": "排序",
+            "visible": "可见"
+        },
+        "actions": {
+            "addChild": "新增子级"
+        }
     },
     "pages": {
         "login": {

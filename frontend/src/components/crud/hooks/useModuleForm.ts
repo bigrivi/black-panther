@@ -57,16 +57,33 @@ export const useModuleForm = (
 
     const defaultValues = useMemo(() => {
         if (schema) {
-            return schema.fields.reduce(
+            const values = schema.fields.reduce(
                 (acc, field) => ({
                     ...acc,
                     [field.name]: defaultValueOf(field),
                 }),
                 {}
             );
+            // Create links may preset fields via query params (e.g. the
+            // menu tree's "add child" action passes ?parent_id=3).
+            if (action === "create") {
+                for (const field of schema.fields) {
+                    const raw = searchParams.get(field.name);
+                    if (raw === null) {
+                        continue;
+                    }
+                    values[field.name] =
+                        field.type === "number"
+                            ? Number(raw)
+                            : field.type === "switch"
+                              ? raw === "true"
+                              : raw;
+                }
+            }
+            return values;
         }
         return {};
-    }, [schema]);
+    }, [schema, action, searchParams]);
 
     const {
         refineCore: { id },

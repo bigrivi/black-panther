@@ -19,7 +19,19 @@
         "system.job": "Scheduled Jobs",
         "system.announcement": "Announcements",
         "system.monitor": "Monitor",
-        "menu": "Menu Management"
+        "menu": "Menu Management",
+        "fields": {
+            "name": "Name",
+            "labelKey": "Label key",
+            "icon": "Icon",
+            "path": "Path",
+            "resource": "Resource",
+            "sort": "Sort",
+            "visible": "Visible"
+        },
+        "actions": {
+            "addChild": "Add child"
+        }
     },
     "pages": {
         "login": {

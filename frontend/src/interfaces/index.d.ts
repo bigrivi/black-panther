@@ -218,6 +218,19 @@ export interface IJob {
     last_status?: string | null;
 }
 
+/** One sidebar menu row (database-driven menu). */
+export interface IMenu {
+    id: number;
+    name: string;
+    label_key: string;
+    icon?: string | null;
+    path?: string | null;
+    sort: number;
+    visible?: boolean | null;
+    resource_key?: string | null;
+    parent_id?: number | null;
+}
+
 /** A broadcast announcement (RuoYi-style notice). */
 export interface IAnnouncement {
     id: number;

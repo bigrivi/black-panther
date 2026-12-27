@@ -12,6 +12,7 @@ import { DeptCreate, DeptEdit, DeptList } from "@/pages/departments";
 import { EnumCreate, EnumEdit, EnumList } from "@/pages/enums";
 import { JobList } from "@/pages/jobs";
 import { LoginPage } from "@/pages/login";
+import { MenuList } from "@/pages/menus";
 import { MonitorPage } from "@/pages/monitor";
 import { OnlineUserList } from "@/pages/online-users";
 import {
@@ -185,9 +186,9 @@ export const AppRoutes = () => {
                 <Route
                     path="/menu"
                     element={
-                        <List>
+                        <MenuList>
                             <Outlet />
-                        </List>
+                        </MenuList>
                     }
                 >
                     <Route path="create" element={<Create />} />
