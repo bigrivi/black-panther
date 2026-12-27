@@ -58,6 +58,7 @@ def test_ui_schema_is_camel_case_and_complete(toy_schemas):
         "hideInList",
         "exportable",
         "searchable",
+        "sensitive",
         "priority",
         "options",
         "reference",

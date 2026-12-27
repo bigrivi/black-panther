@@ -16,6 +16,7 @@
       "required": true,
       "searchKey": null,
       "searchable": false,
+      "sensitive": false,
       "type": "reference",
       "validation": {
         "max": null,
@@ -41,6 +42,7 @@
       "required": true,
       "searchKey": "position_id",
       "searchable": false,
+      "sensitive": false,
       "type": "reference",
       "validation": {
         "max": null,
@@ -66,6 +68,7 @@
       "required": true,
       "searchKey": null,
       "searchable": false,
+      "sensitive": false,
       "type": "referenceArray",
       "validation": {
         "max": null,
@@ -91,6 +94,7 @@
       "required": true,
       "searchKey": null,
       "searchable": false,
+      "sensitive": false,
       "type": "text",
       "validation": {
         "max": null,
@@ -116,6 +120,7 @@
       "required": false,
       "searchKey": null,
       "searchable": false,
+      "sensitive": false,
       "type": "text",
       "validation": {
         "max": null,
@@ -141,6 +146,7 @@
       "required": false,
       "searchKey": null,
       "searchable": false,
+      "sensitive": false,
       "type": "textarea",
       "validation": {
         "max": null,
@@ -166,6 +172,7 @@
       "required": false,
       "searchKey": null,
       "searchable": false,
+      "sensitive": false,
       "type": "switch",
       "validation": {
         "max": null,
@@ -191,6 +198,7 @@
       "required": false,
       "searchKey": null,
       "searchable": false,
+      "sensitive": false,
       "type": "checkbox",
       "validation": {
         "max": null,
@@ -229,6 +237,7 @@
       "required": false,
       "searchKey": null,
       "searchable": false,
+      "sensitive": false,
       "type": "select",
       "validation": {
         "max": null,
@@ -254,6 +263,7 @@
       "required": false,
       "searchKey": null,
       "searchable": false,
+      "sensitive": false,
       "type": "referenceNode",
       "validation": {
         "max": null,
@@ -279,6 +289,7 @@
       "required": true,
       "searchKey": null,
       "searchable": false,
+      "sensitive": false,
       "type": "number",
       "validation": {
         "max": null,
@@ -304,6 +315,7 @@
       "required": true,
       "searchKey": "department_id",
       "searchable": false,
+      "sensitive": false,
       "type": "referenceNode",
       "validation": {
         "max": null,
@@ -329,6 +341,7 @@
       "required": false,
       "searchKey": null,
       "searchable": false,
+      "sensitive": false,
       "type": "datetime",
       "validation": {
         "max": null,
@@ -361,6 +374,7 @@
             "required": true,
             "searchKey": null,
             "searchable": false,
+            "sensitive": false,
             "type": "text",
             "validation": {
               "max": null,
@@ -386,6 +400,7 @@
             "required": false,
             "searchKey": null,
             "searchable": false,
+            "sensitive": false,
             "type": "text",
             "validation": {
               "max": null,
@@ -411,6 +426,7 @@
             "required": false,
             "searchKey": null,
             "searchable": false,
+            "sensitive": false,
             "type": "switch",
             "validation": {
               "max": null,
@@ -436,6 +452,7 @@
             "required": false,
             "searchKey": null,
             "searchable": false,
+            "sensitive": false,
             "type": "checkbox",
             "validation": {
               "max": null,
@@ -474,6 +491,7 @@
             "required": false,
             "searchKey": null,
             "searchable": false,
+            "sensitive": false,
             "type": "select",
             "validation": {
               "max": null,
@@ -499,6 +517,7 @@
             "required": true,
             "searchKey": null,
             "searchable": false,
+            "sensitive": false,
             "type": "number",
             "validation": {
               "max": null,
@@ -520,6 +539,7 @@
       "required": false,
       "searchKey": null,
       "searchable": false,
+      "sensitive": false,
       "type": "listTable",
       "validation": {
         "max": null,
@@ -545,6 +565,7 @@
       "required": false,
       "searchKey": null,
       "searchable": false,
+      "sensitive": false,
       "type": null,
       "validation": {
         "max": null,

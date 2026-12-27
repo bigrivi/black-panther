@@ -342,6 +342,9 @@ CREATE TABLE enum_item (
 	name VARCHAR NOT NULL, 
 	value VARCHAR NOT NULL, 
 	sort INTEGER NOT NULL, 
+	status BOOLEAN, 
+	is_default BOOLEAN, 
+	tag VARCHAR, 
 	description VARCHAR, 
 	enum_id BIGINT, 
 	PRIMARY KEY (id), 
@@ -426,6 +429,22 @@ CREATE TABLE attachment_file (
 	is_used BOOLEAN DEFAULT false, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(author_id) REFERENCES "user" (id)
+)
+
+CREATE TABLE sys_announcement (
+	id BIGSERIAL NOT NULL, 
+	valid_state BOOLEAN DEFAULT true, 
+	created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT now() NOT NULL, 
+	updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT now(), 
+	expiry_at TIMESTAMP WITHOUT TIME ZONE, 
+	title VARCHAR NOT NULL, 
+	body TEXT NOT NULL, 
+	pinned BOOLEAN DEFAULT false, 
+	scope_type VARCHAR NOT NULL, 
+	scope_ids JSONB NOT NULL, 
+	publisher_id BIGINT, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(publisher_id) REFERENCES "user" (id)
 )
 
 CREATE TABLE sys_login_log (
@@ -529,6 +548,21 @@ CREATE TABLE record_comment_attachment (
 	CONSTRAINT uq_record_comment_attachment UNIQUE (comment_id, attachment_id), 
 	FOREIGN KEY(comment_id) REFERENCES record_comment (id), 
 	FOREIGN KEY(attachment_id) REFERENCES attachment_file (id)
+)
+
+CREATE TABLE sys_announcement_read (
+	id BIGSERIAL NOT NULL, 
+	valid_state BOOLEAN DEFAULT true, 
+	created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT now() NOT NULL, 
+	updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT now(), 
+	expiry_at TIMESTAMP WITHOUT TIME ZONE, 
+	announcement_id BIGINT NOT NULL, 
+	user_id BIGINT NOT NULL, 
+	read_at TIMESTAMP WITHOUT TIME ZONE, 
+	PRIMARY KEY (id), 
+	CONSTRAINT uq_announcement_read UNIQUE (announcement_id, user_id), 
+	FOREIGN KEY(announcement_id) REFERENCES sys_announcement (id), 
+	FOREIGN KEY(user_id) REFERENCES "user" (id)
 )
 
 CREATE TABLE toy_detail (

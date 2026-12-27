@@ -342,6 +342,9 @@ CREATE TABLE enum_item (
 	name VARCHAR(255) NOT NULL, 
 	value VARCHAR(255) NOT NULL, 
 	sort INTEGER NOT NULL, 
+	status BOOL, 
+	is_default BOOL, 
+	tag VARCHAR(255), 
 	description VARCHAR(255), 
 	enum_id BIGINT, 
 	PRIMARY KEY (id), 
@@ -426,6 +429,22 @@ CREATE TABLE attachment_file (
 	is_used BOOL DEFAULT 0, 
 	PRIMARY KEY (id), 
 	FOREIGN KEY(author_id) REFERENCES user (id)
+)
+
+CREATE TABLE sys_announcement (
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	valid_state BOOL DEFAULT 1, 
+	created_at DATETIME NOT NULL DEFAULT now(), 
+	updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, 
+	expiry_at DATETIME, 
+	title VARCHAR(255) NOT NULL, 
+	body TEXT NOT NULL, 
+	pinned BOOL DEFAULT 0, 
+	scope_type VARCHAR(255) NOT NULL, 
+	scope_ids JSON NOT NULL, 
+	publisher_id BIGINT, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(publisher_id) REFERENCES user (id)
 )
 
 CREATE TABLE sys_login_log (
@@ -529,6 +548,21 @@ CREATE TABLE record_comment_attachment (
 	CONSTRAINT uq_record_comment_attachment UNIQUE (comment_id, attachment_id), 
 	FOREIGN KEY(comment_id) REFERENCES record_comment (id), 
 	FOREIGN KEY(attachment_id) REFERENCES attachment_file (id)
+)
+
+CREATE TABLE sys_announcement_read (
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	valid_state BOOL DEFAULT 1, 
+	created_at DATETIME NOT NULL DEFAULT now(), 
+	updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, 
+	expiry_at DATETIME, 
+	announcement_id BIGINT NOT NULL, 
+	user_id BIGINT NOT NULL, 
+	read_at DATETIME, 
+	PRIMARY KEY (id), 
+	CONSTRAINT uq_announcement_read UNIQUE (announcement_id, user_id), 
+	FOREIGN KEY(announcement_id) REFERENCES sys_announcement (id), 
+	FOREIGN KEY(user_id) REFERENCES user (id)
 )
 
 CREATE TABLE toy_detail (

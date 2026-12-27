@@ -993,6 +993,18 @@
         "default": null,
         "title": "Description"
       },
+      "is_default": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": false,
+        "title": "Is Default"
+      },
       "name": {
         "title": "Name",
         "type": "string"
@@ -1000,6 +1012,30 @@
       "sort": {
         "title": "Sort",
         "type": "integer"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": true,
+        "title": "Status"
+      },
+      "tag": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Tag"
       },
       "valid_state": {
         "anyOf": [
@@ -1064,6 +1100,18 @@
         ],
         "title": "Id"
       },
+      "is_default": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": false,
+        "title": "Is Default"
+      },
       "name": {
         "title": "Name",
         "type": "string"
@@ -1071,6 +1119,30 @@
       "sort": {
         "title": "Sort",
         "type": "integer"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": true,
+        "title": "Status"
+      },
+      "tag": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Tag"
       },
       "valid_state": {
         "anyOf": [
@@ -1112,6 +1184,18 @@
         "default": null,
         "title": "Description"
       },
+      "is_default": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": false,
+        "title": "Is Default"
+      },
       "name": {
         "title": "Name",
         "type": "string"
@@ -1119,6 +1203,30 @@
       "sort": {
         "title": "Sort",
         "type": "integer"
+      },
+      "status": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": true,
+        "title": "Status"
+      },
+      "tag": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Tag"
       },
       "valid_state": {
         "anyOf": [
@@ -4138,6 +4246,8 @@
           }
         ],
         "default": null,
+        "exportable": true,
+        "sensitive": true,
         "title": "Email"
       },
       "gender_id": {
@@ -4195,6 +4305,8 @@
           }
         ],
         "default": null,
+        "exportable": true,
+        "sensitive": true,
         "title": "Phone"
       },
       "positions": {
@@ -4452,6 +4564,18 @@
             ],
             "title": "Id"
           },
+          "is_default": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": false,
+            "title": "Is Default"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -4459,6 +4583,30 @@
           "sort": {
             "title": "Sort",
             "type": "integer"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": true,
+            "title": "Status"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Tag"
           },
           "valid_state": {
             "anyOf": [
@@ -4720,6 +4868,8 @@
           }
         ],
         "default": null,
+        "exportable": true,
+        "sensitive": true,
         "title": "Email"
       },
       "gender": {
@@ -4787,6 +4937,8 @@
           }
         ],
         "default": null,
+        "exportable": true,
+        "sensitive": true,
         "title": "Phone"
       },
       "positions": {
@@ -4854,6 +5006,8 @@
           }
         ],
         "default": null,
+        "exportable": true,
+        "sensitive": true,
         "title": "Email"
       },
       "gender_id": {
@@ -4906,6 +5060,8 @@
           }
         ],
         "default": null,
+        "exportable": true,
+        "sensitive": true,
         "title": "Phone"
       },
       "positions": {
