@@ -74,6 +74,18 @@ never blocks saving a record.
 To make the type usable from the backend, add its name to
 `shared/value-types.json` as well; see `.agents/skills/add-value-type/SKILL.md`.
 
+Built-in types today: `text`, `textarea`, `password`, `number`, `switch`,
+`checkbox`, `checkboxGroup`, `select`, `multiSelect`, `date`, `datetime`,
+`time`, `daterange`, `reference`, `referenceArray`, `referenceNode`,
+`cascader`, `listTable`, `upload`, `richtext`, `slider`, `rate`, `color` and
+`json`. The `json` editor picks by value shape — key/value rows for flat
+dictionaries, a table for record lists, a comma input for scalar lists, plain
+inputs for scalars — and lazy-loads a CodeMirror editor only for deeper
+nesting. Generated forms open in a right drawer by default; flip
+`FORM_LAYOUT` in `src/constants.ts` to `"dialog"` to switch them all back.
+Fields may carry a `visibleWhen` rule (conditional display) and a `matches`
+validation (cross-field confirmation), both declared on the backend field.
+
 ## Customising a dynamic module
 
 The generated `/:resource` pages cover the common case. When one module needs more,
@@ -112,7 +124,7 @@ Deleting the registration restores the default behaviour.
 ## Extension points
 
 `src/components/extension-points` lets a module add UI to the generated pages
-without editing them. Four registries exist, each with a `register*` function and
+without editing them. Five registries exist, each with a `register*` function and
 a read-only `get*` accessor:
 
 | Registry | Rendered in |
@@ -121,6 +133,7 @@ a read-only `get*` accessor:
 | `registerBulkAction` | Table toolbar once rows are selected |
 | `registerRecordPanel` | Tabs inside the generated edit dialog |
 | `registerWidgetType` | Dashboard widgets (consumed by the dashboard module) |
+| `registerCommand` | Command palette actions (Cmd/Ctrl+K) |
 
 Toolbar and bulk extensions receive a `ListCtx`:
 

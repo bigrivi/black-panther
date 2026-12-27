@@ -32,8 +32,8 @@ I like [Refine](https://refine.dev/) very much, I think it's a good solution for
     - 🔍 [Pydantic](https://docs.pydantic.dev), used by FastAPI, for the data validation and settings management.
 - 🚀 [React](https://react.dev) for the frontend.
     - 🐱 Using TypeScript, hooks, Vite, and other parts of a modern frontend stack.
-    - ☣️ [Refine](https://refine.dev/) for the frontend CRUD pages.
-    - 🔷 [Material UI](material-ui.com) for the frontend ui components.
+    - ☣️ [Refine](https://refine.dev/) v5 for the frontend CRUD pages (React 19).
+    - 🔷 [Material UI](material-ui.com) 6 for the frontend ui components.
     - 🐩 [Material React Table](https://www.material-react-table.com/) for the list page tables
     - 💅 [react-hook-form-mui](https://github.com/dohomi/react-hook-form-mui) for the create/edit page forms
 
@@ -54,6 +54,12 @@ I like [Refine](https://refine.dev/) very much, I think it's a good solution for
   - 🔈 **Policy**
   - 🏠 **Enum Management**
   - 🌠 **Parameter setting**
+  - 🧭 **Database-driven menus** (seeded tree, permission-filtered, managed at `/menu`)
+  - 📢 **Announcements & notification center** (in-app, email, webhook; SSE stream)
+  - 📥 **Import / export** (xlsx/csv with preview, template and foreign-key resolution)
+  - 🗑️ **Recycle bin**, 🕘 **Activity timeline** (audit changes, comments, mentions, attachments)
+  - 📊 **Dashboards** (declarative widgets), 🔎 **Global search** + command palette
+  - ⏱️ **Task queue** with retries/leases/cancellation, 🖥️ **Server & cache monitoring**
   - 🎁 **Dynamic module**
 
 <hr>
@@ -271,6 +277,36 @@ A feature can also be shipped as a package: one directory under
 `backend/app/modules/` plus an optional `frontend/src/modules/<name>/`, picked up
 without editing any shared file. See [docs/modules.md](docs/modules.md).
 
+Supported `value_type`s (the single registry is `shared/value-types.json`):
+`text`, `textarea`, `password`, `number`, `switch`, `checkbox`, `checkboxGroup`,
+`select`, `multiSelect`, `date`, `datetime`, `time`, `daterange`, `reference`,
+`referenceArray`, `referenceNode`, `cascader`, `listTable`, `upload`, `richtext`,
+`slider`, `rate`, `color` and `json`. Plain annotations infer a sensible type
+(`str`→text, `bool`→switch, numbers→number, dates→date/datetime/time,
+enums→select, dict/list scalars→json, nested model lists→listTable), so most
+fields need no explicit `value_type`. JSON values get shape-aware editors
+(key/value rows for flat dictionaries, a table for record lists, comma input
+for scalar lists, and a lazy CodeMirror editor for deeper nesting).
+
+Two field options worth knowing: `visible_when={"field": "kind", "equals": "x"}`
+(or `in` / `notEmpty`) conditionally shows a field in generated forms, and
+`matches="password"` adds a cross-field confirmation check in the form.
+
+Generated create/edit forms open in a right-side drawer by default; set
+`FORM_LAYOUT = "dialog"` in `frontend/src/constants.ts` to switch every
+generated form back to a centered dialog. Record panels (e.g. the activity
+timeline) live inside the edit form either way.
+
+Runtime **custom fields** (`/custom_field` page) extend any module without a
+deployment: definitions carry their own type system — the eight scalar types
+plus `upload`, `richtext`, `cascader`, `slider`, `rate`, `color`, `time`,
+`daterange` and the relational `reference` / `referenceArray` (whose config
+names the target module, e.g. `{"reference": "department"}`). Active
+definitions are merged into the module's UI schema as `custom_data.<key>`
+fields, so they render with the shared controls and list columns; values are
+validated on write (including that referenced rows exist). Per-role read/write
+visibility is enforced by the backend. See [docs/custom-fields/NOTES.md](docs/custom-fields/NOTES.md).
+
 ### Support for relationships
 
 #### 1. One To One
@@ -425,7 +461,7 @@ Requires Python 3.12+, Node 18+, MariaDB/MySQL or PostgreSQL 14+ and Redis.
 ```bash
 cd backend
 cp .env.example .env   # then fill in TOKEN_SECRET_KEY, DATABASE_URL, Redis, ...
-uv sync && uv run dev  # or: uv venv && uv pip install -r requirements.txt && fastapi dev main.py --port 8000
+uv sync && uv run dev  # or: uv venv && uv pip install -r requirements.txt && uv run uvicorn main:app --reload --reload-dir app --timeout-graceful-shutdown 5 --port 8000
 ```
 
 `DATABASE_URL` accepts `mysql+aiomysql://...` (default) or
@@ -451,7 +487,8 @@ INITIAL_ADMIN_PASSWORD='change-me-please' uv run python -m app.cli seed
 ```
 
 `seed` is idempotent: it creates the base enums, parameters, the `admin` role with
-every declared permission, and the `admin` account, and never overwrites existing
+every declared permission, the `admin` account, the default dashboard and the
+database-driven sidebar menu tree, and never overwrites existing
 rows. Log in as `admin` with `INITIAL_ADMIN_PASSWORD`.
 
 ## Backend Development

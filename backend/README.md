@@ -14,7 +14,7 @@
 ## Requirements
 - **Python:** Version 3.12 (matches the `backend/.venv` created with `uv`).
 - **Redis server**
-- **Database**:Mysql,Of course, you can also use any of your own databases that are supported by SQLAlchemy
+- **Database**: MariaDB/MySQL or PostgreSQL (both are exercised by the test suite); other SQLAlchemy databases work too
 
 ## Getting Started
 
@@ -30,7 +30,8 @@ uv run alembic upgrade head
 INITIAL_ADMIN_PASSWORD='<at least 8 characters>' uv run python -m app.cli seed
 ```
 `seed` creates the base enums, parameters, the `admin` role with every declared
-permission, and the `admin` account. It is idempotent: running it again creates
+permission, the `admin` account, the default dashboard and the sidebar menu
+tree (`sys_menu`). It is idempotent: running it again creates
 nothing and never overwrites an existing user or password. The account has no
 `last_pwd_modify_date`, so the first login is flagged `is_first_login`.
 
@@ -38,8 +39,12 @@ nothing and never overwrites an existing user or password. The account has no
 
 4. Start the development server
 ```bash
-.venv/bin/fastapi dev main.py --port 8000
+uv run dev
 ```
+This runs uvicorn with `--reload-dir app` and
+`--timeout-graceful-shutdown 5`: without a bound, an open notification SSE
+stream (any logged-in tab) blocks every reload's graceful shutdown forever,
+leaving the port bound but unresponsive.
 
 ## CLI
 
