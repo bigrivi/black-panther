@@ -43,6 +43,11 @@ export const TabsBar: React.FC = () => {
     return (
         <Box
             sx={{
+                // Stick under the fixed app bar so tabs stay reachable on
+                // long pages instead of scrolling away with the content.
+                position: "sticky",
+                top: { xs: 56, sm: 64 },
+                zIndex: 1100,
                 display: "flex",
                 alignItems: "center",
                 gap: 0.5,
