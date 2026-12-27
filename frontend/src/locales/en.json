@@ -173,7 +173,8 @@
         },
         "role": {
             "not_found": "The role does not exist"
-        }
+        },
+        "matches": "Values do not match"
     },
     "warnWhenUnsavedChanges": "Are you sure you want to leave? You have unsaved changes.",
     "notifications": {

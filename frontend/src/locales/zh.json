@@ -171,7 +171,8 @@
         },
         "role": {
             "not_found": "角色不存在"
-        }
+        },
+        "matches": "两次输入不一致"
     },
     "warnWhenUnsavedChanges": "您确定要离开吗？您还有未保存的更改.",
     "notifications": {

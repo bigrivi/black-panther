@@ -160,6 +160,15 @@ export interface UiValidation {
     pattern: string | null;
     min: number | null;
     max: number | null;
+    matches?: string | null;
+}
+
+/** Conditional display rule declared via `Field(visible_when=...)`. */
+export interface UiVisibleWhen {
+    field: string;
+    equals?: unknown;
+    in?: unknown[];
+    notEmpty?: boolean;
 }
 
 /** One field of the UI schema contract (version 1). */
@@ -175,6 +184,7 @@ export interface UiField {
     exportable?: boolean;
     searchable?: boolean;
     sensitive?: boolean;
+    visibleWhen?: UiVisibleWhen | null;
     hideInList: boolean;
     priority: number;
     options?: UiFieldOption[] | null;
