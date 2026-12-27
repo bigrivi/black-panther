@@ -7,7 +7,7 @@ export const useAccessControlProvider = (
     user: any
 ): AccessControlProviderHookResult => {
     const accessControlProvider: AccessControlProvider = {
-        can: async ({ resource, action }) => {
+        can: async ({ resource, action, params }) => {
             if (!user) {
                 return {
                     can: false,
@@ -20,7 +20,15 @@ export const useAccessControlProvider = (
                 return { can: true };
             }
             const { permissions } = user;
-            const permissionKey = `${resource}:${action}`;
+            // Menu nodes from the database may gate on a resource other than
+            // their own name (see treeResources in resources.tsx).
+            const resourceKey =
+                (
+                    params?.resource?.meta as
+                        | { resourceKey?: string }
+                        | undefined
+                )?.resourceKey ?? resource;
+            const permissionKey = `${resourceKey}:${action}`;
             if (!permissions.includes(permissionKey)) {
                 return {
                     can: false,

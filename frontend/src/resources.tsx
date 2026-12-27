@@ -236,6 +236,10 @@ const treeResources = (
                 label: label === node.label_key ? node.name : label,
                 icon: menuIcon(node.icon),
                 parent,
+                // The permission resource may differ from the menu node name
+                // (custom nodes pointing at shared pages); the access gate
+                // checks this instead of the node name.
+                resourceKey: node.resource_key ?? undefined,
                 canDelete: node.path ? true : undefined,
             },
         };
