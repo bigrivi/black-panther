@@ -615,7 +615,14 @@
     "tabs": {
         "close": "Close",
         "closeOthers": "Close other tabs",
-        "refresh": "Refresh current page"
+        "refresh": "Refresh current page",
+        "closeTab": "Close tab",
+        "closeOthersTab": "Close other tabs",
+        "closeLeft": "Close tabs to the left",
+        "closeRight": "Close tabs to the right",
+        "refreshTab": "Refresh tab",
+        "openNewWindow": "Open in new window",
+        "copyPath": "Copy path"
     },
     "taskIndicator": {
         "title": "Background tasks",

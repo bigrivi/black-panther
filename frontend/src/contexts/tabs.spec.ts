@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addTab, neighborHref, type OpenTab,pagePath } from "./tabs";
+import { addTab, keepSide, neighborHref, type OpenTab,pagePath } from "./tabs";
 
 const tab = (path: string, href = path): OpenTab => ({ path, href });
 
@@ -43,5 +43,24 @@ describe("neighborHref", () => {
         expect(neighborHref(tabs, "/b")).toBe("/c");
         expect(neighborHref(tabs, "/c")).toBe("/b");
         expect(neighborHref([tab("/a")], "/a")).toBe("/");
+    });
+});
+
+
+describe("keepSide", () => {
+    const tabs = ["/a", "/b", "/c", "/d"].map((path) => tab(path));
+
+    it("keeps the target and everything to its right", () => {
+        expect(keepSide(tabs, "/c", "left")).toEqual([tab("/c"), tab("/d")]);
+    });
+
+    it("keeps the target and everything to its left", () => {
+        expect(keepSide(tabs, "/b", "right")).toEqual([tab("/a"), tab("/b")]);
+    });
+
+    it("is a no-op for an unknown path or an edge tab", () => {
+        expect(keepSide(tabs, "/missing", "left")).toEqual(tabs);
+        expect(keepSide(tabs, "/a", "left")).toEqual(tabs);
+        expect(keepSide(tabs, "/d", "right")).toEqual(tabs);
     });
 });

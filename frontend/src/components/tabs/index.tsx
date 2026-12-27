@@ -2,7 +2,11 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import { pagePath, useTabsContext } from "@/contexts/tabs";
 import CloseIcon from "@mui/icons-material/Close";
+import ContentCopy from "@mui/icons-material/ContentCopy";
+import KeyboardArrowLeft from "@mui/icons-material/KeyboardArrowLeft";
+import KeyboardArrowRight from "@mui/icons-material/KeyboardArrowRight";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
+import OpenInNew from "@mui/icons-material/OpenInNew";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
@@ -25,11 +29,26 @@ function collectLabels(items: MenuNode[], map: Map<string, ReactNode>) {
 }
 
 export const TabsBar: React.FC = () => {
-    const { enabled, tabs, activePath, close, closeOthers, refresh, select } =
-        useTabsContext();
+    const {
+        enabled,
+        tabs,
+        activePath,
+        close,
+        closeOthers,
+        closeOthersFor,
+        closeSide,
+        refresh,
+        refreshTab,
+        select,
+    } = useTabsContext();
     const { menuItems } = useMenu();
     const t = useTranslate();
     const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+    const [contextMenu, setContextMenu] = useState<{
+        x: number;
+        y: number;
+        path: string;
+    } | null>(null);
     const [hoveredPath, setHoveredPath] = useState<string | null>(null);
     const tabRefs = useRef<Map<string, HTMLElement | null>>(new Map());
 
@@ -93,6 +112,14 @@ export const TabsBar: React.FC = () => {
                             aria-selected={active}
                             tabIndex={0}
                             onClick={() => select(tab)}
+                            onContextMenu={(event) => {
+                                event.preventDefault();
+                                setContextMenu({
+                                    x: event.clientX,
+                                    y: event.clientY,
+                                    path: tab.path,
+                                });
+                            }}
                             onMouseEnter={() => setHoveredPath(tab.path)}
                             onMouseLeave={() => setHoveredPath(null)}
                             onKeyDown={(event) => {
@@ -208,6 +235,108 @@ export const TabsBar: React.FC = () => {
                     </ListItemIcon>
                     {t("tabs.closeOthers")}
                 </MenuItem>
+            </Menu>
+            <Menu
+                open={contextMenu !== null}
+                onClose={() => setContextMenu(null)}
+                anchorReference="anchorPosition"
+                anchorPosition={
+                    contextMenu
+                        ? { top: contextMenu.y, left: contextMenu.x }
+                        : undefined
+                }
+            >
+                {(() => {
+                    const target = tabs.find(
+                        (tab) => tab.path === contextMenu?.path
+                    );
+                    if (!target) {
+                        return null;
+                    }
+                    const index = tabs.indexOf(target);
+                    const run = (action: () => void) => () => {
+                        setContextMenu(null);
+                        action();
+                    };
+                    return [
+                        <MenuItem
+                            key="refresh"
+                            onClick={run(() => refreshTab(target.path))}
+                        >
+                            <ListItemIcon>
+                                <RefreshIcon fontSize="small" />
+                            </ListItemIcon>
+                            {t("tabs.refreshTab")}
+                        </MenuItem>,
+                        <MenuItem
+                            key="close"
+                            onClick={run(() => close(target.path))}
+                        >
+                            <ListItemIcon>
+                                <CloseIcon fontSize="small" />
+                            </ListItemIcon>
+                            {t("tabs.closeTab")}
+                        </MenuItem>,
+                        <MenuItem
+                            key="close-others"
+                            disabled={tabs.length <= 1}
+                            onClick={run(() => closeOthersFor(target.path))}
+                        >
+                            <ListItemIcon>
+                                <CloseIcon fontSize="small" />
+                            </ListItemIcon>
+                            {t("tabs.closeOthersTab")}
+                        </MenuItem>,
+                        <MenuItem
+                            key="close-left"
+                            disabled={index <= 0}
+                            onClick={run(() =>
+                                closeSide(target.path, "left")
+                            )}
+                        >
+                            <ListItemIcon>
+                                <KeyboardArrowLeft fontSize="small" />
+                            </ListItemIcon>
+                            {t("tabs.closeLeft")}
+                        </MenuItem>,
+                        <MenuItem
+                            key="close-right"
+                            disabled={index >= tabs.length - 1}
+                            onClick={run(() =>
+                                closeSide(target.path, "right")
+                            )}
+                        >
+                            <ListItemIcon>
+                                <KeyboardArrowRight fontSize="small" />
+                            </ListItemIcon>
+                            {t("tabs.closeRight")}
+                        </MenuItem>,
+                        <MenuItem
+                            key="open-new"
+                            onClick={run(() =>
+                                window.open(target.href, "_blank", "noopener")
+                            )}
+                        >
+                            <ListItemIcon>
+                                <OpenInNew fontSize="small" />
+                            </ListItemIcon>
+                            {t("tabs.openNewWindow")}
+                        </MenuItem>,
+                        <MenuItem
+                            key="copy"
+                            onClick={run(() => {
+                                void navigator.clipboard
+                                    ?.writeText(target.href)
+                                    .catch(() => undefined);
+                            })}
+                        >
+                            <ListItemIcon>
+                                <ContentCopy fontSize="small" />
+                            </ListItemIcon>
+                            {t("tabs.copyPath")}
+                        </MenuItem>,
+                    ];
+                })()}
             </Menu>
         </Box>
     );
