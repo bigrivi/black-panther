@@ -1424,3 +1424,20 @@ document and the current code:
   (`per_user=True`) instead of the client IP, and a search `q` shorter than two
   characters after trimming returns 400 from the handler rather than a 422 from
   FastAPI validation.
+- Follow-up (RuoYi borrowings): announcements (`sys_announcement` +
+  read receipts, scope all/department/users, `announcement.published` events),
+  a read-only monitor module (server + Redis INFO, `monitor:view`), enum
+  dictionary fields (`status`/`is_default`/`tag`, single-default enforcement,
+  frontend `DictLabel`), `Field(sensitive=True)` response masking in
+  `ResponseModel` (user email/phone first; owner keeps their own values;
+  sensitive fields also leave the UI schema for export exclusion), a
+  `repeat_submit` guard (Idempotency-Key or body hash) on comment creation
+  and import commits, and job rows now preview `next_run_at` with cron
+  presets in the edit dialog.
+- Workflow engine: deferred pending analysis. Options are an external
+  Flowable service over REST (as in the local `winking/iam` reference, whose
+  `approval_flow` domain wraps Flowable with BPMN extension properties for
+  approver rules) versus a Warm-Flow-style table-driven engine inside this
+  repo. RuoYi itself ships no workflow; its Flowable forks embed the Java
+  engine in-process, which does not map to this Python monolith. Decision
+  recorded before any implementation.
