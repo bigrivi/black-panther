@@ -102,7 +102,9 @@ def _build_field(
         item = {"fields": _build_fields(element, kind, module, seen)}
     value_type = (
         extra.get("valueType")
-        or infer_value_type(field_info.annotation)
+        # custom_data is rendered by the dedicated custom-fields UI, never
+        # as a raw JSON editor, so it stays untyped here.
+        or (None if name == "custom_data" else infer_value_type(field_info.annotation))
         or (ValueType.listTable if item else None)
     )
     return {
