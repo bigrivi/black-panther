@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 
 import { API_URL } from "@/constants";
-import { IUser } from "@/interfaces";
 import axiosInstance from "@/libs/axios";
 import { useGetIdentity } from "@refinedev/core";
 
@@ -20,14 +19,20 @@ export const refreshAvatars = () => {
 export const useAvatarUrl = () => {
     const [version, setVersion] = useState(0);
     const [url, setUrl] = useState<string | null>(null);
-    const { data: identity } = useGetIdentity<IUser>();
-    // Known to have no avatar: skip the request (it would 404). An explicit
-    // refresh after saving a new avatar (version > 0) always fetches, because
-    // the cached identity may not have caught up yet.
+    const { data: identity, isLoading } = useGetIdentity<{
+        avatar_id?: number | null;
+        data?: { avatar_id?: number | null };
+    }>();
+    // The identity is the raw API envelope, so avatar_id lives under .data.
+    // Wait for it to settle before deciding; known-none skips the request
+    // (it would 404). An explicit refresh after saving a new avatar
+    // (version > 0) always fetches, because the cached identity may lag.
+    const avatarId = identity?.data?.avatar_id ?? identity?.avatar_id;
+    const waitingForIdentity = isLoading || identity === undefined;
     const knownNone =
-        identity !== undefined &&
+        !waitingForIdentity &&
         identity !== null &&
-        !identity.avatar_id &&
+        !avatarId &&
         version === 0;
 
     useEffect(() => {
@@ -39,7 +44,7 @@ export const useAvatarUrl = () => {
     }, []);
 
     useEffect(() => {
-        if (knownNone) {
+        if (waitingForIdentity || knownNone) {
             setUrl(null);
             return;
         }
@@ -65,7 +70,7 @@ export const useAvatarUrl = () => {
                 URL.revokeObjectURL(objectUrl);
             }
         };
-    }, [version, knownNone]);
+    }, [version, waitingForIdentity, knownNone]);
 
     return url;
 };
