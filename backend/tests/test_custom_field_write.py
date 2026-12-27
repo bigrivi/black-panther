@@ -69,7 +69,7 @@ async def _position_id(name: str = "cf-position") -> int:
 async def _define(client, headers, key: str, **overrides) -> dict:
     payload = {"entity": "toy", "key": key, "type": "text", "label": {"en": key}}
     payload.update(overrides)
-    response = await client.post("/api/custom-field", headers=headers, json=payload)
+    response = await client.post("/api/custom_field", headers=headers, json=payload)
     assert response.status_code == 200, response.text
     return response.json()["data"]
 
@@ -179,14 +179,14 @@ async def test_archived_and_forbidden_fields_cannot_be_written(
 
     legacy = next(
         row
-        for row in (await client.get("/api/custom-field", headers=headers)).json()[
+        for row in (await client.get("/api/custom_field", headers=headers)).json()[
             "data"
         ]
         if row["key"] == "legacy"
     )
     assert (
         await client.put(
-            f"/api/custom-field/{legacy['id']}",
+            f"/api/custom_field/{legacy['id']}",
             headers=headers,
             json={"status": ARCHIVED},
         )

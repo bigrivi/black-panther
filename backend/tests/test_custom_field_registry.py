@@ -40,7 +40,7 @@ async def _headers(login, make_user, name: str = "cf-editor"):
 async def _create_def(client, headers, key: str, **overrides) -> dict:
     payload = {"entity": "toy", "key": key, "type": "text", "label": {"en": key}}
     payload.update(overrides)
-    response = await client.post("/api/custom-field", headers=headers, json=payload)
+    response = await client.post("/api/custom_field", headers=headers, json=payload)
     assert response.status_code == 200, response.text
     return response.json()["data"]
 
@@ -60,7 +60,7 @@ async def test_definition_requests_are_validated(client, make_user, login):
     headers = await _headers(login, make_user)
 
     bad_key = await client.post(
-        "/api/custom-field",
+        "/api/custom_field",
         headers=headers,
         json={"entity": "toy", "key": "Bad", "type": "text", "label": {"en": "x"}},
     )
@@ -68,7 +68,7 @@ async def test_definition_requests_are_validated(client, make_user, login):
     assert bad_key.json()["data"]["errors"][0]["type"] == INVALID_TYPE
 
     bad_config = await client.post(
-        "/api/custom-field",
+        "/api/custom_field",
         headers=headers,
         json={
             "entity": "toy",
@@ -94,7 +94,7 @@ async def test_two_registries_see_the_new_version(client, make_user, login):
     assert [(d.key, d.sort_order) for d in before] == [("color", 1)]
 
     updated = await client.put(
-        f"/api/custom-field/{created['id']}",
+        f"/api/custom_field/{created['id']}",
         headers=headers,
         json={"sort_order": 5},
     )
@@ -162,7 +162,7 @@ async def test_unknown_archived_and_forbidden_keys(client, make_user, login):
     await _create_def(client, headers, "color")
     archived = await _create_def(client, headers, "legacy")
     await client.put(
-        f"/api/custom-field/{archived['id']}",
+        f"/api/custom_field/{archived['id']}",
         headers=headers,
         json={"status": "archived"},
     )
