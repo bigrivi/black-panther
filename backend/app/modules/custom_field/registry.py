@@ -72,6 +72,21 @@ class CustomFieldRegistry:
             return list(cached)
         return [item for item in cached if item.status == STATUS_ACTIVE]
 
+    def cached_defs(
+        self, entity: str, include_archived: bool = False
+    ) -> list[CustomFieldDef] | None:
+        """Synchronously return the last loaded definitions, or ``None`` if cold.
+
+        Query building is synchronous (the BetterCRUD hooks), so list paths
+        preload the async registry first and then read the warm cache here.
+        """
+        for (cached_entity, _version), defs in self._cache.items():
+            if cached_entity == entity:
+                if include_archived:
+                    return list(defs)
+                return [item for item in defs if item.status == STATUS_ACTIVE]
+        return None
+
     def invalidate(self, entity: str) -> None:
         """Drop every cached version for ``entity``."""
         self._cache = {

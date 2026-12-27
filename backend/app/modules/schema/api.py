@@ -179,6 +179,8 @@ async def _custom_fields(module: str, kind: str) -> list[dict[str, Any]]:
                 "hideInList": not definition.show_in_list,
                 "exportable": True,
                 "searchable": bool(definition.searchable),
+                "filterable": bool(definition.filterable),
+                "sortable": bool(definition.sortable),
                 "sensitive": bool(definition.sensitive),
                 "visibleWhen": None,
                 "priority": 0,
@@ -187,8 +189,7 @@ async def _custom_fields(module: str, kind: str) -> list[dict[str, Any]]:
                     "attachment_file"
                     if definition.type == "upload"
                     else config.get("reference")
-                    if definition.type
-                    in ("reference", "referenceArray", "cascader")
+                    if definition.type in ("reference", "referenceArray", "cascader")
                     else None
                 ),
                 "searchKey": f"custom_data.{definition.key}",

@@ -24,7 +24,10 @@ from app.modules.custom_field.schema import (
     CustomFieldError,
     CustomFieldValidationError,
 )
+from app.modules.custom_field.query import CustomFieldRef
+from app.modules.custom_field.registry import custom_field_registry
 from app.modules.custom_field.validation import validate_values
+from app.modules.custom_field.visibility import visible_keys
 from app.middleware.fastapi_sqlalchemy import db
 from app.middleware.request_context import get_request
 from app.utils.datetime import now
@@ -81,6 +84,51 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
         self.entity = entity
         super().__init__(entity)
         self.primary_key = entity.__mapper__.primary_key[0].name
+        # Populated by preload_custom_query_access(); None means "not loaded
+        # for this request", which denies every custom_data.* filter/sort.
+        self._cf_filter_keys: set[str] | None = None
+        self._cf_sort_keys: set[str] | None = None
+
+    async def preload_custom_query_access(self) -> None:
+        """Warm the definition cache and the per-user filter/sort key sets.
+
+        BetterCRUD builds list queries synchronously, so the async callers
+        (``crud_get_many`` and the ``get_*`` helpers below) load the sets
+        before any ``custom_data.<key>`` field is resolved.
+        """
+        entity_id = getattr(self.entity, "__custom_fields_entity__", None)
+        if entity_id is None:
+            return
+        request = get_request()
+        user = getattr(request, "user", None) if request is not None else None
+        self._cf_filter_keys = await visible_keys(entity_id, user, "filter")
+        self._cf_sort_keys = await visible_keys(entity_id, user, "sort")
+
+    def _custom_definition(self, key: str):
+        """The cached active definition for ``key``, if the cache is warm."""
+        entity_id = getattr(self.entity, "__custom_fields_entity__", None)
+        if entity_id is None:
+            return None
+        for definition in custom_field_registry.cached_defs(entity_id) or []:
+            if definition.key == key:
+                return definition
+        return None
+
+    def _custom_ref(
+        self, field: str, *, mode: Literal["filter", "sort"]
+    ) -> CustomFieldRef:
+        """Resolve ``custom_data.<key>`` for ``mode`` or reject the field."""
+        key = field.removeprefix("custom_data.")
+        allowed = self._cf_filter_keys if mode == "filter" else self._cf_sort_keys
+        definition = self._custom_definition(key)
+        if (
+            definition is None
+            or allowed is None
+            or key not in allowed
+            or key.lower() in self._query_denylist(self.entity)
+        ):
+            raise InvalidFieldException(field)
+        return CustomFieldRef(self.entity, definition)
 
     def coerce_primary_key(self, value: Any) -> Any:
         """Convert a path id to the primary key type.
@@ -376,6 +424,16 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
         any mapped attribute (``password`` included) can be compared against and
         becomes a value oracle.
         """
+        if field.startswith("custom_data."):
+            key = field.removeprefix("custom_data.")
+            if (
+                not key
+                or "." in key
+                or self._custom_definition(key) is None
+                or key.lower() in self._query_denylist(self.entity)
+            ):
+                raise InvalidFieldException(field)
+            return
         parts = field.split(".")
         relationships = self.entity.__mapper__.relationships
         relation = None
@@ -407,7 +465,38 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
         ``roles.password`` is rejected as well as a bare ``password``.
         """
         self._assert_queryable_field(field, joins)
+        if field.startswith("custom_data."):
+            # Search conditions resolve fields here; sorts go through
+            # prepare_order(), which applies the sort-mode gate instead.
+            return self._custom_ref(field, mode="filter")
         return super().get_model_field(field, joins)
+
+    def prepare_order(self, query, sorts, joins=None):
+        """Order by columns, with ``custom_data.<key>`` sorts nulls-last."""
+        if not sorts or not any(
+            str(item.get("field", "")).startswith("custom_data.") for item in sorts
+        ):
+            return super().prepare_order(query, sorts, joins)
+        order_bys = []
+        for item in sorts:
+            field = item["field"]
+            if field.startswith("custom_data."):
+                ref = self._custom_ref(field, mode="sort")
+                if ref.kind == "array":
+                    raise InvalidFieldException(field)
+                # A leading is-null key keeps NULLs last on every dialect,
+                # for both directions.
+                order_bys.append(ref.expr.is_(None))
+                order_bys.append(
+                    ref.expr.asc() if item["sort"] == "ASC" else ref.expr.desc()
+                )
+                continue
+            column = super().get_model_field(field, joins)
+            if item["sort"] == "ASC":
+                order_bys.append(column.asc())
+            elif item["sort"] == "DESC":
+                order_bys.append(column.desc())
+        return query.order_by(*order_bys)
 
     def build_query_expression(self, field, operator, value):
         """Coerce query-string values to the column type before comparing.
@@ -416,6 +505,10 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
         rejects e.g. ``timestamp >= varchar``. ``$between`` and ``$in`` carry
         comma separated values, so they are built here rather than delegated.
         """
+        if isinstance(field, CustomFieldRef):
+            if self._cf_filter_keys is None or field.key not in self._cf_filter_keys:
+                return false()
+            return field.build(operator, value)
         caster = _caster_for(field)
         if caster is None or not isinstance(value, str):
             return super().build_query_expression(field, operator, value)
@@ -437,6 +530,11 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
             return false()
         return super().build_query_expression(field, operator, value)
 
+    async def crud_get_many(self, *args: Any, **kwargs: Any):
+        """BetterCRUD list entry point: load custom-field access first."""
+        await self.preload_custom_query_access()
+        return await super().crud_get_many(*args, **kwargs)
+
     async def get_list(
         self,
         criterions: list[OperatorExpression],
@@ -449,6 +547,7 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
         populate_existing: bool | None = False,
         scope: bool = True,
     ) -> list[ModelType]:
+        await self.preload_custom_query_access()
         query = self.build_query(
             search=search,
             include_deleted=include_deleted,
@@ -475,6 +574,7 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
         populate_existing: bool | None = False,
         scope: bool = True,
     ) -> Page[ModelType] | list[ModelType]:
+        await self.preload_custom_query_access()
         query = self.build_query(
             search=search,
             include_deleted=True,
@@ -503,6 +603,7 @@ class ServiceBase(Generic[ModelType], SqlalchemyCrudService[ModelType]):
     ) -> ModelType:
         if not isinstance(criterions, list):
             criterions = [criterions]
+        await self.preload_custom_query_access()
         query = self.build_query(
             include_deleted=include_deleted,
             soft_delete=True,

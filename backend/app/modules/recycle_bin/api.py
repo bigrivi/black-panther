@@ -97,6 +97,7 @@ async def list_deleted(
     """Deleted rows of one module, using the same filters as the normal list."""
     target = _target(module)
     _require(request.user, f"{module}:recycle")
+    await target.service.preload_custom_query_access()
     query = target.service.build_query(
         search=search,
         include_deleted=True,

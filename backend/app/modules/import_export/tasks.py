@@ -39,6 +39,7 @@ async def _iter_batches(
     criterion = []
     if params.ids:
         criterion.append(primary_key.in_(params.ids))
+    await info.service.preload_custom_query_access()
     query = info.service.build_query(
         search=_search(params.s),
         sorts=_sorts(params.sort),

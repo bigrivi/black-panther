@@ -183,6 +183,8 @@ export interface UiField {
     readOnly: boolean;
     exportable?: boolean;
     searchable?: boolean;
+    filterable?: boolean;
+    sortable?: boolean;
     sensitive?: boolean;
     visibleWhen?: UiVisibleWhen | null;
     hideInList: boolean;

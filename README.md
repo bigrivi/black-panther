@@ -304,8 +304,11 @@ plus `upload`, `richtext`, `cascader`, `slider`, `rate`, `color`, `time`,
 names the target module, e.g. `{"reference": "department"}`). Active
 definitions are merged into the module's UI schema as `custom_data.<key>`
 fields, so they render with the shared controls and list columns; values are
-validated on write (including that referenced rows exist). Per-role read/write
-visibility is enforced by the backend. See [docs/custom-fields/NOTES.md](docs/custom-fields/NOTES.md).
+validated on write (including that referenced rows exist). Definitions marked
+`filterable` / `sortable` can also be filtered and sorted from module lists
+(per-role visibility re-checked server-side; missing values sort last). Per-role
+read/write visibility is enforced by the backend. See
+[docs/custom-fields/NOTES.md](docs/custom-fields/NOTES.md).
 
 ### Support for relationships
 
