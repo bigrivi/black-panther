@@ -27,10 +27,15 @@ type ChangeData = Array<{
 
 type View = "nested" | "flatten";
 
-const diffActions = (oldActions: number[], newActions: number[]) => {
+const diffActions = (
+    oldActions: number[] | undefined,
+    newActions: number[] | undefined
+) => {
+    const before = oldActions ?? [];
+    const after = newActions ?? [];
     return {
-        remove: oldActions.filter((actionId) => !newActions.includes(actionId)),
-        add: newActions.filter((actionId) => !oldActions.includes(actionId)),
+        remove: before.filter((actionId) => !after.includes(actionId)),
+        add: after.filter((actionId) => !before.includes(actionId)),
     };
 };
 
@@ -76,11 +81,11 @@ export const PolicyPage = () => {
 
     const resources = useMemo(() => {
         return resourceData?.data || [];
-    }, [resourceData]);
+    }, [resourceData?.data]);
 
     const roles = useMemo(() => {
         return roleData?.data || [];
-    }, [roleData]);
+    }, [roleData?.data]);
 
     const filteredResources = useMemo(() => {
         if (filteredResourceIds.length > 0) {
@@ -143,7 +148,7 @@ export const PolicyPage = () => {
     };
 
     useEffect(() => {
-        if (roleData?.data) {
+        if (roleData?.data?.length) {
             const serverInitialRoleActions: Record<string, number[]> =
                 roleData?.data.reduce((acc, curr) => {
                     return {
@@ -161,7 +166,7 @@ export const PolicyPage = () => {
             }, {});
             setSelectedRoleActions(serverInitialRoleActions);
         }
-    }, [roleData]);
+    }, [roleData?.data]);
 
     const handleReset = () => {
         setSelectedRoleActions(
