@@ -168,7 +168,11 @@ export const TabsBar: React.FC = () => {
                                         : "transparent",
                                 ...(!active && {
                                     "&:hover": {
-                                        backgroundColor: "background.default",
+                                        // background.default is overridden to
+                                        // paper white in this theme, which made
+                                        // the hover fill invisible; action.hover
+                                        // is the visible grey wash instead.
+                                        backgroundColor: "action.hover",
                                         color: "text.primary",
                                     },
                                 }),
@@ -219,7 +223,7 @@ export const TabsBar: React.FC = () => {
                                         color: "inherit",
                                         borderRadius: "50%",
                                         "&:hover": {
-                                            backgroundColor: "action.selected",
+                                            backgroundColor: "action.focus",
                                             color: "text.primary",
                                         },
                                     }}
