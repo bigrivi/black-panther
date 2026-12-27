@@ -11,7 +11,7 @@ silently shipping a field type the frontend cannot render.
 import enum
 import json
 import types
-from datetime import date, datetime
+from datetime import date, datetime, time as dt_time
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Union, get_args, get_origin
@@ -33,6 +33,14 @@ _FALLBACK = (
     "date",
     "datetime",
     "json",
+    "upload",
+    "richtext",
+    "cascader",
+    "slider",
+    "rate",
+    "color",
+    "time",
+    "daterange",
 )
 
 _SHARED_PATH = Path(__file__).resolve().parents[3] / "shared" / "value-types.json"
@@ -63,6 +71,14 @@ class ValueType(enum.StrEnum):
     date = "date"
     datetime = "datetime"
     json = "json"
+    upload = "upload"
+    richtext = "richtext"
+    cascader = "cascader"
+    slider = "slider"
+    rate = "rate"
+    color = "color"
+    time = "time"
+    daterange = "daterange"
 
 
 if tuple(member.value for member in ValueType) != VALUE_TYPES:
@@ -132,6 +148,8 @@ def infer_value_type(annotation: Any) -> ValueType | None:
         return ValueType.number
     if issubclass(annotation, datetime):
         return ValueType.datetime
+    if issubclass(annotation, dt_time):
+        return ValueType.time
     if issubclass(annotation, date):
         return ValueType.date
     if issubclass(annotation, str):

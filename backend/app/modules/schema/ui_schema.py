@@ -25,6 +25,7 @@ EMPTY_VALIDATION: dict[str, Any] = {
     "pattern": None,
     "min": None,
     "max": None,
+    "matches": None,
 }
 
 _CONSTRAINT_KEYS = (
@@ -65,8 +66,12 @@ def _default_of(field_info: Any) -> Any:
     return default
 
 
-def _validation_of(field_info: Any) -> dict[str, Any]:
+def _validation_of(
+    field_info: Any, extra: dict[str, Any] | None = None
+) -> dict[str, Any]:
     validation = dict(EMPTY_VALIDATION)
+    if extra and extra.get("matches"):
+        validation["matches"] = extra["matches"]
     for meta in field_info.metadata:
         for attr, key in _CONSTRAINT_KEYS:
             value = getattr(meta, attr, None)
@@ -120,11 +125,12 @@ def _build_field(
         "exportable": bool(extra.get("exportable", True)),
         "searchable": bool(extra.get("searchable", False)),
         "sensitive": bool(extra.get("sensitive", False)),
+        "visibleWhen": extra.get("visibleWhen"),
         "priority": extra.get("priority") or 0,
         "options": extra.get("options"),
         "reference": extra.get("reference"),
         "searchKey": extra.get("search_key"),
-        "validation": _validation_of(field_info),
+        "validation": _validation_of(field_info, extra),
         "item": item,
     }
 

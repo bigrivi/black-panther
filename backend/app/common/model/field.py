@@ -20,6 +20,8 @@ def Field(
     exportable: bool = True,
     searchable: bool = False,
     sensitive: bool = False,
+    visible_when: dict | None = None,
+    matches: str | None = None,
     schema_extra: dict[str, Any] | None = None,
     **kwargs: Any,
 ) -> Any:
@@ -40,6 +42,12 @@ def Field(
         searchable: Whether global search may query the field (P5-9)
         sensitive: Mask string values in API responses (except the owner's
             own record), exports and the audit trail (follow-up)
+        visible_when: Conditional display rule for generated forms, e.g.
+            ``{"field": "type", "equals": "text"}``, ``{"field": "x", "in": [1, 2]}``
+            or ``{"field": "x", "notEmpty": True}``; hidden fields stay on the
+            server side untouched
+        matches: Name of a sibling field this value must equal (confirm
+            password style); enforced in generated forms
         schema_extra: Extra JSON Schema configuration
         **kwargs: Forwarded to sqlmodel.Field
 
@@ -76,6 +84,10 @@ def Field(
         json_extra["searchable"] = True
     if sensitive:
         json_extra["sensitive"] = True
+    if visible_when:
+        json_extra["visibleWhen"] = visible_when
+    if matches:
+        json_extra["matches"] = matches
     if priority is not None:
         json_extra["priority"] = priority
     if json_extra:

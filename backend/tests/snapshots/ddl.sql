@@ -275,6 +275,24 @@ CREATE TABLE sys_job_log (
 	PRIMARY KEY (id)
 )
 
+CREATE TABLE sys_menu (
+	id BIGINT NOT NULL AUTO_INCREMENT, 
+	valid_state BOOL DEFAULT 1, 
+	created_at DATETIME NOT NULL DEFAULT now(), 
+	updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, 
+	expiry_at DATETIME, 
+	name VARCHAR(255) NOT NULL, 
+	label_key VARCHAR(255) NOT NULL, 
+	icon VARCHAR(255), 
+	path VARCHAR(255), 
+	sort INTEGER NOT NULL, 
+	visible BOOL NOT NULL, 
+	resource_key VARCHAR(255), 
+	parent_id BIGINT, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(parent_id) REFERENCES sys_menu (id)
+)
+
 CREATE TABLE sys_task (
 	type VARCHAR(100) NOT NULL, 
 	params JSON, 

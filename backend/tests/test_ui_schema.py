@@ -59,6 +59,7 @@ def test_ui_schema_is_camel_case_and_complete(toy_schemas):
         "exportable",
         "searchable",
         "sensitive",
+        "visibleWhen",
         "priority",
         "options",
         "reference",
@@ -83,3 +84,29 @@ def test_reference_field_keeps_search_key(toy_schemas):
     )
     assert department["reference"] == "department"
     assert department["searchKey"] == "department_id"
+
+
+def test_visible_when_and_matches_are_emitted():
+    """Field(visible_when=/matches=) surface in the schema contract."""
+    from datetime import time as dt_time
+
+    from sqlmodel import SQLModel
+
+    from app.common.model.field import Field
+    from app.modules.schema.ui_schema import build_ui_schema
+
+    class Probe(SQLModel):
+        kind: str = Field(default="a")
+        detail: str | None = Field(
+            default=None, visible_when={"field": "kind", "equals": "b"}
+        )
+        password: str = Field(default="")
+        confirm: str = Field(default="", matches="password")
+        at: dt_time | None = Field(default=None)
+
+    schema = build_ui_schema(Probe, "create", "probe")
+    by_name = {field["name"]: field for field in schema["fields"]}
+    assert by_name["detail"]["visibleWhen"] == {"field": "kind", "equals": "b"}
+    assert by_name["confirm"]["validation"]["matches"] == "password"
+    assert by_name["kind"]["visibleWhen"] is None
+    assert by_name["at"]["type"] == "time"

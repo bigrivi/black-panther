@@ -275,6 +275,24 @@ CREATE TABLE sys_job_log (
 	PRIMARY KEY (id)
 )
 
+CREATE TABLE sys_menu (
+	id BIGSERIAL NOT NULL, 
+	valid_state BOOLEAN DEFAULT true, 
+	created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT now() NOT NULL, 
+	updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT now(), 
+	expiry_at TIMESTAMP WITHOUT TIME ZONE, 
+	name VARCHAR NOT NULL, 
+	label_key VARCHAR NOT NULL, 
+	icon VARCHAR, 
+	path VARCHAR, 
+	sort INTEGER NOT NULL, 
+	visible BOOLEAN NOT NULL, 
+	resource_key VARCHAR, 
+	parent_id BIGINT, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(parent_id) REFERENCES sys_menu (id)
+)
+
 CREATE TABLE sys_task (
 	type VARCHAR(100) NOT NULL, 
 	params JSONB, 

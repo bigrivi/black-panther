@@ -1512,6 +1512,319 @@
     "title": "LoginLogPublic",
     "type": "object"
   },
+  "menu.create": {
+    "properties": {
+      "icon": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "title": "icon",
+        "valueType": "text"
+      },
+      "label_key": {
+        "exportable": true,
+        "title": "label key",
+        "type": "string",
+        "valueType": "text"
+      },
+      "name": {
+        "exportable": true,
+        "title": "name",
+        "type": "string",
+        "valueType": "text"
+      },
+      "parent_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "reference": "menu",
+        "title": "parent",
+        "valueType": "reference"
+      },
+      "path": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "title": "path",
+        "valueType": "text"
+      },
+      "resource_key": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "title": "resource",
+        "valueType": "text"
+      },
+      "sort": {
+        "default": 0,
+        "exportable": true,
+        "title": "sort",
+        "type": "integer",
+        "valueType": "number"
+      },
+      "visible": {
+        "default": true,
+        "exportable": true,
+        "title": "visible",
+        "type": "boolean",
+        "valueType": "switch"
+      }
+    },
+    "required": [
+      "name",
+      "label_key"
+    ],
+    "title": "MenuCreate",
+    "type": "object"
+  },
+  "menu.public": {
+    "properties": {
+      "created_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Created At"
+      },
+      "icon": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "title": "icon",
+        "valueType": "text"
+      },
+      "id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Id"
+      },
+      "label_key": {
+        "exportable": true,
+        "title": "label key",
+        "type": "string",
+        "valueType": "text"
+      },
+      "name": {
+        "exportable": true,
+        "title": "name",
+        "type": "string",
+        "valueType": "text"
+      },
+      "parent_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "reference": "menu",
+        "title": "parent",
+        "valueType": "reference"
+      },
+      "path": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "title": "path",
+        "valueType": "text"
+      },
+      "resource_key": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "exportable": true,
+        "title": "resource",
+        "valueType": "text"
+      },
+      "sort": {
+        "default": 0,
+        "exportable": true,
+        "title": "sort",
+        "type": "integer",
+        "valueType": "number"
+      },
+      "visible": {
+        "default": true,
+        "exportable": true,
+        "title": "visible",
+        "type": "boolean",
+        "valueType": "switch"
+      }
+    },
+    "required": [
+      "name",
+      "label_key",
+      "id"
+    ],
+    "title": "MenuPublic",
+    "type": "object"
+  },
+  "menu.update": {
+    "properties": {
+      "icon": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Icon"
+      },
+      "label_key": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Label Key"
+      },
+      "name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Name"
+      },
+      "parent_id": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Parent Id"
+      },
+      "path": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Path"
+      },
+      "resource_key": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Resource Key"
+      },
+      "sort": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Sort"
+      },
+      "visible": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Visible"
+      }
+    },
+    "title": "MenuUpdate",
+    "type": "object"
+  },
   "notification_rule.create": {
     "properties": {
       "channels": {

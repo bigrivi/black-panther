@@ -14,5 +14,13 @@
     "number",
     "date",
     "datetime",
-    "json"
+    "json",
+    "upload",
+    "richtext",
+    "cascader",
+    "slider",
+    "rate",
+    "color",
+    "time",
+    "daterange"
 ]
