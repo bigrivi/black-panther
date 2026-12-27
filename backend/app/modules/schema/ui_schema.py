@@ -117,6 +117,7 @@ def _build_field(
         "hideInList": bool(extra.get("hideInList", False)),
         "exportable": bool(extra.get("exportable", True)),
         "searchable": bool(extra.get("searchable", False)),
+        "sensitive": bool(extra.get("sensitive", False)),
         "priority": extra.get("priority") or 0,
         "options": extra.get("options"),
         "reference": extra.get("reference"),

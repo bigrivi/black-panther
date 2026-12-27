@@ -203,3 +203,34 @@ async def test_job_endpoints_need_their_permission(client, make_user, login):
     assert (
         await client.post("/api/job/purge_expired_logs/run", headers=headers)
     ).status_code == 403
+
+
+def test_job_public_previews_next_run():
+    """Cron jobs render a next fire time; interval jobs do not."""
+    import json
+    from datetime import datetime, timedelta
+
+    from app.modules.job.models import Job, JobPublic
+
+    cron = Job(
+        id=1,
+        job_id="daily",
+        trigger_type="cron",
+        trigger_args=json.dumps({"hour": "3", "minute": "30"}),
+        enabled=True,
+    )
+    public = JobPublic.from_row(cron)
+    assert public.crontab == "30 3 * * *"
+    assert public.next_run_at is not None
+    naive = public.next_run_at.replace(tzinfo=None)
+    assert naive > datetime.now() - timedelta(minutes=1)
+    assert naive.hour == 3 and naive.minute == 30
+
+    interval = Job(
+        id=2,
+        job_id="tick",
+        trigger_type="interval",
+        trigger_args=json.dumps({"seconds": 30}),
+        enabled=True,
+    )
+    assert JobPublic.from_row(interval).next_run_at is None

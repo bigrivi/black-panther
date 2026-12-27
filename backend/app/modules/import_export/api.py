@@ -10,6 +10,7 @@ from fastapi.responses import Response
 
 from app.common.response import ResponseModel, response_base
 from app.common.security import AllowAuthenticated, DependsJwtAuth, DependsRBAC
+from app.common.security.rate_limit import repeat_submit
 from app.config.settings import settings
 from app.database.core import SessionLocal
 from app.exception import errors
@@ -30,6 +31,7 @@ from .models import (
 )
 
 router = APIRouter()
+import_commit_submit = repeat_submit(30, scope="import_commit_submit")
 tasks = TaskService()
 
 
@@ -156,7 +158,12 @@ async def preview_import(
 
 @router.post(
     "/import/{module}/commit",
-    dependencies=[DependsJwtAuth, Depends(AllowAuthenticated()), DependsRBAC],
+    dependencies=[
+        DependsJwtAuth,
+        Depends(AllowAuthenticated()),
+        DependsRBAC,
+        Depends(import_commit_submit),
+    ],
     response_model=ResponseModel[dict],
 )
 async def commit_import(

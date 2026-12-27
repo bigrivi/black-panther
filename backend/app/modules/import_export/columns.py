@@ -58,6 +58,8 @@ def export_columns(
         for field in schema["fields"]
         if field.get("type")
         and field.get("exportable", True)
+        # Sensitive fields never leave through an export file.
+        and not field.get("sensitive")
         and not field.get("readOnly")
     ]
     if requested:

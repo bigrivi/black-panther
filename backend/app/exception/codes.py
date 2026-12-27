@@ -24,5 +24,6 @@ class ErrorCode(StrEnum):
     AUTH_TOKEN_INVALID = "auth.token_invalid"
     PERMISSION_DENIED = "permission.denied"
     REQUEST_RATE_LIMITED = "request.rate_limited"
+    REQUEST_DUPLICATE_SUBMIT = "request.duplicate_submit"
     USER_AVATAR_INVALID = "user.avatar_invalid"
     ROLE_NOT_FOUND = "role.not_found"

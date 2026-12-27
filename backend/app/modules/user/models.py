@@ -4,6 +4,7 @@ from sqlalchemy import ForeignKey
 from sqlmodel import BIGINT, Column, DateTime, Field, Relationship, SQLModel
 
 from app.common.model import BaseMixin
+from app.common.model.field import Field as MetaField
 from app.config.settings import settings
 from app.modules.department.models import Department, DepartmentPublic
 from app.modules.enum.item.models import EnumItem, EnumItemPublic
@@ -43,8 +44,8 @@ class UserBase(SQLModel):
     is_superuser: bool | None = Field(default=False)
     login_name: str
     user_name: str
-    email: str | None = None
-    phone: str | None = None
+    email: str | None = MetaField(default=None, sensitive=True)
+    phone: str | None = MetaField(default=None, sensitive=True)
     # use_alter breaks the user <-> attachment_file cycle, so create_all can
     # still order the tables.
     avatar_id: int | None = Field(

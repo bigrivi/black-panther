@@ -6,7 +6,7 @@ from fastapi import APIRouter, Body, Depends, Path, Query, Request
 
 from app.common.response import ResponseModel, response_base
 from app.common.security import AllowAuthenticated, DependsJwtAuth, DependsRBAC
-from app.common.security.rate_limit import rate_limit
+from app.common.security.rate_limit import rate_limit, repeat_submit
 from app.config.settings import settings
 
 from .models import CommentCreate, CommentUpdate
@@ -23,6 +23,7 @@ router = APIRouter()
 comment_rate = rate_limit(
     settings.COMMENT_RATE_PER_MINUTE, 60, scope="activity_comment", per_user=True
 )
+comment_submit = repeat_submit(10, scope="activity_comment_submit")
 
 
 @router.put(
@@ -78,6 +79,7 @@ async def activity_timeline(
         Depends(AllowAuthenticated()),
         DependsRBAC,
         Depends(comment_rate),
+        Depends(comment_submit),
     ],
 )
 async def post_comment(

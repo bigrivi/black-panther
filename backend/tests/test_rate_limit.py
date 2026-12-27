@@ -7,16 +7,25 @@ import fakeredis.aioredis
 import pytest
 
 import app.common.security.rate_limit as rate_limit_module
-from app.common.security.rate_limit import rate_limit
-from app.exception.errors import TooManyRequestsError
+from app.common.security.rate_limit import rate_limit, repeat_submit
+from app.exception.errors import BadRequestError, TooManyRequestsError
 
 
-def _fake_request(user_id: int | None = None) -> SimpleNamespace:
+def _fake_request(user_id: int | None = None, body: bytes = b"{}") -> SimpleNamespace:
     return SimpleNamespace(
         client=SimpleNamespace(host="1.2.3.4"),
         url=SimpleNamespace(path="/login"),
         user=SimpleNamespace(id=user_id) if user_id is not None else None,
+        headers={},
+        body=_body_reader(body),
     )
+
+
+def _body_reader(body: bytes):
+    async def read() -> bytes:
+        return body
+
+    return read
 
 
 @pytest.fixture()
@@ -76,5 +85,37 @@ def test_rate_limit_uses_settings_defaults(fake_redis, monkeypatch) -> None:
         except TooManyRequestsError:
             return
         raise AssertionError("expected TooManyRequestsError on 2nd request")
+
+    asyncio.run(scenario())
+
+
+def test_repeat_submit_blocks_identical_body(fake_redis) -> None:
+    async def scenario() -> None:
+        check = repeat_submit(10, scope="comment")
+        await check(_fake_request(1, b'{"body":"hi"}'))
+        await check(_fake_request(1, b'{"body":"other"}'))
+        await check(_fake_request(2, b'{"body":"hi"}'))
+        try:
+            await check(_fake_request(1, b'{"body":"hi"}'))
+        except BadRequestError:
+            return
+        raise AssertionError("expected BadRequestError on duplicate submit")
+
+    asyncio.run(scenario())
+
+
+def test_repeat_submit_uses_idempotency_key_header(fake_redis) -> None:
+    async def scenario() -> None:
+        check = repeat_submit(10, scope="import")
+        first = _fake_request(1, b"{}")
+        first.headers = {"Idempotency-Key": "abc-1"}
+        second = _fake_request(1, b"{}")
+        second.headers = {"Idempotency-Key": "abc-1"}
+        await check(first)
+        try:
+            await check(second)
+        except BadRequestError:
+            return
+        raise AssertionError("expected BadRequestError for repeated key")
 
     asyncio.run(scenario())

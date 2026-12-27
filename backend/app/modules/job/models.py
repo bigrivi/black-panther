@@ -40,21 +40,33 @@ class JobPublic(JobBase):
 
     id: int
     crontab: str | None = None
+    #: Next fire time for cron jobs (preview only; the scheduler owns firing).
+    next_run_at: datetime | None = None
 
     @classmethod
     def from_row(cls, job: "Job") -> "JobPublic":
         """Render a stored job, translating ``trigger_args`` into a crontab."""
         args = json.loads(job.trigger_args)
+        crontab = (
+            " ".join(str(args.get(field, "*")) for field in CRON_FIELDS)
+            if job.trigger_type == "cron"
+            else None
+        )
+        next_run_at = None
+        if crontab is not None:
+            try:
+                next_run_at = CronTrigger.from_crontab(crontab).get_next_fire_time(
+                    None, datetime.now()
+                )
+            except (TypeError, ValueError):
+                next_run_at = None
         return cls(
             id=job.id,
             job_id=job.job_id,
             trigger_type=job.trigger_type,
             trigger_args=job.trigger_args,
-            crontab=(
-                " ".join(str(args.get(field, "*")) for field in CRON_FIELDS)
-                if job.trigger_type == "cron"
-                else None
-            ),
+            crontab=crontab,
+            next_run_at=next_run_at,
             enabled=bool(job.enabled),
             last_run_at=job.last_run_at,
             last_status=job.last_status,

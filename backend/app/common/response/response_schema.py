@@ -7,6 +7,7 @@ from pydantic import ConfigDict
 
 from app.config.settings import settings
 
+from .masking import mask_sensitive_data
 from .response_code import CustomResponse, CustomResponseCode
 from .serializers import BaseResponse
 
@@ -25,6 +26,14 @@ class ResponseModel(AbstractResponseModel, Generic[T]):
     #: Stable translatable error identifier (P4-14); ``None`` on success.
     error_code: str | None = None
     data: T | None = None
+
+    def __init__(self, **data: Any) -> None:
+        # Mask sensitive fields centrally; both the BetterCRUD factory (via
+        # ``create``) and hand-written endpoints (via ``response_base``) end
+        # up constructing this model.
+        if "data" in data:
+            data["data"] = mask_sensitive_data(data["data"])
+        super().__init__(**data)
 
     @classmethod
     def create(cls, content: Any):

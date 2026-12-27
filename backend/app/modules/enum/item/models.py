@@ -13,6 +13,12 @@ class EnumItemBase(SQLModel):
     name: str
     value: str
     sort: int
+    #: Disabled items stay stored but are hidden from dictionary lookups.
+    status: bool | None = Field(default=True)
+    #: At most one default per enum is enforced by the service layer.
+    is_default: bool | None = Field(default=False)
+    #: MUI chip color name (default/primary/secondary/error/info/success/warning).
+    tag: str | None = Field(default=None)
     description: str | None = Field(default=None)
 
 

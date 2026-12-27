@@ -19,6 +19,7 @@ def Field(
     search_key: str | None = None,
     exportable: bool = True,
     searchable: bool = False,
+    sensitive: bool = False,
     schema_extra: dict[str, Any] | None = None,
     **kwargs: Any,
 ) -> Any:
@@ -37,6 +38,8 @@ def Field(
         search_key: Field name used for searching
         exportable: Whether import/export may include the field (P5-5)
         searchable: Whether global search may query the field (P5-9)
+        sensitive: Mask string values in API responses (except the owner's
+            own record), exports and the audit trail (follow-up)
         schema_extra: Extra JSON Schema configuration
         **kwargs: Forwarded to sqlmodel.Field
 
@@ -71,6 +74,8 @@ def Field(
     json_extra["exportable"] = exportable
     if searchable:
         json_extra["searchable"] = True
+    if sensitive:
+        json_extra["sensitive"] = True
     if priority is not None:
         json_extra["priority"] = priority
     if json_extra:
