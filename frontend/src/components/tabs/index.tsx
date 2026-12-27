@@ -13,17 +13,31 @@ import IconButton from "@mui/material/IconButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
+import { alpha } from "@mui/material/styles";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { useMenu, useTranslate } from "@refinedev/core";
 
-type MenuNode = { route?: string; label?: ReactNode; children?: MenuNode[] };
+type MenuNode = {
+    route?: string;
+    label?: ReactNode;
+    icon?: ReactNode;
+    children?: MenuNode[];
+};
 
-/** Tab labels come from the sider; a page outside the menu shows its path. */
+/** Tab labels/icons come from the sider; a page outside the menu shows its path. */
 function collectLabels(items: MenuNode[], map: Map<string, ReactNode>) {
     for (const item of items) {
         if (item.route) map.set(pagePath(item.route), item.label);
         if (item.children) collectLabels(item.children, map);
+    }
+    return map;
+}
+
+function collectIcons(items: MenuNode[], map: Map<string, ReactNode>) {
+    for (const item of items) {
+        if (item.route && item.icon) map.set(pagePath(item.route), item.icon);
+        if (item.children) collectIcons(item.children, map);
     }
     return map;
 }
@@ -34,16 +48,14 @@ export const TabsBar: React.FC = () => {
         tabs,
         activePath,
         close,
-        closeOthers,
         closeOthersFor,
+        closeAll,
         closeSide,
-        refresh,
         refreshTab,
         select,
     } = useTabsContext();
     const { menuItems } = useMenu();
     const t = useTranslate();
-    const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
     const [contextMenu, setContextMenu] = useState<{
         x: number;
         y: number;
@@ -54,6 +66,10 @@ export const TabsBar: React.FC = () => {
 
     const labels = useMemo(
         () => collectLabels(menuItems as MenuNode[], new Map()),
+        [menuItems]
+    );
+    const icons = useMemo(
+        () => collectIcons(menuItems as MenuNode[], new Map()),
         [menuItems]
     );
 
@@ -76,27 +92,20 @@ export const TabsBar: React.FC = () => {
                 zIndex: 1100,
                 display: "flex",
                 alignItems: "center",
-                gap: 0.5,
-                px: 1.5,
-                py: 1,
+                px: 1,
                 borderBottom: (theme) => `1px solid ${theme.palette.divider}`,
-                // One layer below the paper app bar (with the content area),
-                // so the active tab's paper fill reads as raised above it.
                 backgroundColor: (theme) =>
-                    theme.palette.background.default,
+                    theme.palette.background.paper,
             }}
         >
             <Box
                 sx={{
                     display: "flex",
-                    gap: 0.75,
+                    alignItems: "stretch",
+                    gap: 0.5,
                     overflowX: "auto",
                     flex: 1,
                     scrollbarWidth: "none",
-                    maskImage:
-                        "linear-gradient(to right, black 0, black calc(100% - 24px), transparent 100%)",
-                    WebkitMaskImage:
-                        "linear-gradient(to right, black 0, black calc(100% - 24px), transparent 100%)",
                 }}
             >
                 {tabs.map((tab) => {
@@ -112,6 +121,11 @@ export const TabsBar: React.FC = () => {
                             aria-selected={active}
                             tabIndex={0}
                             onClick={() => select(tab)}
+                            onAuxClick={(event) => {
+                                if (event.button === 1) {
+                                    close(tab.path);
+                                }
+                            }}
                             onContextMenu={(event) => {
                                 event.preventDefault();
                                 setContextMenu({
@@ -131,45 +145,60 @@ export const TabsBar: React.FC = () => {
                             sx={{
                                 display: "flex",
                                 alignItems: "center",
-                                height: 28,
-                                pl: 1.5,
-                                pr: 0.5,
-                                borderRadius: 2,
+                                height: 46,
+                                borderRadius: "6px 6px 0 0",
+                                borderBottom: (theme) =>
+                                    `2px solid ${
+                                        active
+                                            ? theme.palette.primary.main
+                                            : "transparent"
+                                    }`,
                                 whiteSpace: "nowrap",
-                                maxWidth: 200,
+                                maxWidth: 240,
                                 cursor: "pointer",
                                 color: active
                                     ? "primary.main"
                                     : "text.secondary",
                                 backgroundColor: (theme) =>
                                     active
-                                        ? theme.palette.mode === "dark"
-                                            ? theme.palette.action.selected
-                                            : theme.palette.background.paper
+                                        ? alpha(
+                                              theme.palette.primary.main,
+                                              0.08
+                                          )
                                         : "transparent",
-                                boxShadow: active
-                                    ? (theme) =>
-                                          `inset 0 -3px 0 ${theme.palette.primary.main}, ${theme.shadows[1]}`
-                                    : "none",
                                 ...(!active && {
                                     "&:hover": {
-                                        backgroundColor: "action.hover",
+                                        backgroundColor: "background.default",
                                         color: "text.primary",
                                     },
                                 }),
                             }}
                         >
-                            <Typography
-                                variant="body2"
+                            <Box
                                 component="span"
                                 sx={{
-                                    fontWeight: active ? 600 : 400,
-                                    overflow: "hidden",
-                                    textOverflow: "ellipsis",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 0.75,
+                                    pl: 1.5,
+                                    pr: 1,
+                                    minWidth: 0,
+                                    "& > svg": { fontSize: 16, flexShrink: 0 },
                                 }}
                             >
-                                {labels.get(tab.path) ?? tab.path}
-                            </Typography>
+                                {icons.get(tab.path) ?? null}
+                                <Typography
+                                    variant="body2"
+                                    component="span"
+                                    sx={{
+                                        fontWeight: active ? 600 : 400,
+                                        overflow: "hidden",
+                                        textOverflow: "ellipsis",
+                                    }}
+                                >
+                                    {labels.get(tab.path) ?? tab.path}
+                                </Typography>
+                            </Box>
                             <Tooltip title={t("tabs.close")}>
                                 <IconButton
                                     size="small"
@@ -180,15 +209,15 @@ export const TabsBar: React.FC = () => {
                                         close(tab.path);
                                     }}
                                     sx={{
-                                        width: 24,
-                                        height: 24,
-                                        p: 0.5,
-                                        ml: 0.25,
+                                        width: 20,
+                                        height: 20,
+                                        p: 0.25,
+                                        mr: 1,
                                         flexShrink: 0,
-                                        visibility: showClose
-                                            ? "visible"
-                                            : "hidden",
+                                        opacity: showClose ? 1 : 0,
+                                        transition: "opacity 0.15s",
                                         color: "inherit",
+                                        borderRadius: "50%",
                                         "&:hover": {
                                             backgroundColor: "action.selected",
                                             color: "text.primary",
@@ -204,38 +233,18 @@ export const TabsBar: React.FC = () => {
             </Box>
             <IconButton
                 size="small"
-                onClick={(event) => setMenuAnchor(event.currentTarget)}
+                onClick={(event) => {
+                    const rect =
+                        event.currentTarget.getBoundingClientRect();
+                    setContextMenu({
+                        x: Math.max(8, rect.right - 200),
+                        y: rect.bottom + 4,
+                        path: activePath,
+                    });
+                }}
             >
                 <MoreVertIcon fontSize="small" />
             </IconButton>
-            <Menu
-                anchorEl={menuAnchor}
-                open={Boolean(menuAnchor)}
-                onClose={() => setMenuAnchor(null)}
-            >
-                <MenuItem
-                    onClick={() => {
-                        refresh();
-                        setMenuAnchor(null);
-                    }}
-                >
-                    <ListItemIcon>
-                        <RefreshIcon fontSize="small" />
-                    </ListItemIcon>
-                    {t("tabs.refresh")}
-                </MenuItem>
-                <MenuItem
-                    onClick={() => {
-                        closeOthers();
-                        setMenuAnchor(null);
-                    }}
-                >
-                    <ListItemIcon>
-                        <CloseIcon fontSize="small" />
-                    </ListItemIcon>
-                    {t("tabs.closeOthers")}
-                </MenuItem>
-            </Menu>
             <Menu
                 open={contextMenu !== null}
                 onClose={() => setContextMenu(null)}
@@ -245,6 +254,15 @@ export const TabsBar: React.FC = () => {
                         ? { top: contextMenu.y, left: contextMenu.x }
                         : undefined
                 }
+                slotProps={{
+                    paper: {
+                        sx: {
+                            minWidth: 200,
+                            borderRadius: 1,
+                            "& .MuiMenuItem-root": { minHeight: 36 },
+                        },
+                    },
+                }}
             >
                 {(() => {
                     const target = tabs.find(
@@ -310,6 +328,16 @@ export const TabsBar: React.FC = () => {
                                 <KeyboardArrowRight fontSize="small" />
                             </ListItemIcon>
                             {t("tabs.closeRight")}
+                        </MenuItem>,
+                        <MenuItem
+                            key="close-all"
+                            disabled={tabs.length === 0}
+                            onClick={run(() => closeAll())}
+                        >
+                            <ListItemIcon>
+                                <CloseIcon fontSize="small" />
+                            </ListItemIcon>
+                            {t("tabs.closeAll")}
                         </MenuItem>,
                         <MenuItem
                             key="open-new"

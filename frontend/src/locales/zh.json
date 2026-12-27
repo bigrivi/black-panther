@@ -644,7 +644,8 @@
         "closeRight": "关闭右侧页签",
         "refreshTab": "刷新此页签",
         "openNewWindow": "在新窗口打开",
-        "copyPath": "复制路径"
+        "copyPath": "复制路径",
+        "closeAll": "关闭全部页签"
     },
     "taskIndicator": {
         "title": "后台任务",

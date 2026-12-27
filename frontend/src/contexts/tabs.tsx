@@ -30,6 +30,7 @@ type TabsContextType = {
     close: (path: string) => void;
     closeOthers: () => void;
     closeOthersFor: (path: string) => void;
+    closeAll: () => void;
     closeSide: (path: string, side: "left" | "right") => void;
     refresh: () => void;
     refreshTab: (path: string) => void;
@@ -155,6 +156,13 @@ export const TabsContextProvider: React.FC<PropsWithChildren> = ({
         [activePath, navigate, tabs]
     );
 
+    const closeAll = useCallback(() => {
+        setTabs([]);
+        if (activePath !== "/") {
+            navigate("/");
+        }
+    }, [activePath, navigate]);
+
     const closeSide = useCallback(
         (path: string, side: "left" | "right") => {
             const kept = keepSide(tabs, path, side);
@@ -205,6 +213,7 @@ export const TabsContextProvider: React.FC<PropsWithChildren> = ({
             close,
             closeOthers,
             closeOthersFor,
+            closeAll,
             closeSide,
             refresh,
             refreshTab,
@@ -218,6 +227,7 @@ export const TabsContextProvider: React.FC<PropsWithChildren> = ({
             close,
             closeOthers,
             closeOthersFor,
+            closeAll,
             closeSide,
             refresh,
             refreshTab,
