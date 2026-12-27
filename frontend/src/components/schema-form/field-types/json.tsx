@@ -44,7 +44,8 @@ const JsonForm = ({ field, name, required, renderHelp }: FormFieldProps) => {
             name={name}
             fullWidth
             multiline
-            minRows={3}
+            minRows={1}
+            maxRows={6}
             required={required}
             value={text}
             onChange={onChange}
