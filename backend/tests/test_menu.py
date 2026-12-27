@@ -89,9 +89,7 @@ async def test_create_and_delete_guards(client, make_user, login):
     parents = await client.get("/api/menu?size=50", headers=headers)
     payload = parents.json()["data"]
     rows = payload["items"] if isinstance(payload, dict) else payload
-    system_id = next(
-        row["id"] for row in rows if row["name"] == "system_manager"
-    )
+    system_id = next(row["id"] for row in rows if row["name"] == "system_manager")
     refused = await client.delete(f"/api/menu/{system_id}", headers=headers)
     assert refused.status_code == 400, refused.text
 
