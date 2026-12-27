@@ -6,6 +6,11 @@ import {
 } from "material-react-table";
 
 import { DictLabel, Paper } from "@/components";
+import {
+    Drawer,
+    DrawerContent,
+    DrawerFooter,
+} from "@/components/drawer";
 import { RefineListView } from "@/components/refine-list-view";
 import { defaultDataTimeFormat } from "@/constants";
 import { IAnnouncement } from "@/interfaces";
@@ -14,10 +19,6 @@ import {
     Box,
     Button,
     Chip,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
     FormControlLabel,
     IconButton,
     MenuItem,
@@ -79,7 +80,7 @@ export const AnnouncementList = () => {
     const [isNew, setIsNew] = useState(false);
     const [scopeIdsText, setScopeIdsText] = useState("");
 
-    const { data: announcements, refetch } = useCustom<IAnnouncement[]>({
+    const { result: announcements, query } = useCustom<IAnnouncement[]>({
         url: isAdmin ? "announcement" : "announcement/mine",
         method: "get",
         queryOptions: { enabled: canList !== undefined },
@@ -87,9 +88,9 @@ export const AnnouncementList = () => {
     const { mutateAsync: mutate } = useCustomMutation();
 
     const refresh = useCallback(async () => {
-        await refetch();
+        await query.refetch();
         void invalidate({ resource: "announcement", invalidates: ["list"] });
-    }, [invalidate, refetch]);
+    }, [invalidate, query]);
 
     const notifyError = useCallback(
         (error: unknown, key: string) =>
@@ -270,7 +271,9 @@ export const AnnouncementList = () => {
 
     const table = useMaterialReactTable({
         columns,
-        data: announcements?.data ?? [],
+        data: Array.isArray(announcements?.data)
+            ? announcements.data
+            : [],
         enableColumnFilters: false,
         enableSorting: false,
     });
@@ -301,14 +304,21 @@ export const AnnouncementList = () => {
                 </Paper>
             </RefineListView>
 
-            <Dialog open={!!form} onClose={() => setForm(null)}>
-                <DialogTitle>
-                    {isNew
+            <Drawer
+                open={!!form}
+                title={
+                    isNew
                         ? t("announcements.createTitle")
-                        : t("announcements.editTitle")}
-                </DialogTitle>
-                <DialogContent>
-                    <Stack spacing={2} sx={{ mt: 1, minWidth: 420 }}>
+                        : t("announcements.editTitle")
+                }
+                anchor="right"
+                onClose={() => setForm(null)}
+                slotProps={{
+                    paper: { sx: { width: { sm: "100%", md: "616px" } } },
+                }}
+            >
+                <DrawerContent>
+                    <Stack spacing={2}>
                         <TextField
                             autoFocus
                             fullWidth
@@ -385,16 +395,16 @@ export const AnnouncementList = () => {
                             label={t("announcements.fields.pinned")}
                         />
                     </Stack>
-                </DialogContent>
-                <DialogActions>
+                </DrawerContent>
+                <DrawerFooter>
                     <Button onClick={() => setForm(null)}>
                         {t("buttons.cancel")}
                     </Button>
                     <Button variant="contained" onClick={onSave}>
                         {t("buttons.save")}
                     </Button>
-                </DialogActions>
-            </Dialog>
+                </DrawerFooter>
+            </Drawer>
         </>
     );
 };

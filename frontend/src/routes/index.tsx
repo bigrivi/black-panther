@@ -1,4 +1,5 @@
-import { Outlet, Route, Routes } from "react-router";
+import { PropsWithChildren } from "react";
+import { Outlet, Route, Routes, useLocation } from "react-router";
 
 import { AppSider, Header, PageLoading, TabsBar } from "@/components";
 import { Create, Edit, List } from "@/components/crud";
@@ -11,6 +12,7 @@ import { DeptCreate, DeptEdit, DeptList } from "@/pages/departments";
 import { EnumCreate, EnumEdit, EnumList } from "@/pages/enums";
 import { JobList } from "@/pages/jobs";
 import { LoginPage } from "@/pages/login";
+import { MenuList } from "@/pages/menus";
 import { MonitorPage } from "@/pages/monitor";
 import { OnlineUserList } from "@/pages/online-users";
 import {
@@ -25,8 +27,53 @@ import { ResourceCreate, ResourceEdit, ResourceList } from "@/pages/resources";
 import { RoleCreate, RoleEdit, RoleList } from "@/pages/roles";
 import { UserCreate, UserEdit, UserList } from "@/pages/users";
 import { Authenticated, CanAccess } from "@refinedev/core";
-import { ErrorComponent, ThemedLayoutV2 } from "@refinedev/mui";
+import { ErrorComponent, ThemedLayout } from "@refinedev/mui";
 import { CatchAllNavigate, NavigateToResource } from "@refinedev/react-router";
+
+/** ":resource" capture names declared by frontend module routes. */
+const moduleRouteParam = (pathname: string): string | undefined => {
+    for (const module of appModules) {
+        for (const route of module.routes ?? []) {
+            const pattern = new RegExp(
+                "^" +
+                    route.path.replace(
+                        /:([^/]+)/g,
+                        "(?<$1>[^/]+)"
+                    ) +
+                    "$"
+            );
+            const match = pattern.exec(pathname);
+            if (match?.groups?.resource) {
+                return match.groups.resource;
+            }
+        }
+    }
+    return undefined;
+};
+
+/**
+ * Page-level access gate. Refine v5 cannot derive the resource for custom
+ * module routes (e.g. `/:resource/recycle`), so name it explicitly there;
+ * all other routes keep the route-derived behaviour.
+ */
+const AccessGate = ({ children }: PropsWithChildren) => {
+    const { pathname } = useLocation();
+    const resource = moduleRouteParam(pathname);
+    return (
+        <CanAccess
+            resource={resource}
+            action="list"
+            onUnauthorized={({ resource: denied, reason, action, params }) => {
+                console.log(params);
+                console.warn(
+                    `You cannot access ${denied}-${params} resource with ${action} action because ${reason}`
+                );
+            }}
+        >
+            {children}
+        </CanAccess>
+    );
+};
 
 export const AppRoutes = () => {
     return (
@@ -38,22 +85,9 @@ export const AppRoutes = () => {
                         loading={<PageLoading />}
                         fallback={<CatchAllNavigate to="/login" />}
                     >
-                        <CanAccess
-                            action="list"
-                            onUnauthorized={({
-                                resource,
-                                reason,
-                                action,
-                                params,
-                            }) => {
-                                console.log(params);
-                                console.warn(
-                                    `You cannot access ${resource}-${params} resource with ${action} action because ${reason}`
-                                );
-                            }}
-                        >
+                        <AccessGate>
                             <TabsContextProvider>
-                                <ThemedLayoutV2
+                                <ThemedLayout
                                     Header={Header}
                                     Sider={AppSider}
                                 >
@@ -67,9 +101,9 @@ export const AppRoutes = () => {
                                     <TabsBar />
                                     <Outlet />
                                     {/* </Box> */}
-                                </ThemedLayoutV2>
+                                </ThemedLayout>
                             </TabsContextProvider>
-                        </CanAccess>
+                        </AccessGate>
                     </Authenticated>
                 }
             >
@@ -148,6 +182,18 @@ export const AppRoutes = () => {
                 <Route path="/announcements" element={<AnnouncementList />} />
 
                 <Route path="/monitor" element={<MonitorPage />} />
+
+                <Route
+                    path="/menu"
+                    element={
+                        <MenuList>
+                            <Outlet />
+                        </MenuList>
+                    }
+                >
+                    <Route path="create" element={<Create />} />
+                    <Route path="edit/:id" element={<Edit />} />
+                </Route>
 
                 <Route
                     path="/enums"

@@ -36,7 +36,10 @@ export const ProfileBasicInfo = () => {
     const avatarUrl = useAvatarUrl();
     const fileInput = useRef<HTMLInputElement>(null);
 
-    const { data } = useCustom<IUser>({ url: "user/profile", method: "get" });
+    const { result: data } = useCustom<IUser>({
+        url: "user/profile",
+        method: "get",
+    });
     // Both actions are optional for a regular account: hide what it cannot use
     // instead of rendering a control that 403s.
     const { data: canListEnum } = useCan({ resource: "enum", action: "list" });
@@ -44,13 +47,12 @@ export const ProfileBasicInfo = () => {
         resource: "attachment_file",
         action: "upload",
     });
-    const { mutateAsync: saveProfile, isLoading: isSaving } = useCustomMutation<
-        IUser,
-        HttpError,
-        Partial<IUser>
-    >();
-    const { mutateAsync: uploadAttachment, isLoading: isUploading } =
+    const { mutateAsync: saveProfile, mutation: saveProfileMutation } =
+        useCustomMutation<IUser, HttpError, Partial<IUser>>();
+    const { mutateAsync: uploadAttachment, mutation: uploadMutation } =
         useCustomMutation<{ id: number }, HttpError, FormData>();
+    const isSaving = saveProfileMutation.isPending;
+    const isUploading = uploadMutation.isPending;
 
     const methods = useForm<ProfileForm>({
         defaultValues: toFormValues(data?.data),

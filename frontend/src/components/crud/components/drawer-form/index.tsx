@@ -1,9 +1,12 @@
 import { FC } from "react";
 
 import { SchemaForm } from "@/components";
+import { ChangeHistoryButton } from "@/components/change-history";
+import { getModuleOverride } from "@/components/crud/overrides";
 import { Drawer, DrawerContent, DrawerFooter } from "@/components/drawer";
+import { ExtensionSlot } from "@/components/extension-points";
 import { Button, Stack } from "@mui/material";
-import { BaseKey, useTranslate } from "@refinedev/core";
+import { BaseKey, useResourceParams, useTranslate } from "@refinedev/core";
 
 import { useModuleForm } from "../../hooks/useModuleForm";
 
@@ -14,8 +17,11 @@ type Props = {
 
 export const CrudDrawerForm: FC<Props> = ({ action }) => {
     const t = useTranslate();
-    const { onClose, methods, saveButtonProps, schema, title } =
+    const { resource } = useResourceParams();
+    const { id, onClose, methods, saveButtonProps, schema, title } =
         useModuleForm(action);
+    const panelsEnabled =
+        getModuleOverride(resource?.name)?.extensions?.panels !== false;
 
     return (
         <Drawer
@@ -29,9 +35,19 @@ export const CrudDrawerForm: FC<Props> = ({ action }) => {
         >
             <DrawerContent>
                 {schema && <SchemaForm schema={schema} formContext={methods} />}
+                {action === "edit" &&
+                    id !== undefined &&
+                    panelsEnabled && (
+                        <ExtensionSlot
+                            name="record.panels"
+                            module={resource?.name ?? ""}
+                            id={id}
+                        />
+                    )}
             </DrawerContent>
             <DrawerFooter>
                 <Stack direction="row">
+                    {action === "edit" && <ChangeHistoryButton />}
                     <Button onClick={onClose}>{t("buttons.cancel")}</Button>
                     <Button
                         {...saveButtonProps}

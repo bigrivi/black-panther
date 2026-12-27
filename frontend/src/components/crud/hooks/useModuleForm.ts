@@ -11,7 +11,7 @@ import {
     useCustom,
     useGetToPath,
     useGo,
-    useResource,
+    useResourceParams,
     useTranslate,
     useWarnAboutChange,
 } from "@refinedev/core";
@@ -38,10 +38,10 @@ export const useModuleForm = (
     const t = useTranslate();
     const getToPath = useGetToPath();
     const [searchParams] = useSearchParams();
-    const { resource } = useResource();
+    const { resource } = useResourceParams();
     const go = useGo();
     const { warnWhen, setWarnWhen } = useWarnAboutChange();
-    const { data: schemaData } = useCustom<UiSchema>({
+    const { result: schemaData } = useCustom<UiSchema>({
         url: `schema/${resource?.name}`,
         method: "get",
         config: {
@@ -50,21 +50,40 @@ export const useModuleForm = (
     });
 
     const schema = useMemo(() => {
-        return schemaData?.data;
-    }, [schemaData]);
+        return Array.isArray(schemaData?.data?.fields)
+            ? schemaData.data
+            : undefined;
+    }, [schemaData?.data]);
 
     const defaultValues = useMemo(() => {
         if (schema) {
-            return schema.fields.reduce(
+            const values = schema.fields.reduce(
                 (acc, field) => ({
                     ...acc,
                     [field.name]: defaultValueOf(field),
                 }),
                 {}
             );
+            // Create links may preset fields via query params (e.g. the
+            // menu tree's "add child" action passes ?parent_id=3).
+            if (action === "create") {
+                for (const field of schema.fields) {
+                    const raw = searchParams.get(field.name);
+                    if (raw === null) {
+                        continue;
+                    }
+                    values[field.name] =
+                        field.type === "number"
+                            ? Number(raw)
+                            : field.type === "switch"
+                              ? raw === "true"
+                              : raw;
+                }
+            }
+            return values;
         }
         return {};
-    }, [schema]);
+    }, [schema, action, searchParams]);
 
     const {
         refineCore: { id },

@@ -35,7 +35,7 @@ export const DeptDrawerForm: FC<Props> = ({ action }) => {
         },
     });
 
-    const { data: deptTreeData } = useCustom<IDepartment[]>({
+    const { result: deptTreeData } = useCustom<IDepartment[]>({
         url: `department/tree`,
         method: "get",
         config: {
@@ -46,7 +46,7 @@ export const DeptDrawerForm: FC<Props> = ({ action }) => {
     });
 
     const treeData = useMemo(() => {
-        return deptTreeData?.data ?? [];
+        return Array.isArray(deptTreeData?.data) ? deptTreeData.data : [];
     }, [deptTreeData]);
 
     return (

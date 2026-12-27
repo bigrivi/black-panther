@@ -23,11 +23,12 @@ export const ProfilePassword = () => {
     const { refineCore, ...methods } = useForm<PasswordForm>({
         defaultValues: { old_pwd: "", new_pwd: "", confirm_password: "" },
     });
-    const { mutateAsync: resetPassword, isLoading } = useCustomMutation<
+    const { mutateAsync: resetPassword, mutation } = useCustomMutation<
         { id: number },
         HttpError,
         { old_pwd: string; new_pwd: string }
     >();
+    const isLoading = mutation.isPending;
 
     const onSubmit = async (values: PasswordForm) => {
         try {

@@ -7,7 +7,7 @@ import { RefineListView } from "@/components/refine-list-view";
 import { useTable } from "@/hooks";
 import { UiField, UiSchema } from "@/interfaces";
 import { Box } from "@mui/material";
-import { useCustom, useResource, useTranslate } from "@refinedev/core";
+import { useCustom, useResourceParams, useTranslate } from "@refinedev/core";
 import { CreateButton, EditButton, RefreshButton } from "@refinedev/mui";
 
 import {
@@ -20,9 +20,9 @@ import { columnDefFactory } from "./column-factory";
 
 export const List = ({ children }: PropsWithChildren) => {
     const t = useTranslate();
-    const { resource } = useResource();
+    const { resource } = useResourceParams();
     const module = resource?.name;
-    const { data: listSchemaData } = useCustom<UiSchema>({
+    const { result: listSchemaData } = useCustom<UiSchema>({
         url: `schema/${resource?.name}`,
         method: "get",
         config: {
@@ -31,7 +31,7 @@ export const List = ({ children }: PropsWithChildren) => {
     });
 
     const listSchema = useMemo(() => {
-        if (listSchemaData?.data) {
+        if (Array.isArray(listSchemaData?.data?.fields)) {
             return [...listSchemaData.data.fields]
                 .filter((field) => !!field.type)
                 .filter((field) => !field.readOnly)
@@ -40,7 +40,7 @@ export const List = ({ children }: PropsWithChildren) => {
                 .sort((a, b) => b.priority - a.priority);
         }
         return [];
-    }, [listSchemaData, module]);
+    }, [listSchemaData?.data, module]);
 
     const columns = useMemo<MRT_ColumnDef<any>[]>(() => {
         return [

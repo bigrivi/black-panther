@@ -61,16 +61,16 @@ export const MonitorPage = () => {
         url: "monitor/cache",
         method: "get",
     });
-    const serverData = server.data?.data;
-    const cacheData = cache.data?.data;
+    const serverData = server.result?.data;
+    const cacheData = cache.result?.data;
     const disk = serverData?.disk;
     const diskPercent = disk?.total
         ? Math.round(((disk.total - disk.free) / disk.total) * 100)
         : 0;
 
     const refresh = () => {
-        void server.refetch();
-        void cache.refetch();
+        void server.query.refetch();
+        void cache.query.refetch();
     };
 
     return (

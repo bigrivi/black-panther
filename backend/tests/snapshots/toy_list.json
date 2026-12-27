@@ -19,12 +19,14 @@
       "sensitive": false,
       "type": "reference",
       "validation": {
+        "matches": null,
         "max": null,
         "maxLength": null,
         "min": null,
         "minLength": null,
         "pattern": null
-      }
+      },
+      "visibleWhen": null
     },
     {
       "default": null,
@@ -45,12 +47,14 @@
       "sensitive": false,
       "type": "reference",
       "validation": {
+        "matches": null,
         "max": null,
         "maxLength": null,
         "min": null,
         "minLength": null,
         "pattern": null
-      }
+      },
+      "visibleWhen": null
     },
     {
       "default": null,
@@ -71,12 +75,14 @@
       "sensitive": false,
       "type": "referenceArray",
       "validation": {
+        "matches": null,
         "max": null,
         "maxLength": null,
         "min": null,
         "minLength": null,
         "pattern": null
-      }
+      },
+      "visibleWhen": null
     },
     {
       "default": null,
@@ -97,12 +103,14 @@
       "sensitive": false,
       "type": "text",
       "validation": {
+        "matches": null,
         "max": null,
         "maxLength": null,
         "min": null,
         "minLength": null,
         "pattern": null
-      }
+      },
+      "visibleWhen": null
     },
     {
       "default": null,
@@ -123,12 +131,14 @@
       "sensitive": false,
       "type": "text",
       "validation": {
+        "matches": null,
         "max": null,
         "maxLength": null,
         "min": null,
         "minLength": null,
         "pattern": null
-      }
+      },
+      "visibleWhen": null
     },
     {
       "default": null,
@@ -149,12 +159,14 @@
       "sensitive": false,
       "type": "textarea",
       "validation": {
+        "matches": null,
         "max": null,
         "maxLength": null,
         "min": null,
         "minLength": null,
         "pattern": null
-      }
+      },
+      "visibleWhen": null
     },
     {
       "default": true,
@@ -175,12 +187,14 @@
       "sensitive": false,
       "type": "switch",
       "validation": {
+        "matches": null,
         "max": null,
         "maxLength": null,
         "min": null,
         "minLength": null,
         "pattern": null
-      }
+      },
+      "visibleWhen": null
     },
     {
       "default": true,
@@ -201,12 +215,14 @@
       "sensitive": false,
       "type": "checkbox",
       "validation": {
+        "matches": null,
         "max": null,
         "maxLength": null,
         "min": null,
         "minLength": null,
         "pattern": null
-      }
+      },
+      "visibleWhen": null
     },
     {
       "default": 1,
@@ -240,12 +256,14 @@
       "sensitive": false,
       "type": "select",
       "validation": {
+        "matches": null,
         "max": null,
         "maxLength": null,
         "min": null,
         "minLength": null,
         "pattern": null
-      }
+      },
+      "visibleWhen": null
     },
     {
       "default": null,
@@ -266,12 +284,14 @@
       "sensitive": false,
       "type": "referenceNode",
       "validation": {
+        "matches": null,
         "max": null,
         "maxLength": null,
         "min": null,
         "minLength": null,
         "pattern": null
-      }
+      },
+      "visibleWhen": null
     },
     {
       "default": null,
@@ -292,12 +312,14 @@
       "sensitive": false,
       "type": "number",
       "validation": {
+        "matches": null,
         "max": null,
         "maxLength": null,
         "min": null,
         "minLength": null,
         "pattern": null
-      }
+      },
+      "visibleWhen": null
     },
     {
       "default": null,
@@ -318,12 +340,14 @@
       "sensitive": false,
       "type": "referenceNode",
       "validation": {
+        "matches": null,
         "max": null,
         "maxLength": null,
         "min": null,
         "minLength": null,
         "pattern": null
-      }
+      },
+      "visibleWhen": null
     },
     {
       "default": null,
@@ -344,12 +368,14 @@
       "sensitive": false,
       "type": "datetime",
       "validation": {
+        "matches": null,
         "max": null,
         "maxLength": null,
         "min": null,
         "minLength": null,
         "pattern": null
-      }
+      },
+      "visibleWhen": null
     },
     {
       "default": null,
@@ -377,12 +403,14 @@
             "sensitive": false,
             "type": "text",
             "validation": {
+              "matches": null,
               "max": null,
               "maxLength": null,
               "min": null,
               "minLength": null,
               "pattern": null
-            }
+            },
+            "visibleWhen": null
           },
           {
             "default": null,
@@ -403,12 +431,14 @@
             "sensitive": false,
             "type": "text",
             "validation": {
+              "matches": null,
               "max": null,
               "maxLength": null,
               "min": null,
               "minLength": null,
               "pattern": null
-            }
+            },
+            "visibleWhen": null
           },
           {
             "default": true,
@@ -429,12 +459,14 @@
             "sensitive": false,
             "type": "switch",
             "validation": {
+              "matches": null,
               "max": null,
               "maxLength": null,
               "min": null,
               "minLength": null,
               "pattern": null
-            }
+            },
+            "visibleWhen": null
           },
           {
             "default": true,
@@ -455,12 +487,14 @@
             "sensitive": false,
             "type": "checkbox",
             "validation": {
+              "matches": null,
               "max": null,
               "maxLength": null,
               "min": null,
               "minLength": null,
               "pattern": null
-            }
+            },
+            "visibleWhen": null
           },
           {
             "default": null,
@@ -494,12 +528,14 @@
             "sensitive": false,
             "type": "select",
             "validation": {
+              "matches": null,
               "max": null,
               "maxLength": null,
               "min": null,
               "minLength": null,
               "pattern": null
-            }
+            },
+            "visibleWhen": null
           },
           {
             "default": null,
@@ -520,12 +556,14 @@
             "sensitive": false,
             "type": "number",
             "validation": {
+              "matches": null,
               "max": null,
               "maxLength": null,
               "min": null,
               "minLength": null,
               "pattern": null
-            }
+            },
+            "visibleWhen": null
           }
         ]
       },
@@ -542,12 +580,14 @@
       "sensitive": false,
       "type": "listTable",
       "validation": {
+        "matches": null,
         "max": null,
         "maxLength": null,
         "min": null,
         "minLength": null,
         "pattern": null
-      }
+      },
+      "visibleWhen": null
     },
     {
       "default": null,
@@ -568,12 +608,14 @@
       "sensitive": false,
       "type": null,
       "validation": {
+        "matches": null,
         "max": null,
         "maxLength": null,
         "min": null,
         "minLength": null,
         "pattern": null
-      }
+      },
+      "visibleWhen": null
     }
   ],
   "kind": "list",

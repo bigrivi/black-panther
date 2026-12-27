@@ -1,5 +1,5 @@
 from functools import lru_cache
-from typing import Literal
+from typing import Any, Literal
 
 from better_crud import get_crud_routes
 from fastapi import APIRouter, Depends, Path, Query, Request
@@ -88,10 +88,15 @@ async def get_module_index(request: Request) -> ResponseModel:
     the frontend already declares those as static resources.
     """
     permissions = set(request.user.permissions)
+    # Only features with a CRUD schema can render a generated page; modules
+    # that merely declare permissions (task queues, announcements) would
+    # otherwise appear as broken business-menu entries.
     candidates = {
         feature
         for feature in get_module_features()
-        if f"{feature}:list" in permissions and feature not in settings.SYSTEM_MODULES
+        if f"{feature}:list" in permissions
+        and feature not in settings.SYSTEM_MODULES
+        and feature in get_crud_options_index()
     }
     names = {}
     if candidates:
@@ -121,4 +126,73 @@ async def get_module_schema(
         raise NotFoundError(msg=f"Unknown module: {module}")
     if format_ == "jsonschema":
         return response_base.success(data=get_module_json_schema(module, type_))
-    return response_base.success(data=get_module_ui_schema(module, type_))
+    schema = get_module_ui_schema(module, type_)
+    custom_fields = await _custom_fields(module, type_ or "list")
+    if custom_fields:
+        schema = {**schema, "fields": [*schema["fields"], *custom_fields]}
+    return response_base.success(data=schema)
+
+
+async def _custom_fields(module: str, kind: str) -> list[dict[str, Any]]:
+    """Append runtime custom-field definitions as schema fields.
+
+    They bind to ``custom_data.<key>`` nested form paths; the dedicated
+    custom-fields system validates values on write (CF schema rules).
+    """
+    from app.common.model.custom_fields import custom_field_entities
+    from app.modules.custom_field.registry import custom_field_registry
+    from app.modules.schema.ui_schema import EMPTY_VALIDATION
+
+    if module not in custom_field_entities():
+        return []
+    fields: list[dict[str, Any]] = []
+    for definition in await custom_field_registry.get_defs(module):
+        config = definition.config or {}
+        options = None
+        if definition.options:
+            options = [
+                {
+                    "label": (option.get("label") or {}).get("en")
+                    or next(
+                        iter((option.get("label") or {}).values()), option["value"]
+                    ),
+                    "value": option["value"],
+                }
+                for option in definition.options
+                if kind == "list" or not option.get("archived")
+            ]
+        validation = dict(EMPTY_VALIDATION)
+        for key in ("min", "max"):
+            if config.get(key) is not None:
+                validation[key] = config[key]
+        fields.append(
+            {
+                "name": f"custom_data.{definition.key}",
+                "type": definition.type,
+                "label": (definition.label or {}).get("en")
+                or next(iter((definition.label or {}).values()), definition.key),
+                "labelKey": f"{module}.fields.custom_data.{definition.key}",
+                "description": None,
+                "required": bool(definition.required),
+                "default": definition.default_value,
+                "readOnly": False,
+                "hideInList": not definition.show_in_list,
+                "exportable": True,
+                "searchable": bool(definition.searchable),
+                "sensitive": bool(definition.sensitive),
+                "visibleWhen": None,
+                "priority": 0,
+                "options": options,
+                "reference": (
+                    "attachment_file"
+                    if definition.type == "upload"
+                    else config.get("reference")
+                    if definition.type == "cascader"
+                    else None
+                ),
+                "searchKey": f"custom_data.{definition.key}",
+                "validation": validation,
+                "item": None,
+            }
+        )
+    return fields

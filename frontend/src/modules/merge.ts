@@ -1,3 +1,4 @@
+import { menuIcon } from "@/components/menu-icons";
 import type { Translate } from "@/components/schema-form/registry";
 import type { ResourceProps } from "@refinedev/core";
 
@@ -6,6 +7,29 @@ export interface ModuleEntry {
     module: string;
     name: string;
 }
+
+/** One node of `GET /api/menu/tree` (database-driven sidebar menu). */
+export interface MenuTreeNode {
+    id: number;
+    name: string;
+    label_key: string;
+    icon: string | null;
+    path: string | null;
+    sort: number;
+    resource_key: string | null;
+    children: MenuTreeNode[];
+}
+
+/** Sidebar icon names per business module; unlisted modules get a generic one. */
+const MODULE_ICONS: Record<string, string> = {
+    announcement: "Campaign",
+    custom_field: "Extension",
+    event: "Event",
+    notification_rule: "Rule",
+    notification_template: "Subject",
+    task: "TaskAlt",
+    toy: "Toys",
+};
 
 /** One backend CRUD module, rendered by the generic `/:resource` pages. */
 const businessResource = (
@@ -23,6 +47,7 @@ const businessResource = (
             canDelete: true,
             // Fall back to the resource name from the backend when untranslated.
             label: label === labelKey ? name : label,
+            icon: menuIcon(MODULE_ICONS[module]),
             parent: "business_modules",
         },
     };
@@ -54,7 +79,10 @@ export function mergeResources(
     if (business.length > 0) {
         list.push({
             name: "business_modules",
-            meta: { label: t("menus.business") },
+            meta: {
+                label: t("menus.business"),
+                icon: menuIcon("GridView"),
+            },
         });
         list.push(
             ...business.map(

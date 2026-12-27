@@ -35,7 +35,7 @@ export type DictLabelProps = {
 
 /** Render a dictionary value as a (possibly colored) tag, RuoYi-style. */
 export const DictLabel = ({ enumKey, value, fallback }: DictLabelProps) => {
-    const { data } = useList<IEnum>({
+    const { result: data } = useList<IEnum>({
         resource: "enum",
         filters: [{ field: "key", operator: "eq", value: enumKey }],
         pagination: { mode: "off" },

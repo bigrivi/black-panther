@@ -300,6 +300,7 @@ class Settings(BaseSettings):
         "attachment_file",
         "job",
         "job_log",
+        "menu",
     ]
 
     # Login and operation logs older than this are deleted by the daily job

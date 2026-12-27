@@ -1,4 +1,11 @@
-import { Fragment, useCallback, useContext, useEffect, useRef, useState } from "react";
+import {
+    Fragment,
+    useCallback,
+    useContext,
+    useEffect,
+    useRef,
+    useState,
+} from "react";
 import { useNavigate } from "react-router";
 
 import { getCommands } from "@/components/extension-points";
@@ -74,7 +81,10 @@ export const CommandPalette = () => {
 
     useEffect(() => {
         const handler = (event: KeyboardEvent) => {
-            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+            if (
+                (event.metaKey || event.ctrlKey) &&
+                event.key.toLowerCase() === "k"
+            ) {
                 event.preventDefault();
                 setOpen((value) => !value);
             }
@@ -98,7 +108,7 @@ export const CommandPalette = () => {
                 params: { q: value, limit: 10 },
                 signal: controller.signal,
             });
-            setRecords(data.data.items);
+            setRecords(data.items);
         } catch {
             // Aborted or unavailable: keep the previous list.
         } finally {
@@ -111,24 +121,38 @@ export const CommandPalette = () => {
         return () => window.clearTimeout(timer);
     }, [query, load]);
 
-    const commands = getCommands().filter((command) => !command.visible || command.visible());
-    const flattenPages = (items: typeof menuItems): { name: string; label: string; route?: string }[] =>
+    const commands = getCommands().filter(
+        (command) => !command.visible || command.visible()
+    );
+    const flattenPages = (
+        items: typeof menuItems
+    ): { name: string; label: string; route?: string }[] =>
         items.flatMap((item) => [
-            { name: item.name, label: item.label ?? item.name, route: item.route },
+            {
+                name: item.name,
+                label: item.label ?? item.name,
+                route: item.route,
+            },
             ...flattenPages(item.children ?? []),
         ]);
     const pages = flattenPages(menuItems).filter(
-        (page) => page.route && (!query || page.label.toLowerCase().includes(query.toLowerCase()))
+        (page) =>
+            page.route &&
+            (!query || page.label.toLowerCase().includes(query.toLowerCase()))
     );
     const builtins = [
         {
             id: "theme",
-            title: mode === "light" ? "Switch to dark mode" : "Switch to light mode",
+            title:
+                mode === "light"
+                    ? "Switch to dark mode"
+                    : "Switch to light mode",
             run: () => setMode(),
         },
         {
             id: "language",
-            title: currentLocale === "zh" ? "Switch to English" : "切换到简体中文",
+            title:
+                currentLocale === "zh" ? "Switch to English" : "切换到简体中文",
             run: () => changeLanguage(currentLocale === "zh" ? "en" : "zh"),
         },
         { id: "logout", title: "Sign out", run: () => logout() },
@@ -142,12 +166,17 @@ export const CommandPalette = () => {
                 title: `New ${page.label}`,
                 run: () => createRecord(page.name),
             })),
-    ].filter((item) => !query || item.title.toLowerCase().includes(query.toLowerCase()));
+    ].filter(
+        (item) =>
+            !query || item.title.toLowerCase().includes(query.toLowerCase())
+    );
     const matchingCommands = commands.filter(
         (command) =>
             !query ||
             command.title.toLowerCase().includes(query.toLowerCase()) ||
-            (command.keywords ?? []).some((word) => word.toLowerCase().includes(query.toLowerCase()))
+            (command.keywords ?? []).some((word) =>
+                word.toLowerCase().includes(query.toLowerCase())
+            )
     );
     const options = [
         ...pages.map((page) => ({
@@ -161,7 +190,9 @@ export const CommandPalette = () => {
             key: `r-${item.module}-${item.id}`,
             section: "Records",
             title: item.title,
-            subtitle: [item.module, ...item.subtitle].filter(Boolean).join(" · "),
+            subtitle: [item.module, ...item.subtitle]
+                .filter(Boolean)
+                .join(" · "),
             run: () => navigate(item.link),
         })),
         ...matchingCommands.map((command) => ({
@@ -246,14 +277,19 @@ export const CommandPalette = () => {
                     aria-label="Matches"
                 >
                     {options.length === 0 && (
-                        <Typography variant="body2" color="text.secondary" sx={{ p: 2 }}>
+                        <Typography
+                            variant="body2"
+                            color="text.secondary"
+                            sx={{ p: 2 }}
+                        >
                             Nothing matches
                         </Typography>
                     )}
                     {options.map((option, index) => (
                         <Fragment key={option.key}>
                             {(index === 0 ||
-                                options[index - 1].section !== option.section) && (
+                                options[index - 1].section !==
+                                    option.section) && (
                                 <ListSubheader disableSticky>
                                     {option.section}
                                 </ListSubheader>

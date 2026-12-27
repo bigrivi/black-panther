@@ -51,7 +51,7 @@ export const TaskIndicator = () => {
                 params: { size: 20 },
             });
             if (stopped.current) return;
-            const rows: TaskRow[] = data.data.items;
+            const rows: TaskRow[] = data.items;
             setTasks(rows);
             const active = rows.some((row) => ACTIVE.has(row.status));
             timer.current = window.setTimeout(

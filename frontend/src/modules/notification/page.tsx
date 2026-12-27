@@ -39,9 +39,12 @@ export const NotificationPage = () => {
 
     const load = useCallback(async () => {
         const { data } = await axiosInstance.get("/notification", {
-            params: { size: 50, unread: filter === "unread" ? true : undefined },
+            params: {
+                size: 50,
+                unread: filter === "unread" ? true : undefined,
+            },
         });
-        setRows(data.data.items);
+        setRows(data.items);
     }, [filter]);
 
     useEffect(() => {
@@ -51,9 +54,11 @@ export const NotificationPage = () => {
     useEffect(() => {
         const fetchPrefs = async () => {
             try {
-                const { data } = await axiosInstance.get("/notification/preferences");
+                const { data } = await axiosInstance.get(
+                    "/notification/preferences"
+                );
                 const next = { ...prefs };
-                for (const item of data.data) {
+                for (const item of data) {
                     next[item.event_type] = item.enabled;
                 }
                 setPrefs(next);
@@ -89,10 +94,20 @@ export const NotificationPage = () => {
     return (
         <RefineListView>
             <Paper sx={{ p: 2 }}>
-                <Stack direction="row" justifyContent="space-between" sx={{ mb: 1 }}>
-                    <Tabs value={filter} onChange={(_, value) => setFilter(value)}>
+                <Stack
+                    direction="row"
+                    justifyContent="space-between"
+                    sx={{ mb: 1 }}
+                >
+                    <Tabs
+                        value={filter}
+                        onChange={(_, value) => setFilter(value)}
+                    >
                         <Tab value="all" label={t("notification.all", "All")} />
-                        <Tab value="unread" label={t("notification.unread", "Unread")} />
+                        <Tab
+                            value="unread"
+                            label={t("notification.unread", "Unread")}
+                        />
                     </Tabs>
                     <Button onClick={() => void markAll()}>
                         {t("notification.markAll", "Mark all read")}
@@ -107,8 +122,14 @@ export const NotificationPage = () => {
                     )}
                     {rows.map((row) => (
                         <Stack key={row.id} spacing={0.5} sx={{ py: 1.5 }}>
-                            <Stack direction="row" spacing={1} alignItems="center">
-                                <Typography variant="subtitle2">{row.title}</Typography>
+                            <Stack
+                                direction="row"
+                                spacing={1}
+                                alignItems="center"
+                            >
+                                <Typography variant="subtitle2">
+                                    {row.title}
+                                </Typography>
                                 {!row.read_at && (
                                     <Chip
                                         size="small"
@@ -126,7 +147,10 @@ export const NotificationPage = () => {
                                         size="small"
                                         onClick={() => void markOne(row.id)}
                                     >
-                                        {t("notification.markRead", "Mark read")}
+                                        {t(
+                                            "notification.markRead",
+                                            "Mark read"
+                                        )}
                                     </Button>
                                 )}
                                 <Button
@@ -152,7 +176,10 @@ export const NotificationPage = () => {
                             <Switch
                                 checked={enabled}
                                 onChange={(event) =>
-                                    void togglePref(eventType, event.target.checked)
+                                    void togglePref(
+                                        eventType,
+                                        event.target.checked
+                                    )
                                 }
                             />
                         }

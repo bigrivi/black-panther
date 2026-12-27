@@ -29,7 +29,11 @@ type TabsContextType = {
     activePath: string;
     close: (path: string) => void;
     closeOthers: () => void;
+    closeOthersFor: (path: string) => void;
+    closeAll: () => void;
+    closeSide: (path: string, side: "left" | "right") => void;
     refresh: () => void;
+    refreshTab: (path: string) => void;
     select: (tab: OpenTab) => void;
 };
 
@@ -63,6 +67,21 @@ export function neighborHref(tabs: OpenTab[], closing: string): string {
     const remaining = tabs.filter((tab) => tab.path !== closing);
     const neighbor = remaining[Math.min(index, remaining.length - 1)];
     return neighbor?.href ?? "/";
+}
+
+/** Tabs kept when closing everything on one side of ``path`` (path kept). */
+export function keepSide(
+    tabs: OpenTab[],
+    path: string,
+    side: "left" | "right"
+): OpenTab[] {
+    const index = tabs.findIndex((tab) => tab.path === path);
+    if (index < 0) {
+        return tabs;
+    }
+    return tabs.filter((_, position) =>
+        side === "left" ? position >= index : position <= index
+    );
 }
 
 function readTabs(): OpenTab[] {
@@ -123,10 +142,60 @@ export const TabsContextProvider: React.FC<PropsWithChildren> = ({
         );
     }, [activePath]);
 
+    const closeOthersFor = useCallback(
+        (path: string) => {
+            const target = tabs.find((tab) => tab.path === path);
+            if (!target) {
+                return;
+            }
+            setTabs([target]);
+            if (path !== activePath) {
+                navigate(target.href);
+            }
+        },
+        [activePath, navigate, tabs]
+    );
+
+    const closeAll = useCallback(() => {
+        setTabs([]);
+        if (activePath !== "/") {
+            navigate("/");
+        }
+    }, [activePath, navigate]);
+
+    const closeSide = useCallback(
+        (path: string, side: "left" | "right") => {
+            const kept = keepSide(tabs, path, side);
+            if (kept.length === tabs.length) {
+                return;
+            }
+            setTabs(kept);
+            if (!kept.some((tab) => tab.path === activePath)) {
+                const target = kept.find((tab) => tab.path === path);
+                navigate(target?.href ?? "/");
+            }
+        },
+        [activePath, navigate, tabs]
+    );
+
     // React has no keep-alive; a full reload is the honest "refresh".
     const refresh = useCallback(() => {
         navigate(0);
     }, [navigate]);
+
+    const refreshTab = useCallback(
+        (path: string) => {
+            if (path === activePath) {
+                navigate(0);
+                return;
+            }
+            const target = tabs.find((tab) => tab.path === path);
+            if (target) {
+                window.location.assign(target.href);
+            }
+        },
+        [activePath, navigate, tabs]
+    );
 
     const select = useCallback(
         (tab: OpenTab) => {
@@ -143,7 +212,11 @@ export const TabsContextProvider: React.FC<PropsWithChildren> = ({
             activePath,
             close,
             closeOthers,
+            closeOthersFor,
+            closeAll,
+            closeSide,
             refresh,
+            refreshTab,
             select,
         }),
         [
@@ -153,7 +226,11 @@ export const TabsContextProvider: React.FC<PropsWithChildren> = ({
             activePath,
             close,
             closeOthers,
+            closeOthersFor,
+            closeAll,
+            closeSide,
             refresh,
+            refreshTab,
             select,
         ]
     );

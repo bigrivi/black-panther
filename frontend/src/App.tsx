@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router";
 
 import { useAccessControlProvider } from "@/hooks/useAccessControlProvider";
 import { useAuthProvider } from "@/hooks/useAuthProvider";
+import { useMenuTree } from "@/hooks/useMenuTree";
 import { useModuleIndex } from "@/hooks/useModuleIndex";
 import dataProvider from "@/providers/data-provider";
 import { resources } from "@/resources";
@@ -33,9 +34,13 @@ const App: React.FC = () => {
     const { authProvider, user } = useAuthProvider(axiosInstance);
     const { accessControlProvider } = useAccessControlProvider(user);
     const modules = useModuleIndex(axiosInstance, user?.id);
+    const menuTree = useMenuTree(axiosInstance, user?.id);
     // Stable reference: Refine resets routing state when `resources` changes.
     // Labels are baked in, but `t` is re-created on language change.
-    const appResources = useMemo(() => resources(t, modules), [t, modules]);
+    const appResources = useMemo(
+        () => resources(t, modules, menuTree),
+        [t, modules, menuTree]
+    );
     const i18nProvider = {
         translate: (
             key: string,
@@ -74,7 +79,6 @@ const App: React.FC = () => {
                                 options={{
                                     syncWithLocation: true,
                                     warnWhenUnsavedChanges: true,
-                                    useNewQueryKeys: true,
                                     title: {
                                         text: "Black Panther",
                                     },

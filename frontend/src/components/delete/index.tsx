@@ -30,7 +30,6 @@ export type DeleteButtonProps = RefineDeleteButtonProps<
 
 export const DeleteButton: React.FC<DeleteButtonProps> = ({
     resource: resourceNameFromProps,
-    resourceNameOrRouteName,
     recordItemId,
     onSuccess,
     mutationMode: mutationModeProp,
@@ -40,7 +39,6 @@ export const DeleteButton: React.FC<DeleteButtonProps> = ({
     hideText,
     accessControl,
     meta,
-    metaData,
     dataProviderName,
     confirmMessage,
     confirmOkText,
@@ -52,7 +50,8 @@ export const DeleteButton: React.FC<DeleteButtonProps> = ({
 }) => {
     const [open, setOpen] = React.useState(false);
 
-    const { mutate, isLoading } = useDelete();
+    const { mutate, mutation } = useDelete();
+    const isLoading = mutation.isPending;
     const { setWarnWhen } = useWarnAboutChange();
     const { mutationMode } = useMutationMode(mutationModeProp);
     const { sx, disabled: disabledProp, ...restProps } = rest;
@@ -60,7 +59,7 @@ export const DeleteButton: React.FC<DeleteButtonProps> = ({
     const label = translate("buttons.delete", "Delete");
 
     const { resource, identifier } = useResourceParams({
-        resource: resourceNameFromProps ?? resourceNameOrRouteName,
+        resource: resourceNameFromProps,
         id: recordItemId,
     });
 
@@ -90,7 +89,6 @@ export const DeleteButton: React.FC<DeleteButtonProps> = ({
                     successNotification: successNotification,
                     errorNotification: errorNotification,
                     meta: meta,
-                    metaData: meta,
                     dataProviderName: dataProviderName,
                     invalidates: invalidates,
                 },

@@ -14,7 +14,7 @@ import {
     IconButton,
     Stack,
 } from "@mui/material";
-import { BaseKey, useResource, useTranslate } from "@refinedev/core";
+import { BaseKey, useResourceParams, useTranslate } from "@refinedev/core";
 
 import { useModuleForm } from "../../hooks/useModuleForm";
 
@@ -25,7 +25,7 @@ type Props = {
 
 export const CrudDialogForm: FC<Props> = ({ action }) => {
     const t = useTranslate();
-    const { resource } = useResource();
+    const { resource } = useResourceParams();
     const { id, onClose, methods, saveButtonProps, schema, title } =
         useModuleForm(action);
     const panelsEnabled =

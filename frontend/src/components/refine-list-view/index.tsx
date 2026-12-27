@@ -38,6 +38,9 @@ export const RefineListView = ({ children, ...props }: Props) => {
                     },
                     ".MuiBreadcrumbs-root": {
                         padding: 0,
+                        // Breathing room between the sticky tabs bar and the
+                        // breadcrumb trail on list pages.
+                        marginTop: "12px",
                     },
                     ...props.wrapperProps?.sx,
                 },

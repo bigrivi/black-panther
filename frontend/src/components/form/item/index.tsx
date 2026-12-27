@@ -40,7 +40,7 @@ export const FormItem: FC<PropsWithChildren<FormItemProps>> = ({
         }
         return (
             <FormControl>
-                {React.cloneElement(children as React.ReactElement, {
+                {React.cloneElement(children as React.ReactElement<any>, {
                     required,
                     rules: {
                         ...(required && { required: t("errors.required") }),

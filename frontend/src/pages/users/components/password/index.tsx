@@ -38,7 +38,8 @@ export const PasswordModifyForm: FC<Props> = ({ isOpen, onClose, id }) => {
         },
     });
     const handleNotification = useHandleNotification();
-    const { mutateAsync: updateUserPassword, isLoading } = useCustomMutation();
+    const { mutateAsync: updateUserPassword, mutation } = useCustomMutation();
+    const isLoading = mutation.isPending;
 
     const onDrawerClose = () => {
         onClose();

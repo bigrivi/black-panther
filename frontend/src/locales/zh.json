@@ -18,7 +18,20 @@
         "system.attachment": "文件管理",
         "system.job": "定时任务",
         "system.announcement": "通知公告",
-        "system.monitor": "系统监控"
+        "system.monitor": "系统监控",
+        "menu": "菜单管理",
+        "fields": {
+            "name": "名称",
+            "labelKey": "标题键",
+            "icon": "图标",
+            "path": "路径",
+            "resource": "资源",
+            "sort": "排序",
+            "visible": "可见"
+        },
+        "actions": {
+            "addChild": "新增子级"
+        }
     },
     "pages": {
         "login": {
@@ -158,7 +171,8 @@
         },
         "role": {
             "not_found": "角色不存在"
-        }
+        },
+        "matches": "两次输入不一致"
     },
     "warnWhenUnsavedChanges": "您确定要离开吗？您还有未保存的更改.",
     "notifications": {
@@ -505,6 +519,27 @@
         "download": "下载",
         "downloadFailed": "下载失败"
     },
+    "announcement": {
+        "title": "通知公告"
+    },
+    "custom_field": {
+        "title": "自定义字段"
+    },
+    "event": {
+        "title": "事件发件箱"
+    },
+    "notification_rule": {
+        "title": "通知规则"
+    },
+    "notification_template": {
+        "title": "通知模板"
+    },
+    "task": {
+        "title": "后台任务"
+    },
+    "toy": {
+        "title": "玩具"
+    },
     "announcements": {
         "title": "通知公告",
         "createTitle": "新建公告",
@@ -602,7 +637,15 @@
     "tabs": {
         "close": "关闭",
         "closeOthers": "关闭其他",
-        "refresh": "刷新当前页"
+        "refresh": "刷新当前页",
+        "closeTab": "关闭页签",
+        "closeOthersTab": "关闭其他页签",
+        "closeLeft": "关闭左侧页签",
+        "closeRight": "关闭右侧页签",
+        "refreshTab": "刷新此页签",
+        "openNewWindow": "在新窗口打开",
+        "copyPath": "复制路径",
+        "closeAll": "关闭全部页签"
     },
     "taskIndicator": {
         "title": "后台任务",

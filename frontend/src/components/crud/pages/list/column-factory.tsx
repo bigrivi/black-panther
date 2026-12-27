@@ -18,6 +18,11 @@ export const columnDefFactory = (
         accessorKey: field.searchKey ?? field.name,
         header: labelOf(field, t),
         size: 200,
+        // Runtime custom fields (custom_data.<key>) cannot be filtered or
+        // sorted through the generic query denylist yet.
+        ...(field.name.includes(".")
+            ? { enableColumnFilter: false, enableSorting: false }
+            : {}),
     };
     const def = getFieldType(field.type ?? "");
     return def?.Column?.(field, { base }) ?? base;

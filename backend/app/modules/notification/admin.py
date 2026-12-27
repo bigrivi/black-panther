@@ -46,6 +46,9 @@ class TemplatePublic(NotificationTemplateBase):
     feature="notification_rule",
     dto={"create": RuleCreate, "update": RuleUpdate},
     serialize={"base": RulePublic},
+    # No BaseMixin timestamps on this table; the global updated_at default
+    # sort would be rejected as an invalid field.
+    query={"sort": [{"field": "id", "sort": "DESC"}]},
 )
 class NotificationRuleController:
     service: NotificationRuleService = Depends(NotificationRuleService)
@@ -56,6 +59,7 @@ class NotificationRuleController:
     feature="notification_template",
     dto={"create": TemplateCreate, "update": TemplateUpdate},
     serialize={"base": TemplatePublic},
+    query={"sort": [{"field": "id", "sort": "DESC"}]},
 )
 class NotificationTemplateController:
     service: NotificationTemplateService = Depends(NotificationTemplateService)

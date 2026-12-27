@@ -9,29 +9,68 @@ import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import List from "@mui/material/List";
 import Paper from "@mui/material/Paper";
+import SvgIcon from "@mui/material/SvgIcon";
+import Typography from "@mui/material/Typography";
 import {
     CanAccess,
-    type ITreeMenu,
-    useActiveAuthProvider,
+    type TreeMenuItem,
     useIsExistAuthentication,
     useLink,
     useLogout,
     useMenu,
-    useRouterContext,
-    useRouterType,
-    useTitle,
+    useRefineOptions,
     useTranslate,
     useWarnAboutChange,
 } from "@refinedev/core";
 import {
-    RefineThemedLayoutV2SiderProps,
-    ThemedTitleV2,
+    RefineThemedLayoutSiderProps,
     useThemedLayoutContext,
 } from "@refinedev/mui";
 
 import useStyles from "./styles";
 
-export const AppSider: React.FC<RefineThemedLayoutV2SiderProps> = ({
+/**
+ * Sider title with a single anchor. `@refinedev/mui`'s ThemedTitle nests an
+ * MUI Link inside the router Link, which React flags as invalid <a> nesting.
+ */
+const SiderTitle: React.FC<{ collapsed?: boolean }> = ({ collapsed }) => {
+    const Link = useLink();
+    const {
+        title: { icon, text } = {},
+    } = useRefineOptions();
+    return (
+        <Link
+            to="/"
+            style={{
+                textDecoration: "none",
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+            }}
+        >
+            <SvgIcon
+                sx={{ height: "24px", width: "24px" }}
+                color="primary"
+            >
+                {icon}
+            </SvgIcon>
+            {!collapsed && (
+                <Typography
+                    variant="h6"
+                    fontWeight={700}
+                    color="text.primary"
+                    fontSize="inherit"
+                    textOverflow="ellipsis"
+                    overflow="hidden"
+                >
+                    {text}
+                </Typography>
+            )}
+        </Link>
+    );
+};
+
+export const AppSider: React.FC<RefineThemedLayoutSiderProps> = ({
     Title: TitleFromProps,
     meta,
 }) => {
@@ -48,21 +87,14 @@ export const AppSider: React.FC<RefineThemedLayoutV2SiderProps> = ({
     };
 
     const t = useTranslate();
-    const routerType = useRouterType();
     const Link = useLink();
-    const { Link: LegacyLink } = useRouterContext();
-    const ActiveLink = routerType === "legacy" ? LegacyLink : Link;
     const { classes } = useStyles();
 
     const { menuItems, selectedKey, defaultOpenKeys } = useMenu({ meta });
     const isExistAuthentication = useIsExistAuthentication();
-    const TitleFromContext = useTitle();
-    const authProvider = useActiveAuthProvider();
     const { warnWhen, setWarnWhen } = useWarnAboutChange();
-    const { mutate: mutateLogout } = useLogout({
-        v3LegacyAuthProviderCompatible: Boolean(authProvider?.isLegacy),
-    });
-    const RenderToTitle = TitleFromProps ?? TitleFromContext ?? ThemedTitleV2;
+    const { mutate: mutateLogout } = useLogout();
+    const RenderToTitle = TitleFromProps ?? SiderTitle;
 
     const selectedKeyByPath = selectedKey
         .split("/")
@@ -72,9 +104,10 @@ export const AppSider: React.FC<RefineThemedLayoutV2SiderProps> = ({
         }, [])
         .map((item) => "/" + item);
 
-    const renderTreeView = (tree: ITreeMenu[], selectedKey?: string) => {
-        return tree.map((item: ITreeMenu) => {
-            const { icon, route, name, children, parentName, meta } = item;
+    const renderTreeView = (tree: TreeMenuItem[], selectedKey?: string) => {
+        return tree.map((item: TreeMenuItem) => {
+            const { icon, route, name, children, meta, label } = item;
+            const itemLabel = label ?? meta?.label ?? name;
             if (children.length > 0) {
                 return (
                     <CanAccess
@@ -88,7 +121,7 @@ export const AppSider: React.FC<RefineThemedLayoutV2SiderProps> = ({
                         <SubMenu
                             id={item.key!}
                             icon={icon}
-                            label={meta?.label!}
+                            label={itemLabel}
                         >
                             {renderTreeView(children, selectedKey)}
                         </SubMenu>
@@ -107,7 +140,7 @@ export const AppSider: React.FC<RefineThemedLayoutV2SiderProps> = ({
                         link={route}
                         id={item.key!}
                         icon={icon}
-                        label={meta?.label!}
+                        label={itemLabel}
                     />
                 </CanAccess>
             );
@@ -148,7 +181,7 @@ export const AppSider: React.FC<RefineThemedLayoutV2SiderProps> = ({
             <div className={classNames(classes.sidebar)}>
                 <NavMenu
                     mode="inline"
-                    linkComponent={ActiveLink}
+                    linkComponent={Link}
                     popperClassName={classes.popup}
                     selectedIds={selectedKeyByPath}
                     defaultOpenIds={defaultOpenKeys}
@@ -156,7 +189,7 @@ export const AppSider: React.FC<RefineThemedLayoutV2SiderProps> = ({
                     rootClassName={classes.menu}
                     elevation={10}
                     inlineIndent={{
-                        base: 55,
+                        base: 36,
                         step: 20,
                     }}
                 >

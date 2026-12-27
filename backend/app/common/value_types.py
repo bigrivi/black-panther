@@ -11,7 +11,7 @@ silently shipping a field type the frontend cannot render.
 import enum
 import json
 import types
-from datetime import date, datetime
+from datetime import date, datetime, time as dt_time
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Union, get_args, get_origin
@@ -32,6 +32,15 @@ _FALLBACK = (
     "number",
     "date",
     "datetime",
+    "json",
+    "upload",
+    "richtext",
+    "cascader",
+    "slider",
+    "rate",
+    "color",
+    "time",
+    "daterange",
 )
 
 _SHARED_PATH = Path(__file__).resolve().parents[3] / "shared" / "value-types.json"
@@ -61,12 +70,28 @@ class ValueType(enum.StrEnum):
     number = "number"
     date = "date"
     datetime = "datetime"
+    json = "json"
+    upload = "upload"
+    richtext = "richtext"
+    cascader = "cascader"
+    slider = "slider"
+    rate = "rate"
+    color = "color"
+    time = "time"
+    daterange = "daterange"
 
 
 if tuple(member.value for member in ValueType) != VALUE_TYPES:
     raise RuntimeError(
         "shared/value-types.json is out of sync with app.common.value_types.ValueType"
     )
+
+
+def _is_model(candidate: Any) -> bool:
+    """True when ``candidate`` is a pydantic model class (nested-form rows)."""
+    from pydantic import BaseModel
+
+    return isinstance(candidate, type) and issubclass(candidate, BaseModel)
 
 
 def unwrap_optional(annotation: Any) -> Any:
@@ -97,6 +122,21 @@ def infer_value_type(annotation: Any) -> ValueType | None:
         <ValueType.datetime: 'datetime'>
     """
     annotation = unwrap_optional(annotation)
+    if annotation is Any or annotation is dict or annotation is list:
+        return ValueType.json
+    origin = get_origin(annotation)
+    if origin is dict:
+        return ValueType.json
+    if origin is list:
+        args = get_args(annotation)
+        element = unwrap_optional(args[0]) if args else None
+        # Nested model lists are edited as tables by the caller; enum lists
+        # keep their existing handling. Everything else is edited as JSON.
+        if isinstance(element, type) and (
+            issubclass(element, enum.Enum) or _is_model(element)
+        ):
+            return None
+        return ValueType.json
     if not isinstance(annotation, type):
         return None
     # Enum before int: IntEnum members are ints, and bool before int likewise.
@@ -108,6 +148,8 @@ def infer_value_type(annotation: Any) -> ValueType | None:
         return ValueType.number
     if issubclass(annotation, datetime):
         return ValueType.datetime
+    if issubclass(annotation, dt_time):
+        return ValueType.time
     if issubclass(annotation, date):
         return ValueType.date
     if issubclass(annotation, str):

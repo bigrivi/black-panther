@@ -24,7 +24,7 @@ export const ProfileSessions = () => {
     );
 
     const table = useTable<ISession>({
-        refineCoreProps: { resource: "auth/sessions", hasPagination: false },
+        refineCoreProps: { resource: "auth/sessions", pagination: { mode: "off" } },
         columns,
         enableColumnFilters: false,
         enableSorting: false,

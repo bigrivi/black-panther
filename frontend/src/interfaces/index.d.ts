@@ -160,6 +160,15 @@ export interface UiValidation {
     pattern: string | null;
     min: number | null;
     max: number | null;
+    matches?: string | null;
+}
+
+/** Conditional display rule declared via `Field(visible_when=...)`. */
+export interface UiVisibleWhen {
+    field: string;
+    equals?: unknown;
+    in?: unknown[];
+    notEmpty?: boolean;
 }
 
 /** One field of the UI schema contract (version 1). */
@@ -175,6 +184,7 @@ export interface UiField {
     exportable?: boolean;
     searchable?: boolean;
     sensitive?: boolean;
+    visibleWhen?: UiVisibleWhen | null;
     hideInList: boolean;
     priority: number;
     options?: UiFieldOption[] | null;
@@ -216,6 +226,19 @@ export interface IJob {
     enabled: boolean;
     last_run_at?: string | null;
     last_status?: string | null;
+}
+
+/** One sidebar menu row (database-driven menu). */
+export interface IMenu {
+    id: number;
+    name: string;
+    label_key: string;
+    icon?: string | null;
+    path?: string | null;
+    sort: number;
+    visible?: boolean | null;
+    resource_key?: string | null;
+    parent_id?: number | null;
 }
 
 /** A broadcast announcement (RuoYi-style notice). */

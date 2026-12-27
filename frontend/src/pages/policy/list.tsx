@@ -27,19 +27,25 @@ type ChangeData = Array<{
 
 type View = "nested" | "flatten";
 
-const diffActions = (oldActions: number[], newActions: number[]) => {
+const diffActions = (
+    oldActions: number[] | undefined,
+    newActions: number[] | undefined
+) => {
+    const before = oldActions ?? [];
+    const after = newActions ?? [];
     return {
-        remove: oldActions.filter((actionId) => !newActions.includes(actionId)),
-        add: newActions.filter((actionId) => !oldActions.includes(actionId)),
+        remove: before.filter((actionId) => !after.includes(actionId)),
+        add: after.filter((actionId) => !before.includes(actionId)),
     };
 };
 
 export const PolicyPage = () => {
     const t = useTranslate();
-    const serverInitialRoleActionsRef = useRef<Record<string, number[]>>();
+    const serverInitialRoleActionsRef = useRef<Record<string, number[]> | undefined>(undefined);
     const handleNotification = useHandleNotification();
-    const { mutateAsync: addOrRemovePermissions, isLoading } =
+    const { mutateAsync: addOrRemovePermissions, mutation } =
         useCustomMutation();
+    const isLoading = mutation.isPending;
     const [view, setView] = useState<View>(
         (localStorage.getItem("editor-view") as View) || "nested"
     );
@@ -47,14 +53,14 @@ export const PolicyPage = () => {
     const [filteredResourceIds, setFilteredResourceIds] = useState<number[]>(
         []
     );
-    const { data: roleData, refetch: refetchRole } = useList<IRole>({
+    const { result: roleData, query: refetchRoleQuery } = useList<IRole>({
         resource: "role",
         pagination: {
             mode: "off",
         },
     });
 
-    const { data: resourceData } = useList<IResource>({
+    const { result: resourceData } = useList<IResource>({
         resource: "resource",
         pagination: { mode: "off" },
         queryOptions: {
@@ -75,11 +81,11 @@ export const PolicyPage = () => {
 
     const resources = useMemo(() => {
         return resourceData?.data || [];
-    }, [resourceData]);
+    }, [resourceData?.data]);
 
     const roles = useMemo(() => {
         return roleData?.data || [];
-    }, [roleData]);
+    }, [roleData?.data]);
 
     const filteredResources = useMemo(() => {
         if (filteredResourceIds.length > 0) {
@@ -142,7 +148,7 @@ export const PolicyPage = () => {
     };
 
     useEffect(() => {
-        if (roleData?.data) {
+        if (roleData?.data?.length) {
             const serverInitialRoleActions: Record<string, number[]> =
                 roleData?.data.reduce((acc, curr) => {
                     return {
@@ -160,7 +166,7 @@ export const PolicyPage = () => {
             }, {});
             setSelectedRoleActions(serverInitialRoleActions);
         }
-    }, [roleData]);
+    }, [roleData?.data]);
 
     const handleReset = () => {
         setSelectedRoleActions(
@@ -213,7 +219,7 @@ export const PolicyPage = () => {
             .filter((item) => !!item);
         try {
             await Promise.all(requests);
-            refetchRole();
+            refetchRoleQuery.refetch();
             handleNotification?.({
                 type: "success",
                 message: "Successfully saved permission changes",

@@ -11,6 +11,16 @@ const listTable: FieldTypeDef = {
         />
     ),
     defaultValue: () => [],
+    Column: (_field, { base }) => ({
+        ...base,
+        enableSorting: false,
+        enableColumnFilter: false,
+        // Nested rows cannot render as a plain cell; show the row count.
+        Cell: ({ cell }) => {
+            const value = cell.getValue();
+            return Array.isArray(value) ? String(value.length) : "-";
+        },
+    }),
 };
 
 export const listTableFieldTypes: Record<string, FieldTypeDef> = { listTable };

@@ -32,10 +32,10 @@ import {
 } from "@refinedev/core";
 import {
     HamburgerMenu,
-    type RefineThemedLayoutV2HeaderProps,
+    type RefineThemedLayoutHeaderProps,
 } from "@refinedev/mui";
 
-export const Header: React.FC<RefineThemedLayoutV2HeaderProps> = () => {
+export const Header: React.FC<RefineThemedLayoutHeaderProps> = () => {
     const { mode, setMode } = useContext(ColorModeContext);
 
     const changeLanguage = useSetLocale();

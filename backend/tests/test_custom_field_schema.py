@@ -393,3 +393,45 @@ def test_datetime_range():
 
 def test_archived_code_is_exported_for_callers():
     assert ARCHIVED == "custom_field.archived"
+
+
+def test_new_control_types_validate_values():
+    """upload/richtext/cascader/slider/rate/color/time/daterange rules."""
+    assert validate_value(_field(type="richtext"), "a\nb") == "a\nb"
+    assert validate_value(_field(type="slider", config={"min": 0, "max": 10}), 7) == 7
+    assert validate_value(_field(type="rate", config={"max": 5}), 4) == 4
+    assert validate_value(_field(type="time"), "09:30") == "09:30"
+    assert validate_value(_field(type="daterange"), ["2026-01-01", "2026-01-31"]) == [
+        "2026-01-01",
+        "2026-01-31",
+    ]
+    assert validate_value(_field(type="color"), "#FF0000") == "#ff0000"
+    assert validate_value(_field(type="upload"), 12) == 12
+    assert validate_value(_field(type="cascader"), [1, 2]) == [1, 2]
+
+    for field_type, bad in [
+        ("rate", 9),
+        ("time", "9am"),
+        ("daterange", ["2026-02-01", "2026-01-01"]),
+        ("color", "red"),
+        ("upload", "12"),
+        ("cascader", []),
+    ]:
+        config = {"max": 5} if field_type == "rate" else {}
+        with pytest.raises(CustomFieldError):
+            validate_value(_field(type=field_type, config=config), bad)
+
+
+def test_new_control_types_accept_definitions():
+    for field_type in (
+        "upload",
+        "richtext",
+        "cascader",
+        "slider",
+        "rate",
+        "color",
+        "time",
+        "daterange",
+    ):
+        supplied = validate_definition(_create(type=field_type))
+        assert supplied["type"] == field_type
