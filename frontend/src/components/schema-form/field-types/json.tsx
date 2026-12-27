@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import isEqual from "lodash/isEqual";
 import { useController, useFormContext } from "react-hook-form";
 
 import Delete from "@mui/icons-material/Delete";
 import {
     Button,
+    FormHelperText,
     IconButton,
     Stack,
     Switch,
@@ -13,6 +14,10 @@ import {
 import { useTranslate } from "@refinedev/core";
 
 import { FieldTypeDef, FormFieldProps, helperTextOf } from "../registry";
+
+// Loaded only when a nested JSON value actually needs the code editor, so
+// the blend of CodeMirror stays out of the initial bundle.
+const JsonCodeEditor = lazy(() => import("./json-code-editor"));
 
 const stringify = (value: unknown): string => {
     if (value === null || value === undefined) {
@@ -148,7 +153,7 @@ const ScalarArrayEditor = ({ value, onChange }: EditorProps) => {
     );
 };
 
-/** Arbitrary JSON as text; invalid JSON is reported, never submitted. */
+/** Arbitrary JSON in a lazy-loaded code editor; invalid JSON blocks submit. */
 const TextEditor = ({
     field,
     name,
@@ -179,8 +184,7 @@ const TextEditor = ({
         });
     }, [value]);
 
-    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const next = event.target.value;
+    const handleTextChange = (next: string) => {
         setText(next);
         if (!next.trim()) {
             onChange(null);
@@ -198,23 +202,38 @@ const TextEditor = ({
         }
     };
 
+    const helper = invalid
+        ? "Invalid JSON"
+        : helperTextOf(field, renderHelp);
+
     return (
-        <TextField
-            id={name}
-            name={name}
-            fullWidth
-            multiline
-            minRows={1}
-            maxRows={6}
-            required={required}
-            value={text}
-            onChange={handleChange}
-            onBlur={onBlur}
-            error={invalid}
-            helperText={
-                invalid ? "Invalid JSON" : helperTextOf(field, renderHelp)
-            }
-        />
+        <>
+            <Suspense
+                fallback={
+                    <TextField
+                        id={name}
+                        name={name}
+                        fullWidth
+                        multiline
+                        required={required}
+                        value={text}
+                        onChange={(event) =>
+                            handleTextChange(event.target.value)
+                        }
+                        onBlur={onBlur}
+                        error={invalid}
+                        helperText={helper}
+                    />
+                }
+            >
+                <JsonCodeEditor
+                    value={text}
+                    onChange={handleTextChange}
+                    onBlur={onBlur}
+                />
+            </Suspense>
+            <FormHelperText error={invalid}>{helper}</FormHelperText>
+        </>
     );
 };
 
