@@ -6,23 +6,58 @@ column. ``custom_field_entity_state`` carries the version that invalidates the
 definition cache after every change (CF-2/CF-6).
 """
 
+import enum
 from datetime import datetime
 from typing import Any
 
 from sqlalchemy import Index, UniqueConstraint, false, func, true
-from sqlmodel import DateTime, Field, SQLModel
+from sqlmodel import DateTime, SQLModel
+from sqlmodel.sql.sqltypes import AutoString
 
 from app.common.model import BaseMixin
+from app.common.model.field import Field
 from app.common.model.helper import partial_model
 from app.common.model.types import JSON_TYPE
+from app.common.value_types import ValueType
 
 STATUS_ACTIVE = "active"
 STATUS_ARCHIVED = "archived"
 
 
+class CustomFieldType(str, enum.Enum):
+    """Selectable field kinds, stored as plain strings in ``type``."""
+
+    text = "text"
+    textarea = "textarea"
+    number = "number"
+    switch = "switch"
+    select = "select"
+    multiSelect = "multiSelect"
+    date = "date"
+    datetime = "datetime"
+    upload = "upload"
+    richtext = "richtext"
+    cascader = "cascader"
+    slider = "slider"
+    rate = "rate"
+    color = "color"
+    time = "time"
+    daterange = "daterange"
+
+
+class CustomFieldStatus(str, enum.Enum):
+    active = "active"
+    archived = "archived"
+
+
 class CustomFieldDefBase(SQLModel):
     label: dict[str, str] = Field(default_factory=dict, sa_type=JSON_TYPE)
-    type: str
+    type: str = Field(
+        value_type=ValueType.select,
+        enum=CustomFieldType,
+        sa_type=AutoString(),
+        title="type",
+    )
     required: bool = Field(default=False, sa_column_kwargs={"server_default": false()})
     default_value: Any = Field(default=None, sa_type=JSON_TYPE, nullable=True)
     options: list[dict[str, Any]] | None = Field(default=None, sa_type=JSON_TYPE)
@@ -41,7 +76,13 @@ class CustomFieldDefBase(SQLModel):
     read_roles: list[int] = Field(default_factory=list, sa_type=JSON_TYPE)
     write_roles: list[int] = Field(default_factory=list, sa_type=JSON_TYPE)
     sort_order: int = 0
-    status: str = STATUS_ACTIVE
+    status: str = Field(
+        default=STATUS_ACTIVE,
+        value_type=ValueType.select,
+        enum=CustomFieldStatus,
+        sa_type=AutoString(),
+        title="status",
+    )
 
 
 class CustomFieldDef(CustomFieldDefBase, BaseMixin, table=True):

@@ -19,7 +19,22 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from app.exception.errors import BaseExceptionMixin
 
 FieldType = Literal[
-    "text", "textarea", "number", "switch", "select", "multiSelect", "date", "datetime"
+    "text",
+    "textarea",
+    "number",
+    "switch",
+    "select",
+    "multiSelect",
+    "date",
+    "datetime",
+    "upload",
+    "richtext",
+    "cascader",
+    "slider",
+    "rate",
+    "color",
+    "time",
+    "daterange",
 ]
 
 FIELD_TYPES: tuple[str, ...] = (
@@ -31,9 +46,17 @@ FIELD_TYPES: tuple[str, ...] = (
     "multiSelect",
     "date",
     "datetime",
+    "upload",
+    "richtext",
+    "cascader",
+    "slider",
+    "rate",
+    "color",
+    "time",
+    "daterange",
 )
 SELECT_TYPES = frozenset({"select", "multiSelect"})
-TEXT_LIKE_TYPES = frozenset({"text", "textarea"})
+TEXT_LIKE_TYPES = frozenset({"text", "textarea", "richtext"})
 
 FIELD_KEY_RE = re.compile(r"^[a-z][a-z0-9_]{1,39}$")
 OPTION_VALUE_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
@@ -139,6 +162,24 @@ class DatetimeConfig(BaseModel):
     max: datetime | None = None
 
 
+class RichtextConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    max_length: int | None = Field(default=None, ge=1, le=MAX_TEXT_LENGTH)
+
+
+class RateConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    max: int = Field(default=5, ge=1, le=10)
+
+
+class CascaderConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    reference: str | None = None
+
+
 class EmptyConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -152,6 +193,14 @@ CONFIG_MODELS: dict[str, type[BaseModel]] = {
     "multiSelect": EmptyConfig,
     "date": DateConfig,
     "datetime": DatetimeConfig,
+    "upload": EmptyConfig,
+    "richtext": RichtextConfig,
+    "cascader": CascaderConfig,
+    "slider": NumberConfig,
+    "rate": RateConfig,
+    "color": EmptyConfig,
+    "time": EmptyConfig,
+    "daterange": EmptyConfig,
 }
 
 
@@ -391,6 +440,62 @@ def _check_datetime(value: Any, defn: FieldLike) -> str:
     return parsed.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _check_rate(value: Any, defn: FieldLike) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        _fail(INVALID_TYPE, defn.key, "value must be an integer rating")
+    upper = defn.config.get("max") or 5
+    if value < 0 or value > upper:
+        _fail(OUT_OF_RANGE, defn.key, f"value must be between 0 and {upper}")
+    return value
+
+
+_TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+def _check_time(value: Any, defn: FieldLike) -> str:
+    if not isinstance(value, str) or not _TIME_RE.match(value):
+        _fail(INVALID_TYPE, defn.key, "value must be an HH:MM string")
+    return value
+
+
+def _check_daterange(value: Any, defn: FieldLike) -> list[str]:
+    if not isinstance(value, list) or len(value) != 2:
+        _fail(INVALID_TYPE, defn.key, "value must be a [start, end] pair")
+    probe = FieldLike(key=defn.key, type="date", config={}, options=None)
+    start = _check_date(value[0], probe)
+    end = _check_date(value[1], probe)
+    if start > end:
+        _fail(OUT_OF_RANGE, defn.key, "range start must not be after its end")
+    return [start, end]
+
+
+def _check_color(value: Any, defn: FieldLike) -> str:
+    if not isinstance(value, str) or not _COLOR_RE.match(value):
+        _fail(INVALID_TYPE, defn.key, "value must be a #rrggbb color")
+    return value.lower()
+
+
+def _check_upload(value: Any, defn: FieldLike) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        _fail(INVALID_TYPE, defn.key, "value must be an attachment id")
+    return value
+
+
+def _check_cascader(value: Any, defn: FieldLike) -> list[int]:
+    if (
+        not isinstance(value, list)
+        or not value
+        or len(value) > 10
+        or any(
+            isinstance(item, bool) or not isinstance(item, int) or item <= 0
+            for item in value
+        )
+    ):
+        _fail(INVALID_TYPE, defn.key, "value must be a path of ids")
+    return value
+
+
 def validate_value(defn: FieldLike, value: Any, *, existing: Any = None) -> Any:
     """Validate one value and return its stored form.
 
@@ -399,8 +504,20 @@ def validate_value(defn: FieldLike, value: Any, *, existing: Any = None) -> Any:
     """
     if defn.type in TEXT_LIKE_TYPES:
         return _check_text(value, defn)
-    if defn.type == "number":
+    if defn.type in ("number", "slider"):
         return _check_number(value, defn)
+    if defn.type == "rate":
+        return _check_rate(value, defn)
+    if defn.type == "time":
+        return _check_time(value, defn)
+    if defn.type == "daterange":
+        return _check_daterange(value, defn)
+    if defn.type == "color":
+        return _check_color(value, defn)
+    if defn.type == "upload":
+        return _check_upload(value, defn)
+    if defn.type == "cascader":
+        return _check_cascader(value, defn)
     if defn.type == "switch":
         if type(value) is not bool:
             _fail(INVALID_TYPE, defn.key, "value must be a boolean")
@@ -427,7 +544,11 @@ def _check_type_change(
     existing: dict[str, Any], data: dict[str, Any], *, has_data: bool
 ) -> None:
     old, new = existing.get("type"), data.get("type")
-    if old == new or (old == "text" and new == "textarea"):
+    if old == new or (old, new) in {
+        ("text", "textarea"),
+        ("text", "richtext"),
+        ("textarea", "richtext"),
+    }:
         return
     if has_data:
         _fail(

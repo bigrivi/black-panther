@@ -302,10 +302,12 @@
           }
         ],
         "default": null,
+        "exportable": true,
         "title": "Config"
       },
       "default_value": {
         "default": null,
+        "exportable": true,
         "title": "Default Value"
       },
       "entity": {
@@ -314,6 +316,7 @@
       },
       "filterable": {
         "default": false,
+        "exportable": true,
         "title": "Filterable",
         "type": "boolean"
       },
@@ -325,6 +328,7 @@
         "additionalProperties": {
           "type": "string"
         },
+        "exportable": true,
         "title": "Label",
         "type": "object"
       },
@@ -342,9 +346,11 @@
           }
         ],
         "default": null,
+        "exportable": true,
         "title": "Options"
       },
       "read_roles": {
+        "exportable": true,
         "items": {
           "type": "integer"
         },
@@ -353,21 +359,25 @@
       },
       "required": {
         "default": false,
+        "exportable": true,
         "title": "Required",
         "type": "boolean"
       },
       "searchable": {
         "default": false,
+        "exportable": true,
         "title": "Searchable",
         "type": "boolean"
       },
       "sensitive": {
         "default": false,
+        "exportable": true,
         "title": "Sensitive",
         "type": "boolean"
       },
       "show_in_list": {
         "default": true,
+        "exportable": true,
         "title": "Show In List",
         "type": "boolean"
       },
@@ -378,19 +388,101 @@
       },
       "sortable": {
         "default": false,
+        "exportable": true,
         "title": "Sortable",
         "type": "boolean"
       },
       "status": {
         "default": "active",
-        "title": "Status",
-        "type": "string"
+        "exportable": true,
+        "options": [
+          {
+            "label": "active",
+            "value": "active"
+          },
+          {
+            "label": "archived",
+            "value": "archived"
+          }
+        ],
+        "title": "status",
+        "type": "string",
+        "valueType": "select"
       },
       "type": {
-        "title": "Type",
-        "type": "string"
+        "exportable": true,
+        "options": [
+          {
+            "label": "text",
+            "value": "text"
+          },
+          {
+            "label": "textarea",
+            "value": "textarea"
+          },
+          {
+            "label": "number",
+            "value": "number"
+          },
+          {
+            "label": "switch",
+            "value": "switch"
+          },
+          {
+            "label": "select",
+            "value": "select"
+          },
+          {
+            "label": "multiSelect",
+            "value": "multiSelect"
+          },
+          {
+            "label": "date",
+            "value": "date"
+          },
+          {
+            "label": "datetime",
+            "value": "datetime"
+          },
+          {
+            "label": "upload",
+            "value": "upload"
+          },
+          {
+            "label": "richtext",
+            "value": "richtext"
+          },
+          {
+            "label": "cascader",
+            "value": "cascader"
+          },
+          {
+            "label": "slider",
+            "value": "slider"
+          },
+          {
+            "label": "rate",
+            "value": "rate"
+          },
+          {
+            "label": "color",
+            "value": "color"
+          },
+          {
+            "label": "time",
+            "value": "time"
+          },
+          {
+            "label": "daterange",
+            "value": "daterange"
+          }
+        ],
+        "title": "type",
+        "type": "string",
+        "valueType": "select"
       },
       "write_roles": {
+        "exportable": true,
         "items": {
           "type": "integer"
         },
@@ -419,6 +511,7 @@
           }
         ],
         "default": null,
+        "exportable": true,
         "title": "Config"
       },
       "created_at": {
@@ -436,6 +529,7 @@
       },
       "default_value": {
         "default": null,
+        "exportable": true,
         "title": "Default Value"
       },
       "entity": {
@@ -444,6 +538,7 @@
       },
       "filterable": {
         "default": false,
+        "exportable": true,
         "title": "Filterable",
         "type": "boolean"
       },
@@ -467,6 +562,7 @@
         "additionalProperties": {
           "type": "string"
         },
+        "exportable": true,
         "title": "Label",
         "type": "object"
       },
@@ -484,9 +580,11 @@
           }
         ],
         "default": null,
+        "exportable": true,
         "title": "Options"
       },
       "read_roles": {
+        "exportable": true,
         "items": {
           "type": "integer"
         },
@@ -495,21 +593,25 @@
       },
       "required": {
         "default": false,
+        "exportable": true,
         "title": "Required",
         "type": "boolean"
       },
       "searchable": {
         "default": false,
+        "exportable": true,
         "title": "Searchable",
         "type": "boolean"
       },
       "sensitive": {
         "default": false,
+        "exportable": true,
         "title": "Sensitive",
         "type": "boolean"
       },
       "show_in_list": {
         "default": true,
+        "exportable": true,
         "title": "Show In List",
         "type": "boolean"
       },
@@ -520,19 +622,101 @@
       },
       "sortable": {
         "default": false,
+        "exportable": true,
         "title": "Sortable",
         "type": "boolean"
       },
       "status": {
         "default": "active",
-        "title": "Status",
-        "type": "string"
+        "exportable": true,
+        "options": [
+          {
+            "label": "active",
+            "value": "active"
+          },
+          {
+            "label": "archived",
+            "value": "archived"
+          }
+        ],
+        "title": "status",
+        "type": "string",
+        "valueType": "select"
       },
       "type": {
-        "title": "Type",
-        "type": "string"
+        "exportable": true,
+        "options": [
+          {
+            "label": "text",
+            "value": "text"
+          },
+          {
+            "label": "textarea",
+            "value": "textarea"
+          },
+          {
+            "label": "number",
+            "value": "number"
+          },
+          {
+            "label": "switch",
+            "value": "switch"
+          },
+          {
+            "label": "select",
+            "value": "select"
+          },
+          {
+            "label": "multiSelect",
+            "value": "multiSelect"
+          },
+          {
+            "label": "date",
+            "value": "date"
+          },
+          {
+            "label": "datetime",
+            "value": "datetime"
+          },
+          {
+            "label": "upload",
+            "value": "upload"
+          },
+          {
+            "label": "richtext",
+            "value": "richtext"
+          },
+          {
+            "label": "cascader",
+            "value": "cascader"
+          },
+          {
+            "label": "slider",
+            "value": "slider"
+          },
+          {
+            "label": "rate",
+            "value": "rate"
+          },
+          {
+            "label": "color",
+            "value": "color"
+          },
+          {
+            "label": "time",
+            "value": "time"
+          },
+          {
+            "label": "daterange",
+            "value": "daterange"
+          }
+        ],
+        "title": "type",
+        "type": "string",
+        "valueType": "select"
       },
       "write_roles": {
+        "exportable": true,
         "items": {
           "type": "integer"
         },
@@ -561,6 +745,7 @@
           }
         ],
         "default": null,
+        "exportable": true,
         "title": "Config"
       },
       "default_value": {
@@ -571,6 +756,7 @@
           }
         ],
         "default": null,
+        "exportable": true,
         "title": "Default Value"
       },
       "filterable": {
@@ -583,6 +769,7 @@
           }
         ],
         "default": null,
+        "exportable": true,
         "title": "Filterable"
       },
       "label": {
@@ -598,6 +785,7 @@
           }
         ],
         "default": null,
+        "exportable": true,
         "title": "Label"
       },
       "options": {
@@ -614,6 +802,7 @@
           }
         ],
         "default": null,
+        "exportable": true,
         "title": "Options"
       },
       "read_roles": {
@@ -629,6 +818,7 @@
           }
         ],
         "default": null,
+        "exportable": true,
         "title": "Read Roles"
       },
       "required": {
@@ -641,6 +831,7 @@
           }
         ],
         "default": null,
+        "exportable": true,
         "title": "Required"
       },
       "searchable": {
@@ -653,6 +844,7 @@
           }
         ],
         "default": null,
+        "exportable": true,
         "title": "Searchable"
       },
       "sensitive": {
@@ -665,6 +857,7 @@
           }
         ],
         "default": null,
+        "exportable": true,
         "title": "Sensitive"
       },
       "show_in_list": {
@@ -677,6 +870,7 @@
           }
         ],
         "default": null,
+        "exportable": true,
         "title": "Show In List"
       },
       "sort_order": {
@@ -701,6 +895,7 @@
           }
         ],
         "default": null,
+        "exportable": true,
         "title": "Sortable"
       },
       "status": {
@@ -713,7 +908,19 @@
           }
         ],
         "default": null,
-        "title": "Status"
+        "exportable": true,
+        "options": [
+          {
+            "label": "active",
+            "value": "active"
+          },
+          {
+            "label": "archived",
+            "value": "archived"
+          }
+        ],
+        "title": "status",
+        "valueType": "select"
       },
       "type": {
         "anyOf": [
@@ -725,7 +932,75 @@
           }
         ],
         "default": null,
-        "title": "Type"
+        "exportable": true,
+        "options": [
+          {
+            "label": "text",
+            "value": "text"
+          },
+          {
+            "label": "textarea",
+            "value": "textarea"
+          },
+          {
+            "label": "number",
+            "value": "number"
+          },
+          {
+            "label": "switch",
+            "value": "switch"
+          },
+          {
+            "label": "select",
+            "value": "select"
+          },
+          {
+            "label": "multiSelect",
+            "value": "multiSelect"
+          },
+          {
+            "label": "date",
+            "value": "date"
+          },
+          {
+            "label": "datetime",
+            "value": "datetime"
+          },
+          {
+            "label": "upload",
+            "value": "upload"
+          },
+          {
+            "label": "richtext",
+            "value": "richtext"
+          },
+          {
+            "label": "cascader",
+            "value": "cascader"
+          },
+          {
+            "label": "slider",
+            "value": "slider"
+          },
+          {
+            "label": "rate",
+            "value": "rate"
+          },
+          {
+            "label": "color",
+            "value": "color"
+          },
+          {
+            "label": "time",
+            "value": "time"
+          },
+          {
+            "label": "daterange",
+            "value": "daterange"
+          }
+        ],
+        "title": "type",
+        "valueType": "select"
       },
       "write_roles": {
         "anyOf": [
@@ -740,6 +1015,7 @@
           }
         ],
         "default": null,
+        "exportable": true,
         "title": "Write Roles"
       }
     },
