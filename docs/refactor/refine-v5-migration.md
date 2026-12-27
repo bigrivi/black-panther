@@ -217,3 +217,21 @@ npm pack @refinedev/core@5.0.12 && tar xzf refinedev-core-5.0.12.tgz
   profile 各 tab），上线前需按 §8 清单手测。
 - 附带同分支修复：语言包由 XHR 异步加载改为静态打包并移至
   `src/locales/`（消除首屏标签定格为原始 key 的竞态）。
+
+## 12. React 19 / MUI 记录（2026-12-27）
+
+同分支第二阶段升级，结论：
+
+- React 19.3 完成：`react`/`react-dom`/`@types/*` 升至 19，
+  `@mui/lab` 钉到 6.0.0-beta.14 正式版（此前解析到的 dev 快照 peer 只允许
+  React 18）。源码修复：`JSX.Element` 改为显式类型导入、`useRef` 补初始值、
+  `cloneElement` 的元素类型加 `any`。验证：tsc/lint/65 测试/构建全过。
+- MUI 停留在 6.5.0（最新 6 线）：`@mui/material`/`@mui/system`/
+  `@mui/icons-material` 6.5.0，emotion 11.14。**MUI 7 不能升**：
+  `@refinedev/mui` 7.0.1 与 8.0.2 的 peer 都锁定
+  `@mui/material ^6.1.7`、`@mui/lab ^6.0.0-beta.14`；
+  `@mui/x-charts`/`x-date-pickers`/`x-tree-view` 7.29 与
+  `@mui/x-data-grid` 8.29 的 peer 允许 material 6 + React 19。
+  MUI 大版本升级需等 Refine 放开 peer，或接受不支持的组合（不做）。
+- Vite 4.5 + `@vitejs/plugin-react` 4 保留：React 19 构建正常；
+  Vite 6/8 + plugin-react 新线与 Vitest 的组合升级另行排期。
