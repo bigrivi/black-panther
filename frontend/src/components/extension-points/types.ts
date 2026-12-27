@@ -57,7 +57,8 @@ export interface WidgetDatum {
 
 export interface WidgetData {
     status: string;
-    data: WidgetDatum[];
+    /** Absent on forbidden/failed responses; widgets must tolerate it. */
+    data?: WidgetDatum[];
     truncated?: boolean;
 }
 

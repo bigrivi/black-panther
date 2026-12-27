@@ -20,7 +20,7 @@ const rows = (data?: WidgetData) =>
 export const MetricWidget = ({ data }: Props) => (
     <Box>
         <Typography variant="h3">
-            {data?.status === "forbidden" ? "—" : (data?.data[0]?.value ?? "—")}
+            {data?.status === "forbidden" ? "—" : (data?.data?.[0]?.value ?? "—")}
         </Typography>
     </Box>
 );

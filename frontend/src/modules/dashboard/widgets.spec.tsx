@@ -22,6 +22,13 @@ describe("dashboard widgets", () => {
         expect(screen.getByText("—")).toBeTruthy();
     });
 
+    it("tolerates a response without a data array", () => {
+        render(<MetricWidget config={{}} data={{ status: "forbidden" }} />);
+        expect(screen.getByText("—")).toBeTruthy();
+        render(<MetricWidget config={{}} />);
+        expect(screen.getAllByText("—")).toHaveLength(2);
+    });
+
     it("renders table rows", () => {
         render(
             <TableWidget
