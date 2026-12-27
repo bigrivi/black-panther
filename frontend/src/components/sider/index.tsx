@@ -189,7 +189,7 @@ export const AppSider: React.FC<RefineThemedLayoutSiderProps> = ({
                     rootClassName={classes.menu}
                     elevation={10}
                     inlineIndent={{
-                        base: 55,
+                        base: 36,
                         step: 20,
                     }}
                 >
