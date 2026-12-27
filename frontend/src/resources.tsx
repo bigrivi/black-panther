@@ -1,6 +1,25 @@
 import { mergeResources, ModuleEntry } from "@/modules/merge";
 import { appModules } from "@/modules/registry";
-import { Dashboard, Settings } from "@mui/icons-material";
+import {
+    AccountTree,
+    AdminPanelSettings,
+    Badge,
+    Campaign,
+    Category,
+    Dashboard,
+    FactCheck,
+    FolderOpen,
+    Login,
+    MonitorHeart,
+    People,
+    Person,
+    Policy,
+    ReceiptLong,
+    Schedule,
+    Settings,
+    Storage,
+    Tune,
+} from "@mui/icons-material";
 import { ResourceProps } from "@refinedev/core";
 
 /** Modules whose pages are handwritten in this app; the backend skips them. */
@@ -21,6 +40,7 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
         meta: {
             canDelete: true,
             label: t("menus.system.user"),
+            icon: <Person />,
             parent: "system_manager",
         },
     },
@@ -33,6 +53,7 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
         meta: {
             canDelete: true,
             label: t("menus.system.role"),
+            icon: <AdminPanelSettings />,
             parent: "system_manager",
         },
     },
@@ -45,6 +66,7 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
         meta: {
             canDelete: true,
             label: t("menus.system.position"),
+            icon: <Badge />,
             parent: "system_manager",
         },
     },
@@ -57,6 +79,7 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
         meta: {
             canDelete: true,
             label: t("menus.system.department"),
+            icon: <AccountTree />,
             parent: "system_manager",
         },
     },
@@ -69,6 +92,7 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
         meta: {
             canDelete: true,
             label: t("menus.system.resource"),
+            icon: <Storage />,
             parent: "system_manager",
         },
     },
@@ -77,6 +101,7 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
         list: "/policy",
         meta: {
             label: t("menus.system.policy"),
+            icon: <Policy />,
             parent: "system_manager",
         },
     },
@@ -87,6 +112,7 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
         edit: "/enums/edit/:id",
         meta: {
             label: t("menus.system.enum"),
+            icon: <Category />,
             parent: "system_manager",
         },
     },
@@ -97,6 +123,7 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
         edit: "/parameters/edit/:id",
         meta: {
             label: t("menus.system.parameterSetting"),
+            icon: <Tune />,
             parent: "system_manager",
         },
     },
@@ -105,6 +132,7 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
         list: "/login-logs",
         meta: {
             label: t("menus.system.loginLog"),
+            icon: <Login />,
             parent: "system_manager",
         },
     },
@@ -113,6 +141,7 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
         list: "/operation-logs",
         meta: {
             label: t("menus.system.operationLog"),
+            icon: <ReceiptLong />,
             parent: "system_manager",
         },
     },
@@ -121,6 +150,7 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
         list: "/audit-logs",
         meta: {
             label: t("menus.system.auditLog"),
+            icon: <FactCheck />,
             parent: "system_manager",
         },
     },
@@ -129,6 +159,7 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
         list: "/online-users",
         meta: {
             label: t("menus.system.onlineUser"),
+            icon: <People />,
             parent: "system_manager",
         },
     },
@@ -137,6 +168,7 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
         list: "/attachments",
         meta: {
             label: t("menus.system.attachment"),
+            icon: <FolderOpen />,
             parent: "system_manager",
         },
     },
@@ -145,6 +177,7 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
         list: "/jobs",
         meta: {
             label: t("menus.system.job"),
+            icon: <Schedule />,
             parent: "system_manager",
         },
     },
@@ -153,6 +186,7 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
         list: "/announcements",
         meta: {
             label: t("menus.system.announcement"),
+            icon: <Campaign />,
             parent: "system_manager",
         },
     },
@@ -161,6 +195,7 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
         list: "/monitor",
         meta: {
             label: t("menus.system.monitor"),
+            icon: <MonitorHeart />,
             parent: "system_manager",
         },
     },
