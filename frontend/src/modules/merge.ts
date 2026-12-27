@@ -4,6 +4,7 @@ import type { Translate } from "@/components/schema-form/registry";
 import Campaign from "@mui/icons-material/Campaign";
 import Event from "@mui/icons-material/Event";
 import Extension from "@mui/icons-material/Extension";
+import GridView from "@mui/icons-material/GridView";
 import Rule from "@mui/icons-material/Rule";
 import Subject from "@mui/icons-material/Subject";
 import TaskAlt from "@mui/icons-material/TaskAlt";
@@ -76,7 +77,10 @@ export function mergeResources(
     if (business.length > 0) {
         list.push({
             name: "business_modules",
-            meta: { label: t("menus.business") },
+            meta: {
+                label: t("menus.business"),
+                icon: createElement(GridView),
+            },
         });
         list.push(
             ...business.map(
