@@ -183,6 +183,18 @@ export const AppRoutes = () => {
                 <Route path="/monitor" element={<MonitorPage />} />
 
                 <Route
+                    path="/menu"
+                    element={
+                        <List>
+                            <Outlet />
+                        </List>
+                    }
+                >
+                    <Route path="create" element={<Create />} />
+                    <Route path="edit/:id" element={<Edit />} />
+                </Route>
+
+                <Route
                     path="/enums"
                     element={
                         <EnumList>

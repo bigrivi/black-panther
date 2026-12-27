@@ -18,7 +18,8 @@
         "system.attachment": "Files",
         "system.job": "Scheduled Jobs",
         "system.announcement": "Announcements",
-        "system.monitor": "Monitor"
+        "system.monitor": "Monitor",
+        "menu": "Menu Management"
     },
     "pages": {
         "login": {

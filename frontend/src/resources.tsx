@@ -1,4 +1,5 @@
-import { mergeResources, ModuleEntry } from "@/modules/merge";
+import { menuIcon } from "@/components/menu-icons";
+import { MenuTreeNode,mergeResources, ModuleEntry } from "@/modules/merge";
 import { appModules } from "@/modules/registry";
 import {
     AccountTree,
@@ -211,7 +212,35 @@ const SYSTEM_RESOURCES = (t): ResourceProps[] => [
     },
 ];
 
-export type { ModuleEntry } from "@/modules/merge";
+export type { ModuleEntry, MenuTreeNode } from "@/modules/merge";
+
+/** Flatten a database menu tree into Refine resources (parents included). */
+const treeResources = (
+    nodes: MenuTreeNode[],
+    t,
+    parent?: string
+): ResourceProps[] =>
+    nodes.flatMap((node) => {
+        const label = t(node.label_key);
+        const resource: ResourceProps = {
+            name: node.name,
+            list: node.path ?? undefined,
+            ...(node.path
+                ? {
+                      create: `${node.path}/create`,
+                      edit: `${node.path}/edit/:id`,
+                      show: `${node.path}/show/:id`,
+                  }
+                : {}),
+            meta: {
+                label: label === node.label_key ? node.name : label,
+                icon: menuIcon(node.icon),
+                parent,
+                canDelete: node.path ? true : undefined,
+            },
+        };
+        return [resource, ...treeResources(node.children, t, node.name)];
+    });
 
 /**
  * Static pages plus the backend modules the current user may list.
@@ -219,7 +248,11 @@ export type { ModuleEntry } from "@/modules/merge";
  * Returns a new array only when its inputs change, so Refine does not reset
  * routing state on every render.
  */
-export const resources = (t, modules: ModuleEntry[] = []): ResourceProps[] => {
+export const resources = (
+    t,
+    modules: ModuleEntry[] = [],
+    menuTree: MenuTreeNode[] = []
+): ResourceProps[] => {
     // A frontend module may replace its generated business entry (custom label,
     // page paths) or add a resource the backend index does not know about.
     const declared = appModules.flatMap((module) =>
@@ -227,16 +260,24 @@ export const resources = (t, modules: ModuleEntry[] = []): ResourceProps[] => {
             ? module.resources(t)
             : module.resources ?? []
     );
-    const base: ResourceProps[] = [
-        {
-            name: "dashboard",
-            list: "/",
-            meta: {
-                label: t("menus.dashboard"),
-                icon: <Dashboard />,
-            },
+    const dashboard: ResourceProps = {
+        name: "dashboard",
+        list: "/",
+        meta: {
+            label: t("menus.dashboard"),
+            icon: <Dashboard />,
         },
-        ...SYSTEM_RESOURCES(t),
-    ];
+    };
+    if (menuTree.length > 0) {
+        const fromTree = treeResources(menuTree, t);
+        const treeNames = new Set(fromTree.map((resource) => resource.name));
+        return mergeResources(
+            t,
+            [dashboard, ...fromTree],
+            [],
+            declared.filter((resource) => !treeNames.has(resource.name))
+        );
+    }
+    const base: ResourceProps[] = [dashboard, ...SYSTEM_RESOURCES(t)];
     return mergeResources(t, base, modules, declared);
 };
