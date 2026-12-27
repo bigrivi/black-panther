@@ -196,3 +196,24 @@ npm pack @refinedev/core@5.0.12 && tar xzf refinedev-core-5.0.12.tgz
   的共同工作（三者互不依赖，但都依赖 MUI 6）。
 - 未评估 React 19 对现有 25 个 vitest 用例与 `@testing-library/react@16` 的影响。
 - 未评估 `@refinedev/devtools@2` 与 `refine dev` CLI 的交互（该包未在 `src` 中使用）。
+
+## 11. 执行记录（2026-12-27）
+
+在 `chore/refine-v5` 分支执行本评估，决议如下：
+
+- `@refinedev/mui` 选 8.0.2（需 `@mui/x-data-grid ^8.24` peer，实际未使用，
+  显式加入依赖）；`@refinedev/core` 5.0.12；`react-router` 2.0.4；
+  `react-hook-form` 集成 5.0.4；`kbar` 2.0.1；`devtools` 2.0.5，
+  其 peer 要求 `@refinedev/cli` 精确 2.16.52；显式加入
+  `@tanstack/react-query ^5.81.5`。
+- **React 仍为 18、MUI 仍为 6**（v5 与 mui 8 均兼容），React 19 升级后置。
+- `npm install` 后 `tsc` 报 66 条错误，全部按 §8 顺序修复至 0；
+  其中 §4 的静默回归 `handlePagination.current → currentPage` 已改，
+  并新增 `handlePagination.spec.ts` 单测锁定该契约。
+- 菜单项标签改用 v5 顶层 `label`（回退 `meta.label`/资源名），
+  移除了 legacy router 分支（`useRouterType`/`useRouterContext`/`useTitle`）。
+- 验证：`tsc`、`lint`、Vitest 65 passed、`npm run build` 通过；
+  未做浏览器级回归（登录、分页第 2 页、排序筛选、侧边栏权限过滤、
+  profile 各 tab），上线前需按 §8 清单手测。
+- 附带同分支修复：语言包由 XHR 异步加载改为静态打包并移至
+  `src/locales/`（消除首屏标签定格为原始 key 的竞态）。
