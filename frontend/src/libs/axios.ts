@@ -4,7 +4,7 @@ import { API_URL, REFRESH_TOKEN_KEY, TOKEN_KEY } from "@/constants";
 import i18n from "@/i18n";
 import { HttpError } from "@refinedev/core";
 
-const axiosInstance = axios.create();
+const axiosInstance = axios.create({ baseURL: API_URL });
 
 /**
  * Turn the backend error envelope into text the user can read.
