@@ -88,10 +88,15 @@ async def get_module_index(request: Request) -> ResponseModel:
     the frontend already declares those as static resources.
     """
     permissions = set(request.user.permissions)
+    # Only features with a CRUD schema can render a generated page; modules
+    # that merely declare permissions (task queues, announcements) would
+    # otherwise appear as broken business-menu entries.
     candidates = {
         feature
         for feature in get_module_features()
-        if f"{feature}:list" in permissions and feature not in settings.SYSTEM_MODULES
+        if f"{feature}:list" in permissions
+        and feature not in settings.SYSTEM_MODULES
+        and feature in get_crud_options_index()
     }
     names = {}
     if candidates:

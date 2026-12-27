@@ -106,7 +106,7 @@ def infer_value_type(annotation: Any) -> ValueType | None:
         <ValueType.datetime: 'datetime'>
     """
     annotation = unwrap_optional(annotation)
-    if annotation is Any:
+    if annotation is Any or annotation is dict or annotation is list:
         return ValueType.json
     origin = get_origin(annotation)
     if origin is dict:

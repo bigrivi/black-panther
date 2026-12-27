@@ -197,7 +197,7 @@ async def test_manual_retry_requires_failed_state(client, make_user, login):
 
     event_id = await _publish("test.retry")
 
-    rejected = await client.post(f"/api/event_outbox/{event_id}/retry", headers=headers)
+    rejected = await client.post(f"/api/event/{event_id}/retry", headers=headers)
     assert rejected.status_code == 400, rejected.text
 
     async with SessionLocal() as session:
@@ -208,7 +208,7 @@ async def test_manual_retry_requires_failed_state(client, make_user, login):
         )
         await session.commit()
 
-    retried = await client.post(f"/api/event_outbox/{event_id}/retry", headers=headers)
+    retried = await client.post(f"/api/event/{event_id}/retry", headers=headers)
     assert retried.status_code == 200, retried.text
     assert retried.json()["data"]["status"] == STATUS_PENDING
     assert retried.json()["data"]["attempts"] == 0
@@ -217,10 +217,10 @@ async def test_manual_retry_requires_failed_state(client, make_user, login):
 async def test_list_requires_event_list_permission(client, make_user, login):
     await make_user("evt-none", "evt-none-pass", ["toy:list"])
     _, denied = await login("evt-none", "evt-none-pass")
-    forbidden = await client.get("/api/event_outbox", headers=denied)
+    forbidden = await client.get("/api/event", headers=denied)
     assert forbidden.status_code == 403, forbidden.text
 
     await make_user("evt-list", "evt-list-pass", ["event:list"])
     _, allowed = await login("evt-list", "evt-list-pass")
-    listed = await client.get("/api/event_outbox", headers=allowed)
+    listed = await client.get("/api/event", headers=allowed)
     assert listed.status_code == 200, listed.text
