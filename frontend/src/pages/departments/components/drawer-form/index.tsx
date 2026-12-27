@@ -46,7 +46,7 @@ export const DeptDrawerForm: FC<Props> = ({ action }) => {
     });
 
     const treeData = useMemo(() => {
-        return deptTreeData?.data ?? [];
+        return Array.isArray(deptTreeData?.data) ? deptTreeData.data : [];
     }, [deptTreeData]);
 
     return (

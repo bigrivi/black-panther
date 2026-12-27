@@ -50,8 +50,10 @@ export const useModuleForm = (
     });
 
     const schema = useMemo(() => {
-        return schemaData?.data;
-    }, [schemaData]);
+        return Array.isArray(schemaData?.data?.fields)
+            ? schemaData.data
+            : undefined;
+    }, [schemaData?.data]);
 
     const defaultValues = useMemo(() => {
         if (schema) {

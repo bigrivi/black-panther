@@ -270,7 +270,9 @@ export const AnnouncementList = () => {
 
     const table = useMaterialReactTable({
         columns,
-        data: announcements?.data ?? [],
+        data: Array.isArray(announcements?.data)
+            ? announcements.data
+            : [],
         enableColumnFilters: false,
         enableSorting: false,
     });

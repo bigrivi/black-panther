@@ -256,18 +256,19 @@ export function useTable<
     }, [pageSize]);
 
     useEffect(() => {
-        setColumnFilterFns(
-            Object.assign(
-                {},
-                ...getAllLeafColumnDefs(columns as MRT_ColumnDef<TData>[]).map(
-                    (col) => ({
-                        [getColumnId(col)]:
-                            col.filterFn instanceof Function
-                                ? col.filterFn.name ?? "custom"
-                                : col.filterFn ?? getDefaultColumnFilterFn(col),
-                    })
-                )
+        const next = Object.assign(
+            {},
+            ...getAllLeafColumnDefs(columns as MRT_ColumnDef<TData>[]).map(
+                (col) => ({
+                    [getColumnId(col)]:
+                        col.filterFn instanceof Function
+                            ? col.filterFn.name ?? "custom"
+                            : col.filterFn ?? getDefaultColumnFilterFn(col),
+                })
             )
+        );
+        setColumnFilterFns((previous) =>
+            isEqual(previous, next) ? previous : next
         );
     }, [columns]);
 

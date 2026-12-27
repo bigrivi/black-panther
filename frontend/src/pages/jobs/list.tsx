@@ -361,12 +361,12 @@ export const JobList = () => {
             >
                 <DrawerContent>
                     <Stack spacing={1}>
-                        {(logs.result?.data ?? []).length === 0 && (
+                        {(Array.isArray(logs.result?.data) ? logs.result.data : []).length === 0 && (
                             <Typography variant="body2" color="text.secondary">
                                 {t("jobs.logs.empty")}
                             </Typography>
                         )}
-                        {(logs.result?.data ?? []).map((log) => (
+                        {(Array.isArray(logs.result?.data) ? logs.result.data : []).map((log) => (
                             <Box
                                 key={log.id}
                                 sx={{

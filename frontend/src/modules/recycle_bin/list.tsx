@@ -83,7 +83,7 @@ export const RecycleBinList = () => {
                 enableColumnFilter: false,
             },
         ];
-    }, [schemaData, t]);
+    }, [schemaData?.data, t]);
 
     const table = useMaterialReactTable({
         columns,

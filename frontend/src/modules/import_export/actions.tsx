@@ -42,7 +42,7 @@ export const ExportAction = ({ ctx }: { ctx: ListCtx }) => {
                     field.exportable !== false &&
                     !field.readOnly
             ),
-        [schemaData]
+        [schemaData?.data]
     );
     const selected = columns ?? eligible.map((field) => field.name);
 

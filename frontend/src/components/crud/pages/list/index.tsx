@@ -31,7 +31,7 @@ export const List = ({ children }: PropsWithChildren) => {
     });
 
     const listSchema = useMemo(() => {
-        if (listSchemaData?.data) {
+        if (Array.isArray(listSchemaData?.data?.fields)) {
             return [...listSchemaData.data.fields]
                 .filter((field) => !!field.type)
                 .filter((field) => !field.readOnly)
@@ -40,7 +40,7 @@ export const List = ({ children }: PropsWithChildren) => {
                 .sort((a, b) => b.priority - a.priority);
         }
         return [];
-    }, [listSchemaData, module]);
+    }, [listSchemaData?.data, module]);
 
     const columns = useMemo<MRT_ColumnDef<any>[]>(() => {
         return [
