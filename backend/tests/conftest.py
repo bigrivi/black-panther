@@ -92,6 +92,9 @@ async def _clean_tables() -> None:
         await conn.execute(
             text(f"UPDATE {quote('department')} SET {quote('parent_id')} = NULL")
         )
+        await conn.execute(
+            text(f"UPDATE {quote('sys_menu')} SET {quote('parent_id')} = NULL")
+        )
         for table in reversed(SQLModel.metadata.sorted_tables):
             await conn.execute(text(f"DELETE FROM {quote(table.name)}"))
 
